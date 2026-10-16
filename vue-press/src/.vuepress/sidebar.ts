@@ -657,6 +657,14 @@ export default sidebar({
               link: 'interop.md',
             },
             {
+              text: 'Route Middleware',
+              link: 'middleware.md',
+            },
+            {
+              text: 'Role-Gated Middleware',
+              link: 'require-roles.md',
+            },
+            {
               text: 'Manifest Sitemap',
               link: 'route-sitemap.md',
             },
