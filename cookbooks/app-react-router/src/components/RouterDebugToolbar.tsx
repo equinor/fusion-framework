@@ -78,6 +78,7 @@ export const RouterDebugToolbar = () => {
                     ? (() => {
                         const fd = routerNavigation.formData as FormData;
                         const result: Record<string, string> = {};
+                        // FormData does not serialize to JSON directly, and file values need a text representation.
                         for (const [key, value] of fd.entries()) {
                           result[key] = String(value);
                         }
