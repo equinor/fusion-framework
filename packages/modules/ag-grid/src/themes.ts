@@ -7,7 +7,7 @@ import { type Part, type Theme, createPart, createTheme, themeAlpine } from 'ag-
  * EDS CSS custom properties from `@equinor/eds-tokens/css/variables`, so the grid
  * follows the active EDS colour scheme (`data-color-scheme`, or the OS/browser preference):
  * - Font family set to `Equinor, sans-serif`
- * - Accent, background, foreground and border colours mapped to EDS semantic colours
+ * - Grid surface and floating menus mapped separately, with EDS accent, text and borders
  * - Browser colour scheme (native scrollbars and inputs) inherited from the host page
  *
  * @remarks
@@ -21,6 +21,7 @@ export const fusionTheme: Theme = themeAlpine.withParams({
   fontFamily: 'Equinor, sans-serif',
   accentColor: 'var(--eds-color-bg-accent-fill-emphasis-default)',
   backgroundColor: 'var(--eds-color-bg-neutral-surface)',
+  menuBackgroundColor: 'var(--eds-color-bg-floating)',
   foregroundColor: 'var(--eds-color-text-neutral-strong)',
   borderColor: 'var(--eds-color-border-neutral-subtle)',
   // Alpine forces `light`, which would keep native controls light inside a dark page.

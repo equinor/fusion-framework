@@ -12,6 +12,7 @@ describe('fusionTheme', () => {
 
     expect(css).toContain('var(--eds-color-bg-accent-fill-emphasis-default)');
     expect(css).toContain('var(--eds-color-bg-neutral-surface)');
+    expect(css).toMatch(/--ag-menu-background-color: var\([^,]+, var\(--eds-color-bg-floating\)\)/);
     expect(css).toContain('var(--eds-color-text-neutral-strong)');
     expect(css).toContain('var(--eds-color-border-neutral-subtle)');
   });
@@ -27,6 +28,7 @@ describe('fusionTheme', () => {
     const css = getParamsCss(createThemeFromTheme(fusionTheme));
 
     expect(css).toContain('var(--eds-color-bg-accent-fill-emphasis-default)');
+    expect(css).toContain('var(--eds-color-bg-floating)');
     expect(css).toMatch(/--ag-browser-color-scheme: var\([^,]+, inherit\)/);
   });
 });

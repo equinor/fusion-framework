@@ -53,8 +53,9 @@ The theme can be customized by providing a custom theme in the application.
 
 ### Light and dark mode
 
-The default `fusionTheme` maps its accent, background, foreground and border colours to
-EDS CSS custom properties (`var(--eds-color-…)`) and sets `browserColorScheme: 'inherit'`.
+The default `fusionTheme` uses EDS CSS custom properties (`var(--eds-color-…)`):
+the grid uses the neutral surface, while menus use the floating background.
+It also sets `browserColorScheme: 'inherit'`.
 The grid therefore follows the active EDS colour scheme instead of always rendering light.
 
 > [!IMPORTANT]
