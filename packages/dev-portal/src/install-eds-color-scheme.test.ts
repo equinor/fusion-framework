@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { classicColourVariables } from '@equinor/fusion-react-styles';
 
-import { installEdsColorScheme } from './install-eds-color-scheme';
+import { installEdsColorScheme } from './install-eds-color-scheme.js';
 
 const edsVariablesStyleId = 'fusion-dev-portal-eds-variables';
 
@@ -81,22 +81,26 @@ describe('installEdsColorScheme', () => {
     expect(read()).not.toBe('');
   });
 
-  it.each(['light', 'dark'])(
-    'paints the page with the EDS neutral surface in %s mode',
-    (scheme) => {
-      stubMatchMedia(scheme === 'dark');
-      installEdsColorScheme()();
+  it.each([
+    ['light', '--eds-color-bg-neutral-surface'],
+    ['dark', '--eds-color-bg-neutral-canvas'],
+    ['explicit light', '--eds-color-bg-neutral-surface'],
+  ])('paints the %s page with %s', (scheme, token) => {
+    stubMatchMedia(scheme !== 'light');
+    installEdsColorScheme()();
+    // A host override must use the light backdrop even when the OS prefers dark.
+    if (scheme === 'explicit light') document.documentElement.dataset.colorScheme = 'light';
 
-      // Resolve the token through a probe so the test follows the EDS value instead of a literal.
-      const probe = document.createElement('div');
-      probe.style.backgroundColor = 'var(--eds-color-bg-neutral-surface)';
-      document.body.appendChild(probe);
-      const surface = getComputedStyle(probe).backgroundColor;
-      probe.remove();
+    // Compare with the browser's unpainted default so missing tokens can't pass as equal.
+    const probe = document.createElement('div');
+    document.body.appendChild(probe);
+    const unpainted = getComputedStyle(probe).backgroundColor;
+    probe.style.backgroundColor = `var(${token})`;
+    const expected = getComputedStyle(probe).backgroundColor;
+    probe.remove();
 
-      expect(surface).not.toBe('rgba(0, 0, 0, 0)');
-      expect(getComputedStyle(document.body).backgroundColor).toBe(surface);
-      expect(getComputedStyle(document.documentElement).backgroundColor).toBe(surface);
-    },
-  );
+    expect(expected).not.toBe(unpainted);
+    expect(getComputedStyle(document.body).backgroundColor).toBe(expected);
+    expect(getComputedStyle(document.documentElement).backgroundColor).toBe(expected);
+  });
 });

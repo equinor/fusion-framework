@@ -8,10 +8,13 @@ const darkSchemeQuery = '(prefers-color-scheme: dark)';
 const edsVariablesStyleId = 'fusion-dev-portal-eds-variables';
 
 /**
- * Page backdrop behind the portal and hosted apps. Without it, the browser canvas shows through
- * and turns black in dark mode.
+ * The dark page uses the canvas to separate it from panels. Keep the existing light backdrop.
  */
-const pageBackgroundCss = 'html, body { background-color: var(--eds-color-bg-neutral-surface); }';
+const pageBackgroundCss = `
+  html, body { background-color: var(--eds-color-bg-neutral-surface); }
+  html[data-color-scheme="dark"],
+  html[data-color-scheme="dark"] body { background-color: var(--eds-color-bg-neutral-canvas); }
+`;
 
 /** EDS colour scheme values supported by `data-color-scheme`. */
 type EdsColorScheme = 'light' | 'dark';
@@ -21,8 +24,8 @@ type EdsColorScheme = 'light' | 'dark';
  *
  * The dev portal is a library build, so a plain CSS import would not reach the page.
  * The EDS variables stylesheet is therefore inlined and injected once into `<head>`, together
- * with a page background using the EDS neutral surface colour and, in dark mode, a mapping of the
- * classic EDS colour variables so EDS 2.x components (including portalled ones) follow the scheme.
+ * with the EDS page backdrop and, in dark mode, a mapping of the classic EDS colour variables so
+ * EDS 2.x components (including portalled ones) follow the scheme.
  * `data-color-scheme` on `<html>` is set from `prefers-color-scheme` and updated when the
  * preference changes, so EDS `var(--eds-color-…)` values, native controls and AG Grid
  * follow the active scheme.

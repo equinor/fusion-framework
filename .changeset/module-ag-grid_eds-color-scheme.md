@@ -5,6 +5,7 @@
 The default Fusion AG Grid theme now follows the active EDS colour scheme, so grids render in dark mode when the host does.
 
 - Accent, background, foreground and border colours use EDS CSS custom properties (`var(--eds-color-…)`) instead of static hex values from the `@equinor/eds-tokens` JavaScript `tokens` object.
+- The grid uses the neutral surface, while menus use the EDS floating background.
 - `browserColorScheme` is `inherit`, so native scrollbars and inputs in the grid match the page.
 - `@equinor/eds-tokens` is no longer a peer dependency.
 
