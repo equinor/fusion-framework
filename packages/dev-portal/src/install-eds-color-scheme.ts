@@ -7,6 +7,8 @@ const darkSchemeQuery = '(prefers-color-scheme: dark)';
 /** Element id of the injected EDS variables stylesheet, used to avoid duplicate injection. */
 const edsVariablesStyleId = 'fusion-dev-portal-eds-variables';
 
+const subscription = Symbol.for('fusion-dev-portal.eds-color-scheme');
+
 /**
  * The dark page uses the canvas to separate it from panels. Keep the existing light backdrop.
  */
@@ -31,9 +33,11 @@ type EdsColorScheme = 'light' | 'dark';
  * follow the active scheme.
  *
  * @param doc - Document to install into; defaults to the global `document`.
- * @returns A cleanup function that stops listening for preference changes.
+ * @returns The document's shared cleanup function. Calling it stops the subscription
+ * until the next install.
  */
 export const installEdsColorScheme = (doc: Document = document): (() => void) => {
+  const host: Document & { [subscription]?: () => void } = doc;
   // Render can run more than once (HMR, remounts); inject the stylesheet only once.
   if (!doc.getElementById(edsVariablesStyleId)) {
     const style = doc.createElement('style');
@@ -44,6 +48,8 @@ export const installEdsColorScheme = (doc: Document = document): (() => void) =>
     doc.head.appendChild(style);
   }
 
+  // The document outlives HMR modules, so remounts can reuse its active subscription.
+  if (host[subscription]) return host[subscription];
   const view = doc.defaultView;
   // Without matchMedia (non-browser hosts) there is no preference to follow; default to light.
   if (!view?.matchMedia) {
@@ -59,5 +65,12 @@ export const installEdsColorScheme = (doc: Document = document): (() => void) =>
 
   apply(query.matches);
   query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
+  const cleanup = (): void => {
+    // A previous installation's cleanup must not clear its replacement.
+    if (host[subscription] !== cleanup) return;
+    query.removeEventListener('change', onChange);
+    delete host[subscription];
+  };
+  host[subscription] = cleanup;
+  return cleanup;
 };

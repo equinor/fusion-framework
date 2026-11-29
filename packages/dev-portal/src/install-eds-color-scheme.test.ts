@@ -55,9 +55,26 @@ describe('installEdsColorScheme', () => {
     expect(media.listeners.size).toBe(0);
   });
 
+  it('shares one listener across remounts and can reinstall after cleanup', () => {
+    const media = stubMatchMedia(false);
+    const first = installEdsColorScheme();
+    const second = installEdsColorScheme();
+    expect(media.listeners.size).toBe(1);
+    media.emit(true);
+    expect(document.documentElement.dataset.colorScheme).toBe('dark');
+
+    second();
+    expect(media.listeners.size).toBe(0);
+    const replacement = installEdsColorScheme();
+    first();
+    expect(media.listeners.size).toBe(1);
+    replacement();
+    expect(media.listeners.size).toBe(0);
+  });
+
   it('resolves EDS colours for the active scheme', () => {
     const media = stubMatchMedia(false);
-    installEdsColorScheme();
+    const cleanup = installEdsColorScheme();
     const read = () =>
       getComputedStyle(document.documentElement)
         .getPropertyValue('--eds-color-bg-neutral-surface')
@@ -66,11 +83,12 @@ describe('installEdsColorScheme', () => {
 
     media.emit(true);
     expect(read()).not.toBe(light);
+    cleanup();
   });
 
   it('maps the classic EDS variables only in dark mode', () => {
     const media = stubMatchMedia(false);
-    installEdsColorScheme();
+    const cleanup = installEdsColorScheme();
     const [property] = Object.keys(classicColourVariables);
     const read = () => getComputedStyle(document.documentElement).getPropertyValue(property).trim();
 
@@ -79,6 +97,7 @@ describe('installEdsColorScheme', () => {
 
     media.emit(true);
     expect(read()).not.toBe('');
+    cleanup();
   });
 
   it.each([
