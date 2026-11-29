@@ -255,6 +255,27 @@ function readPrivate(file) {
   return readFileSync(file);
 }
 
+/** Read the selected commit's release plan without including edits from the caller's checkout. */
+export function snapshotReleasePlan(commit, scratch) {
+  const source = join(scratch, 'release-source');
+  const output = join(scratch, 'release-plan.json');
+  // Changesets checks the merge base with origin/main, which a git archive doesn't contain.
+  execFileSync('git', ['worktree', 'add', '--quiet', '--detach', source, commit]);
+  try {
+    execFileSync(
+      join(process.cwd(), 'node_modules/.bin/changeset'),
+      ['status', `--output=${output}`],
+      {
+        cwd: source,
+        stdio: 'inherit',
+      },
+    );
+    return readJson(output);
+  } finally {
+    execFileSync('git', ['worktree', 'remove', source]);
+  }
+}
+
 async function preview(commit, webCommit, reactCommit, mode) {
   const publish = mode === '--publish';
   const reuse = mode === '--reuse';
@@ -454,14 +475,8 @@ registries:
           NPM_CONFIG_REGISTRY: registry,
         },
       });
-    const releasePlan = join(scratch, 'release-plan.json');
-    execFileSync(
-      join(process.cwd(), 'node_modules/.bin/changeset'),
-      ['status', `--output=${releasePlan}`],
-      { stdio: 'inherit' },
-    );
     const releaseVersions = new Map(
-      readJson(releasePlan).releases.map((release) => [release.name, release]),
+      snapshotReleasePlan(commit, scratch).releases.map((release) => [release.name, release]),
     );
     const planned = [];
     for (const [dir, bump] of releases) {
