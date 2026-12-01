@@ -6,6 +6,6 @@ The dev portal now loads the EDS CSS variables and sets `data-color-scheme` on `
 
 The built-in fallback avatar image, which had fixed light colours, is removed. A person without a photo now shows the avatar's own placeholder.
 
-Components that still use the JavaScript `tokens` object or a forced light theme, such as `@equinor/fusion-react-styles` and the side sheet, stay light until they are migrated.
+Components that read classic EDS colour variables also follow dark mode through the portal's variable mapping. Hard-coded colours do not change with the scheme.
 
 Refs equinor/fusion-core-tasks#2755
