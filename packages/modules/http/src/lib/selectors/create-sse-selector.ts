@@ -32,95 +32,81 @@ export type ServerSentEvent<TData = unknown> = {
 };
 
 /**
- * Parses a string containing Server-Sent Events (SSE) data into individual event objects.
+ * Parses a single Server-Sent Event (SSE) frame into a {@link ServerSentEvent} object.
+ *
+ * Supports both CRLF (`\r\n`) and LF (`\n`) line endings, ignores comment lines starting with `:`,
+ * and concatenates multiple `data:` lines with `\n` before invoking `dataParser`.
  *
  * @template TData - The type of the parsed `data` field in the event.
- * @param text - The raw SSE data as a string, where events are separated by double newlines.
- * @param options - Optional configuration for parsing the events.
- * @param options.dataParser - A custom parser function for the `data` field. Defaults to JSON parsing,
- *                             falling back to returning the raw string if parsing fails.
- *
- * @returns A generator that yields `ServerSentEvent` objects parsed from the input string.
- *
- * @remarks
- * - Empty lines and events with no fields are ignored.
- * - If the `data` field cannot be parsed as JSON, it is returned as a plain string.
- * - Fields other than `data` are stored as strings in the resulting `ServerSentEvent` object.
- *
- * @example
- * ```typescript
- * const sseData = `
- * id: 1
- * event: message
- * data: {"key":"value"}
- *
- * id: 2
- * event: update
- * data: plain text
- * `;
- *
- * for (const event of parseEvents(sseData)) {
- *   console.log(event);
- * }
- * // Output:
- * // { id: "1", event: "message", data: { key: "value" } }
- * // { id: "2", event: "update", data: "plain text" }
- * ```
+ * @param frame - Raw SSE frame text without the trailing blank-line delimiter.
+ * @param dataParser - Parser function invoked once on the joined `data:` payload.
+ * @returns The parsed `ServerSentEvent`, or `null` if the frame contains no fields.
  */
-function* parseEvents<TData = unknown>(
-  text: string,
-  options?: { dataParser?: DataParser<TData> },
-): Generator<ServerSentEvent<TData>> {
-  // Split the input string into individual event strings using double newline as separator
-  const eventStrings = text.split('\n\n');
+function parseEventFrame<TData = unknown>(
+  frame: string,
+  dataParser: DataParser<TData>,
+): ServerSentEvent<TData> | null {
+  // skip empty or whitespace-only frames produced by consecutive blank lines
+  if (!frame.trim()) {
+    return null;
+  }
 
-  const dataParser = options?.dataParser || (defaultDataParser as DataParser<TData>);
+  const lines = frame.split(/\r\n|\n|\r/);
+  const event: ServerSentEvent<TData> = {};
+  const dataLines: string[] = [];
 
-  // Iterate through each event string
-  for (const eventStr of eventStrings) {
-    // Skip empty event strings (after trimming whitespace)
-    if (!eventStr.trim()) continue;
+  // process each field line in the frame according to SSE framing rules
+  for (const line of lines) {
+    // skip empty lines within a frame
+    if (!line) {
+      // advance to the next field line because blank lines carry no field data
+      continue;
+    }
 
-    // Split the event string into lines (fields) using single newline
-    const lines = eventStr.split('\n');
+    const colonIndex = line.indexOf(':');
 
-    // Use reduce to process each line in the event string
-    const event = lines.reduce(
-      (event, line) => {
-        // Skip empty lines
-        if (!line) return event;
+    // skip comment lines (leading ':') and malformed lines without a colon
+    if (colonIndex <= 0) {
+      // advance past comments and colon-less lines without adding fields
+      continue;
+    }
 
-        // Find the index of the first colon, which separates field name and value
-        const colonIndex = line.indexOf(':');
+    const field = line.slice(0, colonIndex).trim();
+    const rawValue = line.slice(colonIndex + 1);
+    // per the SSE specification, strip a single optional leading space after the colon
+    const value = rawValue.startsWith(' ') ? rawValue.slice(1) : rawValue;
 
-        // Skip lines without a colon (invalid format)
-        if (colonIndex === -1) return event;
-
-        // Extract the field name (before colon) and trim whitespace
-        const field = line.slice(0, colonIndex).trim();
-        // Extract the field value (after colon) and trim whitespace
-        const value = line.slice(colonIndex + 1).trim();
-
-        // Handle the 'data' field specially, attempting JSON parsing
-        if (field === 'data') {
-          event.data = dataParser(value);
-        } else {
-          // For non-data fields, assign the value as a string to the event object
-          (event as Record<string, unknown>)[field] = value;
-        }
-
-        return event;
-      },
-      {} as ServerSentEvent<TData>,
-    );
-
-    // Only emit the event to the results if it has at least one field
-    if (Object.keys(event).length) {
-      yield event;
+    // accumulate data lines so multi-line payloads are joined before invoking dataParser
+    if (field === 'data') {
+      dataLines.push(value);
+    } else {
+      // assign metadata fields (id, event, retry, etc.) as trimmed strings
+      (event as Record<string, unknown>)[field] = value.trim();
     }
   }
+
+  // parse concatenated data lines once per event frame
+  if (dataLines.length > 0) {
+    event.data = dataParser(dataLines.join('\n'));
+  }
+
+  // only emit frames that contain at least one parsed field
+  if (Object.keys(event).length === 0) {
+    return null;
+  }
+
+  return event;
 }
 
+/**
+ * Reads decoded SSE chunks from a stream reader, buffering incomplete frames across chunk
+ * boundaries and flushing any trailing buffered frame when the stream ends.
+ *
+ * @template TData - The type of the parsed `data` field in each emitted event.
+ * @param reader - The `ReadableStreamDefaultReader` supplying raw UTF-8 response bytes.
+ * @param options - Optional parser, heartbeat, and event-type filter settings.
+ * @returns An async generator yielding parsed `ServerSentEvent<TData>` objects.
+ */
 async function* readStream<TData>(
   reader: ReadableStreamDefaultReader<Uint8Array>,
   options?: {
@@ -130,6 +116,7 @@ async function* readStream<TData>(
   },
 ): AsyncGenerator<ServerSentEvent<TData>> {
   const skipHeartbeats = !!options?.skipHeartbeats;
+  const dataParser = options?.dataParser || (defaultDataParser as DataParser<TData>);
 
   const eventFilter = options?.eventFilter
     ? Array.isArray(options.eventFilter)
@@ -138,32 +125,41 @@ async function* readStream<TData>(
     : null;
 
   const decoder = new TextDecoder();
+  let buffer = '';
 
-  // keep reading chunks from the stream until the reader signals completion
-  while (true) {
-    const { done, value } = await reader.read();
-    // the underlying stream has ended, nothing more to read
-    if (done) {
-      // exit the read loop rather than yielding any further events
-      break;
-    }
+  /**
+   * Yields parsed events from raw SSE frames after applying retry delays, heartbeat skipping,
+   * and event-type filtering.
+   *
+   * @param frames - Complete SSE frame strings to parse and process.
+   * @returns An async generator yielding matching `ServerSentEvent<TData>` objects.
+   */
+  async function* processFrames(frames: string[]): AsyncGenerator<ServerSentEvent<TData>> {
+    // a chunk may contain multiple complete SSE frames; process and emit each in turn
+    for (const frame of frames) {
+      const event = parseEventFrame<TData>(frame, dataParser);
+      // skip empty or comment-only frames
+      if (!event) {
+        // nothing parsed from this frame, so move to the next one
+        continue;
+      }
 
-    const text = decoder.decode(value, { stream: true });
-    const events = parseEvents<TData>(text, { dataParser: options?.dataParser });
-    // a chunk may contain multiple complete SSE events, emit each in turn
-    for (const event of events) {
-      // a retry directive reconfigures the reconnection delay rather than being a data event
+      // a retry directive reconfigures the reconnection delay before continuing
       if (event.retry) {
         await new Promise((resolve) =>
           setTimeout(resolve, Number.parseInt(event.retry ?? '300', 10)),
         );
         // nothing to yield for a retry-only event
-        continue;
+        if (!event.event && event.data === undefined && !event.id) {
+          // retry-only frames carry no payload to emit downstream
+          continue;
+        }
       }
+
       // heartbeat filtering is opt-in via the skipHeartbeats option
       if (skipHeartbeats) {
-        // Skip comment-based heartbeats (no event, data, or id)
-        if (!event.event && !event.data && !event.id) {
+        // Skip empty heartbeats carrying no event, data, or id
+        if (!event.event && event.data === undefined && !event.id) {
           // this event carries no payload, so treat it as a heartbeat and skip it
           continue;
         }
@@ -173,11 +169,34 @@ async function* readStream<TData>(
           continue;
         }
       }
+
       // only emit events that pass the caller-provided event type filter, if any
       if (!eventFilter || (event.event && eventFilter.includes(event.event))) {
-        yield event as ServerSentEvent<TData>;
+        yield event;
       }
     }
+  }
+
+  // keep reading chunks from the stream until the reader signals completion
+  while (true) {
+    const { done, value } = await reader.read();
+    // the underlying stream has ended; flush pending decoder bytes and any trailing buffered frame
+    if (done) {
+      buffer += decoder.decode();
+      // flush a final frame even if the stream ended without a trailing blank-line delimiter
+      if (buffer.trim()) {
+        yield* processFrames(buffer.split(/\r?\n\r?\n/));
+      }
+      // exit the read loop once all buffered frames have been emitted
+      break;
+    }
+
+    buffer += decoder.decode(value, { stream: true });
+    const frames = buffer.split(/\r?\n\r?\n/);
+    // retain the trailing segment because it may be an incomplete frame split across chunks
+    buffer = frames.pop() ?? '';
+
+    yield* processFrames(frames);
   }
 }
 
@@ -221,15 +240,31 @@ export type SseSelector<TData = unknown, TResponse extends Response = Response> 
 >;
 
 /**
- * Transforms an SSE response into an Observable stream of parsed events.
- * @param response - The HTTP response with Content-Type: text/event-stream.
- * @param options - Optional configuration for event filtering and heartbeat handling.
+ * Creates a response selector that transforms an SSE HTTP response into an Observable stream of
+ * parsed {@link ServerSentEvent} objects.
+ *
+ * Buffers incomplete frames across `ReadableStream` chunks (including multi-byte UTF-8 sequences),
+ * supports both `\r\n` and `\n` line endings, and concatenates multiple `data:` lines within an
+ * event using `\n` before invoking `dataParser`.
+ *
+ * @template TData - The type of the parsed `data` field in each emitted event.
+ * @template TResponse - The HTTP response type, defaults to `Response`.
+ * @param options - Optional configuration for event filtering, heartbeat skipping, custom parsing, and abort handling.
  * @param options.eventFilter - Filter events by type (single string or array).
  * @param options.skipHeartbeats - Skip empty/heartbeat events if true.
- * @param options.dataParser - Custom parser for the data field.
+ * @param options.dataParser - Custom parser for the joined `data:` field.
  * @param options.abortSignal - Abort signal to cancel the stream.
- * @returns An Observable emitting parsed ServerSentEvent objects.
- * @throws ServerSentEventResponseError if response is invalid or stream fails.
+ * @returns An {@link SseSelector} that converts a `text/event-stream` response into an Observable of parsed events.
+ * @throws {ServerSentEventResponseError} When the response is not OK, has no readable body, or does not have a `text/event-stream` Content-Type.
+ *
+ * @example
+ * ```typescript
+ * const selector = createSseSelector<{ message: string }>({ skipHeartbeats: true });
+ * const events$ = client.fetch$('/events', {
+ *   headers: { Accept: 'text/event-stream' },
+ *   selector,
+ * });
+ * ```
  */
 export const createSseSelector = <TData = unknown, TResponse extends Response = Response>(
   options?: SseSelectorOptions<TData>,

@@ -266,6 +266,10 @@ export class HttpClient<
   /**
    * Initiates a Server-Sent Events (SSE) stream request to the specified path and returns a stream of events.
    *
+   * Routes through {@link fetch$} so subclass overrides (such as {@link HttpClientMsal} `defaultScopes`)
+   * apply to SSE requests. Sets `Accept: text/event-stream` and `Cache-Control: no-cache` only when
+   * not already supplied by the caller, without modifying `Content-Type` or adding forbidden headers.
+   *
    * @template T - The type of the event data expected from the SSE stream.
    * @param path - The endpoint path to connect to for the SSE stream.
    * @param args - Optional fetch request initialization options, including headers and abort signal.
@@ -274,9 +278,14 @@ export class HttpClient<
    * @returns A `StreamResponse` that emits `ServerSentEvent<T>` objects as they are received from the server.
    *
    * @example
+   * ```typescript
    * const sse$ = httpClient.sse$(
    *   '/events',
-   *   { method: 'POST', body: JSON.stringify({ prompt: 'tell me a joke' }) },
+   *   {
+   *     method: 'POST',
+   *     headers: { 'Content-Type': 'application/json' },
+   *     body: JSON.stringify({ prompt: 'tell me a joke' }),
+   *   },
    *   { eventFilter: ['message'] },
    * );
    * sse$.subscribe({
@@ -284,24 +293,29 @@ export class HttpClient<
    *   error: (err) => console.error(err),
    *   complete: () => console.log('Completed'),
    * });
+   * ```
    */
   public sse$<T = unknown>(
     path: string,
     args?: FetchRequestInit<ServerSentEvent<T>, TRequest, TResponse> | null,
     options?: Omit<SseSelectorOptions<T>, 'abortSignal'>,
   ): StreamResponse<ServerSentEvent<T>> {
-    // Setup default common headers for SSE
     const headers = new Headers(args?.headers);
-    headers.append('Accept', 'text/event-stream');
-    headers.append('Content-Type', 'text/event-stream');
-    headers.append('Cache-Control', 'no-cache');
-    headers.append('Connection', 'keep-alive');
+    // default to text/event-stream only when the caller did not provide an Accept header
+    if (!headers.has('Accept')) {
+      headers.set('Accept', 'text/event-stream');
+    }
+    // disable response caching for SSE streams unless the caller explicitly configured Cache-Control
+    if (!headers.has('Cache-Control')) {
+      headers.set('Cache-Control', 'no-cache');
+    }
 
     // Create the selector using the provided options and the abort signal from args
-    const selector = createSseSelector<T>({ ...options, abortSignal: args?.signal });
+    const selector =
+      args?.selector ?? createSseSelector<T, TResponse>({ ...options, abortSignal: args?.signal });
 
-    // Call the fetch$ method with the provided path and the constructed init object
-    return this._fetch$(path, { selector, ...args, headers } as FetchRequestInit<
+    // Delegate through fetch$ so subclass overrides (such as HttpClientMsal defaultScopes) run
+    return this.fetch$(path, { ...args, selector, headers } as FetchRequestInit<
       ServerSentEvent<T>,
       TRequest,
       TResponse

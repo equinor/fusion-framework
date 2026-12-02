@@ -1,5 +1,6 @@
 import type { ObservableInput, Observable } from 'rxjs';
 import type { IHttpRequestHandler, IHttpResponseHandler } from '../operators/types.js';
+import type { ServerSentEvent, SseSelectorOptions } from '../selectors/create-sse-selector.js';
 
 /**
  * Represents a stream of response data.
@@ -236,6 +237,21 @@ export interface IHttpClient<TRequest extends FetchRequest = FetchRequest, TResp
     path: string,
     args?: FetchRequestInit<T, JsonRequest<TRequest>, TResponse>,
   ): StreamResponse<T>;
+
+  /**
+   * Initiates a Server-Sent Events (SSE) stream request to the specified path and returns a stream of parsed events.
+   *
+   * @template T - The expected type of the parsed event data.
+   * @param path - The endpoint path to connect to for the SSE stream.
+   * @param args - Optional request initialization options, including headers, body, and abort signal.
+   * @param options - Optional SSE selector options for event filtering, heartbeat skipping, and custom data parsing.
+   * @returns A stream response emitting parsed `ServerSentEvent<T>` objects.
+   */
+  sse$<T = unknown>(
+    path: string,
+    args?: FetchRequestInit<ServerSentEvent<T>, TRequest, TResponse> | null,
+    options?: Omit<SseSelectorOptions<T>, 'abortSignal'>,
+  ): StreamResponse<ServerSentEvent<T>>;
 
   /**
    * Abort all ongoing requests for the current client.
