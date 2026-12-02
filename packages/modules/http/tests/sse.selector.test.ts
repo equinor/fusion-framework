@@ -261,4 +261,68 @@ describe('createSseSelector', () => {
 
     expect(events).toEqual([{ event: 'update', data: { count: 2 } }]);
   });
+
+  it('parses bare CR line endings including split across chunks', async () => {
+    const encoder = new TextEncoder();
+    const chunks = [encoder.encode('data: one\r'), encoder.encode('\rdata: two\r\r')];
+    const response = createMockResponse(chunks);
+    const selector = createSseSelector();
+
+    const events = await lastValueFrom(
+      of(response)
+        // parse bare-CR SSE events including a CR-CR boundary split across chunks
+        .pipe(
+          concatMap(selector),
+          scan((acc, event) => [...acc, event], [] as ServerSentEvent[]),
+        ),
+    );
+
+    expect(events).toEqual([{ data: 'one' }, { data: 'two' }]);
+  });
+
+  it('handles CRLF split across chunks with an intervening empty chunk', async () => {
+    const encoder = new TextEncoder();
+    const chunks = [
+      encoder.encode('data: one\r'),
+      new Uint8Array(0),
+      encoder.encode('\n\r'),
+      encoder.encode('\ndata: two\r\n\r\n'),
+    ];
+    const response = createMockResponse(chunks);
+    const selector = createSseSelector();
+
+    const events = await lastValueFrom(
+      of(response)
+        // parse split CRLF boundaries without creating spurious empty events across zero-byte chunks
+        .pipe(
+          concatMap(selector),
+          scan((acc, event) => [...acc, event], [] as ServerSentEvent[]),
+        ),
+    );
+
+    expect(events).toEqual([{ data: 'one' }, { data: 'two' }]);
+  });
+
+  it('discards repeated comment-only keepalive lines without blank lines before an event', async () => {
+    const encoder = new TextEncoder();
+    const chunks = [
+      encoder.encode(': keepalive\n'),
+      encoder.encode(': keepalive\n'),
+      encoder.encode(': keepalive\n'),
+      encoder.encode('event: message\ndata: {"ok":true}\n\n'),
+    ];
+    const response = createMockResponse(chunks);
+    const selector = createSseSelector();
+
+    const events = await lastValueFrom(
+      of(response)
+        // stream comment-only keepalives without blank lines followed by a real event
+        .pipe(
+          concatMap(selector),
+          scan((acc, event) => [...acc, event], [] as ServerSentEvent[]),
+        ),
+    );
+
+    expect(events).toEqual([{ event: 'message', data: { ok: true } }]);
+  });
 });

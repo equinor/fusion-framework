@@ -32,60 +32,67 @@ export type ServerSentEvent<TData = unknown> = {
 };
 
 /**
- * Parses a single Server-Sent Event (SSE) frame into a {@link ServerSentEvent} object.
+ * Applies a single non-empty SSE field line to the pending event accumulator.
  *
- * Supports both CRLF (`\r\n`) and LF (`\n`) line endings, ignores comment lines starting with `:`,
- * and concatenates multiple `data:` lines with `\n` before invoking `dataParser`.
+ * Comment lines (starting with `:`) and lines without a colon are ignored immediately so idle
+ * heartbeat comments do not accumulate in memory. Per the SSE specification, a single optional
+ * leading space after the colon is stripped while preserving remaining value whitespace.
  *
  * @template TData - The type of the parsed `data` field in the event.
- * @param frame - Raw SSE frame text without the trailing blank-line delimiter.
- * @param dataParser - Parser function invoked once on the joined `data:` payload.
- * @returns The parsed `ServerSentEvent`, or `null` if the frame contains no fields.
+ * @param line - A single complete SSE line without its trailing line-ending characters.
+ * @param event - Mutable event object accumulating non-data metadata fields for the current frame.
+ * @param dataLines - Mutable array accumulating raw `data:` values for the current frame.
+ * @returns `true` if the line populated a field on the pending event; `false` if ignored.
  */
-function parseEventFrame<TData = unknown>(
-  frame: string,
+function applyEventLine<TData = unknown>(
+  line: string,
+  event: ServerSentEvent<TData>,
+  dataLines: string[],
+): boolean {
+  const colonIndex = line.indexOf(':');
+
+  // ignore comment lines (leading ':') and malformed lines without a colon
+  if (colonIndex <= 0) {
+    return false;
+  }
+
+  const field = line.slice(0, colonIndex).trim();
+  // ignore lines whose field name is whitespace-only
+  if (!field) {
+    return false;
+  }
+
+  const rawValue = line.slice(colonIndex + 1);
+  // per the SSE specification, strip a single optional leading space after the colon
+  const value = rawValue.startsWith(' ') ? rawValue.slice(1) : rawValue;
+
+  // accumulate data lines so multi-line payloads are joined with '\n' before calling dataParser
+  if (field === 'data') {
+    dataLines.push(value);
+  } else {
+    // assign metadata fields (id, event, retry, etc.) as trimmed strings
+    (event as Record<string, unknown>)[field] = value.trim();
+  }
+
+  return true;
+}
+
+/**
+ * Finalizes the accumulated fields and `data:` lines of a completed SSE frame into a
+ * {@link ServerSentEvent} object.
+ *
+ * @template TData - The type of the parsed `data` field in the event.
+ * @param event - Accumulated metadata fields for the current frame.
+ * @param dataLines - Accumulated `data:` line values to join with `\n` before parsing.
+ * @param dataParser - Parser function invoked once on the joined `data:` payload.
+ * @returns The finalized `ServerSentEvent`, or `null` if no fields were recorded.
+ */
+function finalizeEvent<TData = unknown>(
+  event: ServerSentEvent<TData>,
+  dataLines: string[],
   dataParser: DataParser<TData>,
 ): ServerSentEvent<TData> | null {
-  // skip empty or whitespace-only frames produced by consecutive blank lines
-  if (!frame.trim()) {
-    return null;
-  }
-
-  const lines = frame.split(/\r\n|\n|\r/);
-  const event: ServerSentEvent<TData> = {};
-  const dataLines: string[] = [];
-
-  // process each field line in the frame according to SSE framing rules
-  for (const line of lines) {
-    // skip empty lines within a frame
-    if (!line) {
-      // advance to the next field line because blank lines carry no field data
-      continue;
-    }
-
-    const colonIndex = line.indexOf(':');
-
-    // skip comment lines (leading ':') and malformed lines without a colon
-    if (colonIndex <= 0) {
-      // advance past comments and colon-less lines without adding fields
-      continue;
-    }
-
-    const field = line.slice(0, colonIndex).trim();
-    const rawValue = line.slice(colonIndex + 1);
-    // per the SSE specification, strip a single optional leading space after the colon
-    const value = rawValue.startsWith(' ') ? rawValue.slice(1) : rawValue;
-
-    // accumulate data lines so multi-line payloads are joined before invoking dataParser
-    if (field === 'data') {
-      dataLines.push(value);
-    } else {
-      // assign metadata fields (id, event, retry, etc.) as trimmed strings
-      (event as Record<string, unknown>)[field] = value.trim();
-    }
-  }
-
-  // parse concatenated data lines once per event frame
+  // parse concatenated data lines once per completed event frame
   if (dataLines.length > 0) {
     event.data = dataParser(dataLines.join('\n'));
   }
@@ -99,8 +106,11 @@ function parseEventFrame<TData = unknown>(
 }
 
 /**
- * Reads decoded SSE chunks from a stream reader, buffering incomplete frames across chunk
- * boundaries and flushing any trailing buffered frame when the stream ends.
+ * Reads decoded SSE chunks from a stream reader, parsing lines incrementally across chunk
+ * boundaries in linear time without rescanning earlier payload or buffering comment heartbeats,
+ * and flushing any trailing buffered event when the stream ends.
+ *
+ * Supports LF (`\n`), CRLF (`\r\n`, including split across chunks), and bare CR (`\r`) line endings.
  *
  * @template TData - The type of the parsed `data` field in each emitted event.
  * @param reader - The `ReadableStreamDefaultReader` supplying raw UTF-8 response bytes.
@@ -125,78 +135,156 @@ async function* readStream<TData>(
     : null;
 
   const decoder = new TextDecoder();
-  let buffer = '';
+  let pendingLine = '';
+  let skipLeadingLf = false;
+  let currentEvent: ServerSentEvent<TData> = {};
+  let dataLines: string[] = [];
+  let hasFields = false;
 
   /**
-   * Yields parsed events from raw SSE frames after applying retry delays, heartbeat skipping,
-   * and event-type filtering.
+   * Applies retry delays, heartbeat skipping, and event-type filtering to a finalized event
+   * before yielding it downstream.
    *
-   * @param frames - Complete SSE frame strings to parse and process.
-   * @returns An async generator yielding matching `ServerSentEvent<TData>` objects.
+   * @param event - Finalized `ServerSentEvent` ready for filtering and emission.
+   * @returns An async generator yielding the event if it passes configured filters.
    */
-  async function* processFrames(frames: string[]): AsyncGenerator<ServerSentEvent<TData>> {
-    // a chunk may contain multiple complete SSE frames; process and emit each in turn
-    for (const frame of frames) {
-      const event = parseEventFrame<TData>(frame, dataParser);
-      // skip empty or comment-only frames
-      if (!event) {
-        // nothing parsed from this frame, so move to the next one
+  async function* emitEvent(event: ServerSentEvent<TData>): AsyncGenerator<ServerSentEvent<TData>> {
+    // a retry directive reconfigures the reconnection delay before continuing
+    if (event.retry) {
+      await new Promise((resolve) =>
+        setTimeout(resolve, Number.parseInt(event.retry ?? '300', 10)),
+      );
+      // nothing to yield for a retry-only event
+      if (!event.event && event.data === undefined && !event.id) {
+        return;
+      }
+    }
+
+    // heartbeat filtering is opt-in via the skipHeartbeats option
+    if (skipHeartbeats) {
+      // Skip empty heartbeats carrying no event, data, or id
+      if (!event.event && event.data === undefined && !event.id) {
+        return;
+      }
+      // Skip named heartbeat events (e.g., event: heartbeat or event: ping)
+      if (event.event && ['heartbeat', 'ping'].includes(event.event)) {
+        return;
+      }
+    }
+
+    // only emit events that pass the caller-provided event type filter, if any
+    if (!eventFilter || (event.event && eventFilter.includes(event.event))) {
+      yield event;
+    }
+  }
+
+  /**
+   * Finalizes and clears the current event accumulator, yielding the resulting event when present.
+   *
+   * @returns An async generator yielding the flushed `ServerSentEvent` if non-empty.
+   */
+  async function* dispatchCurrentEvent(): AsyncGenerator<ServerSentEvent<TData>> {
+    // skip empty dispatches caused by consecutive blank lines or comment-only frames
+    if (!hasFields) {
+      return;
+    }
+    const event = finalizeEvent(currentEvent, dataLines, dataParser);
+    currentEvent = {};
+    dataLines = [];
+    hasFields = false;
+    // yield only when finalization produced at least one field
+    if (event) {
+      yield* emitEvent(event);
+    }
+  }
+
+  /**
+   * Scans a decoded text chunk linearly for `\n`, `\r\n`, and bare `\r` line endings, updating
+   * the pending event accumulator and dispatching events on blank lines without rescanning
+   * prior chunks.
+   *
+   * @param chunk - Newly decoded UTF-8 text from the current stream chunk.
+   * @returns An async generator yielding any complete events finished within `chunk`.
+   */
+  async function* processChunk(chunk: string): AsyncGenerator<ServerSentEvent<TData>> {
+    // preserve skipLeadingLf across empty chunks produced by split multi-byte UTF-8 sequences
+    if (chunk.length === 0) {
+      return;
+    }
+
+    let offset = 0;
+    // when the previous chunk ended with CR, consume a paired LF at the start of this chunk
+    if (skipLeadingLf) {
+      skipLeadingLf = false;
+      // treat CR + LF across chunk boundary as a single CRLF line ending
+      if (chunk.charCodeAt(0) === 10 /* \n */) {
+        offset = 1;
+      }
+    }
+
+    let lineStart = offset;
+    // scan each character once to extract complete lines terminated by LF, CRLF, or bare CR
+    for (let i = offset; i < chunk.length; i++) {
+      const code = chunk.charCodeAt(i);
+      // keep advancing until a CR or LF line terminator is encountered
+      if (code !== 10 /* \n */ && code !== 13 /* \r */) {
+        // remain inside the current line until an end-of-line character is reached
         continue;
       }
 
-      // a retry directive reconfigures the reconnection delay before continuing
-      if (event.retry) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, Number.parseInt(event.retry ?? '300', 10)),
-        );
-        // nothing to yield for a retry-only event
-        if (!event.event && event.data === undefined && !event.id) {
-          // retry-only frames carry no payload to emit downstream
-          continue;
+      const segment = chunk.slice(lineStart, i);
+      const line = pendingLine ? pendingLine + segment : segment;
+      pendingLine = '';
+
+      // consume paired LF after CR within this chunk, or defer LF consumption if CR is at chunk end
+      if (code === 13 /* \r */) {
+        // inspect the next character when available to distinguish CRLF from bare CR
+        if (i + 1 < chunk.length) {
+          // advance past the LF of an in-chunk CRLF pair so it does not trigger a blank line
+          if (chunk.charCodeAt(i + 1) === 10 /* \n */) {
+            i++;
+          }
+        } else {
+          skipLeadingLf = true;
         }
       }
 
-      // heartbeat filtering is opt-in via the skipHeartbeats option
-      if (skipHeartbeats) {
-        // Skip empty heartbeats carrying no event, data, or id
-        if (!event.event && event.data === undefined && !event.id) {
-          // this event carries no payload, so treat it as a heartbeat and skip it
-          continue;
-        }
-        // Skip named heartbeat events (e.g., event: heartbeat or event: ping)
-        if (event.event && ['heartbeat', 'ping'].includes(event.event)) {
-          // an explicitly named heartbeat/ping event should also be skipped
-          continue;
-        }
-      }
+      lineStart = i + 1;
 
-      // only emit events that pass the caller-provided event type filter, if any
-      if (!eventFilter || (event.event && eventFilter.includes(event.event))) {
-        yield event;
+      // an empty line terminates the current SSE frame and dispatches any accumulated event
+      if (line.length === 0) {
+        yield* dispatchCurrentEvent();
+      } else if (applyEventLine(line, currentEvent, dataLines)) {
+        hasFields = true;
       }
+    }
+
+    // retain only the incomplete trailing line segment for the next chunk
+    if (lineStart < chunk.length) {
+      pendingLine += chunk.slice(lineStart);
     }
   }
 
   // keep reading chunks from the stream until the reader signals completion
   while (true) {
     const { done, value } = await reader.read();
-    // the underlying stream has ended; flush pending decoder bytes and any trailing buffered frame
+    // the underlying stream has ended; flush pending decoder bytes, incomplete line, and trailing event
     if (done) {
-      buffer += decoder.decode();
-      // flush a final frame even if the stream ended without a trailing blank-line delimiter
-      if (buffer.trim()) {
-        yield* processFrames(buffer.split(/\r?\n\r?\n/));
+      yield* processChunk(decoder.decode());
+      // apply any final line that lacked a trailing newline before EOF
+      if (pendingLine.length > 0) {
+        // record fields from the final partial line if present
+        if (applyEventLine(pendingLine, currentEvent, dataLines)) {
+          hasFields = true;
+        }
+        pendingLine = '';
       }
-      // exit the read loop once all buffered frames have been emitted
+      yield* dispatchCurrentEvent();
+      // exit the read loop once all buffered lines and events have been flushed
       break;
     }
 
-    buffer += decoder.decode(value, { stream: true });
-    const frames = buffer.split(/\r?\n\r?\n/);
-    // retain the trailing segment because it may be an incomplete frame split across chunks
-    buffer = frames.pop() ?? '';
-
-    yield* processFrames(frames);
+    yield* processChunk(decoder.decode(value, { stream: true }));
   }
 }
 
