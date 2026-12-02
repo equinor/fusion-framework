@@ -1,6 +1,5 @@
-import { finalize, firstValueFrom, of, Subject } from 'rxjs';
-import { switchMap, take, takeUntil, tap } from 'rxjs/operators';
-import { fromFetch } from 'rxjs/fetch';
+import { defer, firstValueFrom, Observable, of, Subject } from 'rxjs';
+import { switchMap, takeUntil, tap } from 'rxjs/operators';
 
 import {
   HttpMiddlewareHandler,
@@ -9,7 +8,7 @@ import {
 } from '../operators/index.js';
 import { blobSelector, jsonSelector } from '../selectors/index.js';
 
-import type { Observable, ObservableInput } from 'rxjs';
+import type { ObservableInput } from 'rxjs';
 import type {
   IHttpMiddlewareHandler,
   IHttpRequestHandler,
@@ -91,6 +90,12 @@ export class HttpClient<
    * This property is used internally by the `HttpClient` class to manage the lifecycle of requests.
    */
   protected _abort$ = new Subject<void>();
+
+  /**
+   * Client-scoped abort controller rotated on {@link abort} so open streaming `Response.body`
+   * reads remain abortable after `fetch()` resolves on response headers.
+   */
+  protected _abortController = new AbortController();
 
   /**
    * A stream of requests that are about to be executed.
@@ -348,6 +353,9 @@ export class HttpClient<
    * underlying network call is cancelled even behind registered middleware.
    */
   public abort(): void {
+    const controller = this._abortController;
+    this._abortController = new AbortController();
+    controller.abort();
     this._abort$.next();
   }
 
@@ -374,29 +382,21 @@ export class HttpClient<
     args?: FetchRequestInit<T, TRequest, TResponse>,
   ): Observable<T> {
     const { selector, ...options } = args || {};
-    // A registered middleware's `next(...)` resolves through a `Promise` (see
-    // `HttpMiddlewareHandler`), which `firstValueFrom` fulfils via its own independent
-    // subscription to `_performFetch` — one the `takeUntil(this._abort$)` below never reaches,
-    // since it sits outside the subscription tree that `takeUntil` tears down. Combining this
-    // controller's signal into the request `init` lets `_performFetch` (`fromFetch` by default)
-    // abort the underlying network call directly, regardless of whether middleware severed the
-    // RxJS teardown chain.
-    const abortController = new AbortController();
-    // abort only fires once per request; the subscription is torn down in `finalize` below
-    const abort = this._abort$.pipe(take(1)).subscribe(() => abortController.abort());
     const callerSignal = (options as RequestInit).signal;
-    const signal = callerSignal
-      ? AbortSignal.any([callerSignal, abortController.signal])
-      : abortController.signal;
-    // `fromFetch` yields the raw fetch `Response`, but `responseHandler.process()` (called via
-    // `_prepareResponse`) expects the pipeline's generic `TResponse` shape — cast through
-    // `unknown` since the two are only compatible after that processing step.
-    const response$ = of({
-      ...options,
-      signal,
-      path,
-      uri: this._resolveUrl(path),
-    } as TRequest).pipe(
+    // Capture the active client abort signal at subscription time so `client.abort()` cancels
+    // both in-flight requests (even behind middleware) and already-resolved streaming bodies
+    // without detaching on observable completion.
+    const response$ = defer(() => {
+      const clientSignal = this._abortController.signal;
+      // Combine caller and client signals when a caller signal is provided.
+      const signal = callerSignal ? AbortSignal.any([callerSignal, clientSignal]) : clientSignal;
+      return of({
+        ...options,
+        signal,
+        path,
+        uri: this._resolveUrl(path),
+      } as TRequest);
+    }).pipe(
       /** prepare request, allow extensions to modify request  */
       switchMap((x) => this._prepareRequest(x)),
       /** push request to event buss */
@@ -406,6 +406,8 @@ export class HttpClient<
         this.middlewareHandler.process(uri, init, (u, i) => this._performFetch(u, i)),
       ),
       /** prepare response, allow extensions to modify response  */
+      // `fetch` yields the raw `Response`, while `_prepareResponse` expects the client's
+      // `TResponse` shape; cast through `unknown` since the two align after response processing.
       switchMap((x) => this._prepareResponse(x as unknown as TResponse)),
       /** push response to event buss */
       tap((x) => this._response$.next(x)),
@@ -430,8 +432,6 @@ export class HttpClient<
       }),
       /** cancel request on abort signal */
       takeUntil(this._abort$),
-      /** the abort signal subscription only ever fires once; tear it down once this request settles either way */
-      finalize(() => abort.unsubscribe()),
     );
     // The pipe above resolves to the per-call generic `T` (via the optional `selector`), but
     // the observable's static type tracks the class-level `TResponse` — cast to the caller's `T`.
@@ -453,7 +453,36 @@ export class HttpClient<
    * @returns An observable of the raw `Response`, ahead of {@link _prepareResponse}.
    */
   protected _performFetch(uri: string, init: RequestInit): ObservableInput<Response> {
-    return fromFetch(uri, init);
+    return new Observable<Response>((subscriber) => {
+      const unsubscribeController = new AbortController();
+      let settled = false;
+
+      // Link `init.signal` via `AbortSignal.any` instead of RxJS `fromFetch`'s event-listener
+      // bridge so post-header aborts still reach unread streaming `Response.body` reads after
+      // `firstValueFrom` completes this observable.
+      const signal = init.signal
+        ? AbortSignal.any([init.signal, unsubscribeController.signal])
+        : unsubscribeController.signal;
+
+      fetch(uri, { ...init, signal })
+        .then((response) => {
+          settled = true;
+          subscriber.next(response);
+          subscriber.complete();
+        })
+        .catch((err) => {
+          settled = true;
+          subscriber.error(err);
+        });
+
+      return () => {
+        // Only abort on RxJS unsubscription while awaiting headers; once headers settle,
+        // the caller owns the body stream and cancels via `init.signal` or `client.abort()`.
+        if (!settled) {
+          unsubscribeController.abort();
+        }
+      };
+    });
   }
 
   /**
