@@ -1,5 +1,15 @@
 # portal-analytics
 
+## 0.4.81
+
+### Patch Changes
+
+- Updated dependencies [bcbb145]
+- Updated dependencies [01c0f2e]
+  - @equinor/fusion-framework-cli@15.8.2
+  - @equinor/fusion-framework-react-router@2.4.10
+  - @equinor/fusion-framework-react-app@14.4.1
+
 ## 0.4.80
 
 ### Patch Changes
