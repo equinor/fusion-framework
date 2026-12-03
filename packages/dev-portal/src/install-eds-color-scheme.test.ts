@@ -20,6 +20,7 @@ const stubMatchMedia = (matches: boolean) => {
   return {
     listeners,
     emit: (dark: boolean) => {
+      query.matches = dark;
       // Notify every registered listener, like a real preference change.
       for (const listener of listeners) listener({ matches: dark } as MediaQueryListEvent);
     },
@@ -53,6 +54,48 @@ describe('installEdsColorScheme', () => {
 
     cleanup();
     expect(media.listeners.size).toBe(0);
+  });
+
+  it('respects host Light set before mounting and resumes system mode when cleared', async () => {
+    const media = stubMatchMedia(true);
+    document.documentElement.dataset.colorScheme = 'light';
+    const cleanup = installEdsColorScheme();
+    try {
+      expect(document.documentElement.dataset.colorScheme).toBe('light');
+      media.emit(false);
+      media.emit(true);
+      expect(document.documentElement.dataset.colorScheme).toBe('light');
+
+      delete document.documentElement.dataset.colorScheme;
+      await vi.waitFor(() => expect(document.documentElement.dataset.colorScheme).toBe('dark'));
+      media.emit(false);
+      expect(document.documentElement.dataset.colorScheme).toBe('light');
+    } finally {
+      cleanup();
+    }
+  });
+
+  it.each([false, true])('preserves a post-mount host selection (initial dark: %s)', (dark) => {
+    const media = stubMatchMedia(dark);
+    const cleanup = installEdsColorScheme();
+    try {
+      // Selecting Light can write the same value the portal previously derived.
+      document.documentElement.dataset.colorScheme = 'light';
+      media.emit(!dark);
+      expect(document.documentElement.dataset.colorScheme).toBe('light');
+      media.emit(dark);
+      expect(document.documentElement.dataset.colorScheme).toBe('light');
+    } finally {
+      cleanup();
+    }
+    expect(document.documentElement.dataset.colorScheme).toBe('light');
+  });
+
+  it('keeps an explicit Dark selection in a detached document', () => {
+    const detached = document.implementation.createHTMLDocument();
+    detached.documentElement.dataset.colorScheme = 'dark';
+    installEdsColorScheme(detached)();
+    expect(detached.documentElement.dataset.colorScheme).toBe('dark');
   });
 
   it('shares one listener across remounts and can reinstall after cleanup', () => {
@@ -106,9 +149,9 @@ describe('installEdsColorScheme', () => {
     ['explicit light', '--eds-color-bg-neutral-surface'],
   ])('paints the %s page with %s', (scheme, token) => {
     stubMatchMedia(scheme !== 'light');
-    installEdsColorScheme()();
     // A host override must use the light backdrop even when the OS prefers dark.
     if (scheme === 'explicit light') document.documentElement.dataset.colorScheme = 'light';
+    const cleanup = installEdsColorScheme();
 
     // Compare with the browser's unpainted default so missing tokens can't pass as equal.
     const probe = document.createElement('div');
@@ -121,5 +164,6 @@ describe('installEdsColorScheme', () => {
     expect(expected).not.toBe(unpainted);
     expect(getComputedStyle(document.body).backgroundColor).toBe(expected);
     expect(getComputedStyle(document.documentElement).backgroundColor).toBe(expected);
+    cleanup();
   });
 });
