@@ -157,7 +157,7 @@ export const HelpSideSheet = (): ReactElement => {
       // The sheet is right-anchored, so a width beyond the viewport would push the sidebar off-screen.
       minWidth={Math.min(PANEL_WIDTH, window.innerWidth)}
     >
-      <SideSheet.Indicator color={'#007079'} />
+      <SideSheet.Indicator color="var(--eds-color-bg-accent-fill-emphasis-default)" />
       <SideSheet.Title title="Help" />
       <SideSheet.SubTitle subTitle={subTitle} />
       <SideSheet.Actions />

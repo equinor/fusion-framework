@@ -97,6 +97,7 @@ const devServer = await createDevServer({
 The portal is composed of these internal parts:
 
 - **`render`** — Entry point; creates a React root with theme, framework, and people-resolver providers.
+- **`installEdsColorScheme`** — Injects the `@equinor/eds-tokens/css/variables` stylesheet and follows the system colour preference unless the host sets `data-color-scheme="light"` or `"dark"` on `<html>`, before or after mounting. Remove the attribute to follow the system again. The dark page uses the neutral canvas, distinct from the header and panel surfaces. The light page keeps its neutral surface backdrop.
 - **`configure`** — Configures all framework modules (telemetry, navigation, context navigation, bookmarks, feature flags, analytics, AG Grid, services).
 - **`analytics/`** — `configureAnalytics` registers the portal's collectors and adapters, and sends analytics to the mock Monitor service only when `resolveMockServerUrl()` finds the mock server origin the dev server sets on `window.FUSION_MOCK_SERVER_URL` for `--mock`.
 - **Context configuration** — `enableContext` wires the context module's path generator and path extractor to the shared context-navigation URL utilities.

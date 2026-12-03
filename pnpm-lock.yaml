@@ -996,8 +996,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/react/router
       '@equinor/fusion-react-person':
-        specifier: ^2.0.15
-        version: 2.0.17(react@19.3.1)
+        specifier: ^3.0.0
+        version: 3.0.0(react@19.3.1)
       styled-components:
         specifier: ^6.3.11
         version: 6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1081,8 +1081,8 @@ importers:
   cookbooks/app-react-router:
     dependencies:
       '@equinor/fusion-wc-markdown':
-        specifier: ^1.5.0
-        version: 1.6.5
+        specifier: ^2.0.0
+        version: 2.0.0
       '@tanstack/react-query':
         specifier: ^5.90.10
         version: 5.108.4(@types/react@19.3.0)(react@19.3.1)
@@ -1133,8 +1133,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/utils/openapi-mock
       '@equinor/fusion-react-side-sheet':
-        specifier: ^2.0.0
-        version: 2.1.1(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: ^3.0.0
+        version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@faker-js/faker':
         specifier: ^10.1.0
         version: 10.6.0
@@ -1292,8 +1292,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/react/app
       '@equinor/fusion-react-styles':
-        specifier: ^2.1.0
-        version: 2.1.11(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: ^3.0.0
+        version: 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@types/react':
         specifier: catalog:react
         version: 19.3.0
@@ -1450,14 +1450,14 @@ importers:
         specifier: workspace:*
         version: link:../../packages/utils/query
       '@equinor/fusion-react-context-selector':
-        specifier: ^2.0.1
-        version: 2.0.12(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: ^3.0.0
+        version: 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-date':
         specifier: ^1.0.0
         version: 1.0.8(react@19.3.1)
       '@equinor/fusion-react-side-sheet':
-        specifier: ^2.0.0
-        version: 2.1.1(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: ^3.0.0
+        version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       react:
         specifier: catalog:react
         version: 19.3.1
@@ -1944,26 +1944,26 @@ importers:
         specifier: workspace:*
         version: link:../utils/query
       '@equinor/fusion-react-context-selector':
-        specifier: ^2.0.1
-        version: 2.0.12(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: ^3.0.0
+        version: 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-errorboundary':
-        specifier: ^2.0.11
-        version: 2.0.14(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: ^3.0.0
+        version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-progress-indicator':
         specifier: ^0.3.0
         version: 0.3.0(react@19.3.1)
       '@equinor/fusion-react-side-sheet':
-        specifier: ^2.0.0
-        version: 2.1.1(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: ^3.0.0
+        version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-styles':
-        specifier: ^2.1.0
-        version: 2.1.11(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: ^3.0.0
+        version: 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-wc-chip':
-        specifier: ^1.2.2
-        version: 1.3.5
+        specifier: ^2.0.0
+        version: 2.0.0
       '@equinor/fusion-wc-person':
-        specifier: ^3.5.5
-        version: 3.5.7
+        specifier: ^4.0.0
+        version: 4.0.0
       '@opentelemetry/api':
         specifier: ^1.9.0
         version: 1.9.1
@@ -2208,9 +2208,6 @@ importers:
 
   packages/modules/ag-grid:
     devDependencies:
-      '@equinor/eds-tokens':
-        specifier: ^2.2.0
-        version: 2.3.2
       '@equinor/fusion-framework-module':
         specifier: workspace:^
         version: link:../module
@@ -3182,9 +3179,6 @@ importers:
       '@equinor/eds-icons':
         specifier: ^1.3.0
         version: 1.6.0
-      '@equinor/eds-tokens':
-        specifier: ^2.2.0
-        version: 2.3.2
       '@equinor/eds-utils':
         specifier: ^2.0.0
         version: 2.2.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
@@ -3241,8 +3235,8 @@ importers:
         specifier: workspace:^
         version: link:../../../modules/event
       '@equinor/fusion-wc-person':
-        specifier: ^3.5.5
-        version: 3.5.7
+        specifier: ^4.0.0
+        version: 4.0.0
       '@types/react':
         specifier: catalog:react
         version: 19.3.0
@@ -3281,8 +3275,8 @@ importers:
         specifier: ^1.3.0
         version: 1.6.0
       '@equinor/fusion-react-errorboundary':
-        specifier: ^2.0.11
-        version: 2.0.14(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: ^3.0.0
+        version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@types/react':
         specifier: catalog:react
         version: 19.3.0
@@ -4653,8 +4647,8 @@ packages:
       react-dom: ^18 || ^19
       styled-components: ^6
 
-  '@equinor/fusion-react-context-selector@2.0.12':
-    resolution: {integrity: sha512-tzfTfNY0d8Ss0bMhDkVbSjfj1vhfV5eiJq69Qp0E06APXFda8Mq89o0TgE0RbZtYlZtXfCQStIwxudAuMMQkag==}
+  '@equinor/fusion-react-context-selector@3.0.0':
+    resolution: {integrity: sha512-+rbfRnB0trFFV+I8N29xesNq7Dr5ZAVjUttcoEK7FYJB+ELoAGw6wJmhu2I+bhe2gJ7aKIbnHtD+cra7yBMuHA==}
     peerDependencies:
       react: ^18 || ^19
 
@@ -4663,8 +4657,8 @@ packages:
     peerDependencies:
       react: ^18 || ^19
 
-  '@equinor/fusion-react-errorboundary@2.0.14':
-    resolution: {integrity: sha512-j1iDnHTYiRFY240ryo/1cTJfCR/NMeOCvEGZb8X9SeWJCE2fv7jrHUrnspz5yG2yiCi7KBAotnVOgcknWIywBg==}
+  '@equinor/fusion-react-errorboundary@3.0.0':
+    resolution: {integrity: sha512-0lPMH8MxWAqt4PzT75yF3wHemciRSSURr8GK3Fo8E26Ot0M4Hz+e7x/WCxhYt2uVblCH9DKsGK1mcg7c84oGvA==}
     peerDependencies:
       '@equinor/eds-core-react': ^2
       '@equinor/eds-icons': ^1
@@ -4673,8 +4667,8 @@ packages:
       react-dom: ^18 || ^19
       styled-components: ^6.6.0
 
-  '@equinor/fusion-react-person@2.0.17':
-    resolution: {integrity: sha512-3TE5zwNpMo8mydtF24Qco/RMBNwQUFZy0hZ36UdEQ2jP9SKa11rJ3ApuuPgPONBvStGCSQdbf46M0MNdfDPmcw==}
+  '@equinor/fusion-react-person@3.0.0':
+    resolution: {integrity: sha512-dWWiUOhf9i3AD6zm6C3qtTPH5yTSI/jNELakuuc6M439iZ4o3RV0G+Q/DdMLZUFEX/OyX51CpKy0qzupcndIaw==}
     peerDependencies:
       react: ^18 || ^19
 
@@ -4682,13 +4676,13 @@ packages:
     resolution: {integrity: sha512-NNVkTq0gRJYqobHEBPpWG7bFw3JhLlRhsd8AmCFfvQwdRCRnrf5cStql2bb+apetmRalJvH0U1+1swtT3vhFVg==}
     deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
-  '@equinor/fusion-react-searchable-dropdown@2.0.9':
-    resolution: {integrity: sha512-+7qLM6PQNbgajXBO+Iss6d0u/Nbdnsi1XuRGkqch4P77eR6mQTH5CqDuEzA8KBRVjL+MsU+uiIQvO98cJHVv+w==}
+  '@equinor/fusion-react-searchable-dropdown@3.0.0':
+    resolution: {integrity: sha512-J1HSPk+RC1mJYBx8jDh7Hu0MDgjiVAphKVuGlRtJKaEbQkKPEvN0GGBijRMLiepMVWtxws4NX5gJXwltzUWtFA==}
     peerDependencies:
       react: ^18 || ^19
 
-  '@equinor/fusion-react-side-sheet@2.1.1':
-    resolution: {integrity: sha512-HOj79lzxP5eRVHr/YJjq2C3f2HG/pSFjS0WsvVvFB9awveoh8VX6eZMBqvhRgn/eiaBve2LDn/PO+yESI1nlJg==}
+  '@equinor/fusion-react-side-sheet@3.0.0':
+    resolution: {integrity: sha512-jPpznLxsfxq/MSn3+IAG7VaVVzsFUxXazTjzW9kxVet5qMB/7WDD2qst2sNAfVBlPrjnkSATajJBjxU1EjaKgw==}
     peerDependencies:
       '@equinor/eds-core-react': ^2
       '@equinor/eds-icons': ^1
@@ -4697,8 +4691,8 @@ packages:
       react-dom: ^18 || ^19
       styled-components: ^6.6.0
 
-  '@equinor/fusion-react-styles@2.1.11':
-    resolution: {integrity: sha512-LuJwrv+KpFn4E/jVomNSodHvOtUOYRFrAPMQY7tAKGv/CnX6BqGkcj1DEL6pKA+XMPnTptLRdYGAXnvqzLmTJQ==}
+  '@equinor/fusion-react-styles@3.0.0':
+    resolution: {integrity: sha512-+vSRIQ7cKZ4/B/RskhBRAuq6nQFt/Qw9958aHblHaqY9D9BczKLQ2Je16GOYnLKGYEGDkNx87D9iYuz71uUCgA==}
     peerDependencies:
       react: ^18 || ^19
       styled-components: ^6
@@ -4713,14 +4707,14 @@ packages:
     peerDependencies:
       react: ^18 || ^19
 
-  '@equinor/fusion-wc-button@2.5.5':
-    resolution: {integrity: sha512-g9IWPo/FVxlndMm2alVbJlQeMehVDTATPi0HfNVy5dDdJZO7PY2a2jilPs/yNOf3TEmzyTObTmEFz9b3ZhvlVQ==}
+  '@equinor/fusion-wc-button@3.0.0':
+    resolution: {integrity: sha512-8oLE4L2SR5WqvVZVJKg0EoA5rC5HkU4MPN22XuFJmqt/YxXG5WRLCpFrpy6eXsEkk0GI6foOXOguaGInlr7ERg==}
 
-  '@equinor/fusion-wc-checkbox@1.2.5':
-    resolution: {integrity: sha512-ArFMIiyLIT8CoIeTZHiPqJqdyz51MFo8Gh7OpaICJxNAC+EzN70YGMmlPDZ79BEWCiN0bazljKA2JmVHMka9Ug==}
+  '@equinor/fusion-wc-checkbox@2.0.0':
+    resolution: {integrity: sha512-wVZ7DylDzanax9Gm0Rn9sYzKwo5aRNlBAZv4PmDWd6CTBZQWv7VjD3cWN8rpeDog8apJq05UfDBkEbMMkhEtfQ==}
 
-  '@equinor/fusion-wc-chip@1.3.5':
-    resolution: {integrity: sha512-1lS3Nha+lxw17Z5NhkysgvIOI6Gy8vqG6TpkPKS8BgcH8O2OTN0vjzWxq9u7itRD1t8jeScIGu9GN29dBLG2TA==}
+  '@equinor/fusion-wc-chip@2.0.0':
+    resolution: {integrity: sha512-EiLmExhK2WiPLr62j0vUkjPHymDCdFeEjfDl69Y/5cSYEAL8sBjZ3FRyQblcvsl0CSzmH0B/ErpoGCnOgYkJIA==}
 
   '@equinor/fusion-wc-core@2.0.3':
     resolution: {integrity: sha512-o52mbfI8ck1bJMfC+y3Hf4eyS7dJv1i/8C/bSv9cMRDRz6CgiKxrTzQhXSAFCDwm8tSQ3zQyB8EPKivyTx4KFA==}
@@ -4728,8 +4722,8 @@ packages:
   '@equinor/fusion-wc-date@1.2.5':
     resolution: {integrity: sha512-zzcvKwYgT19BRUXAJ/UvRObanElsb00amtPaKjSwiv4NEDPo4HtAmvnyOqlol5OlqtoXAeXaEjzJnio2o4xo6w==}
 
-  '@equinor/fusion-wc-divider@1.2.5':
-    resolution: {integrity: sha512-i6IUeFW5aK0PH/UHb4Eyg9HhUMGaF9bX12BWMakf1hUPzXiK/ghgTwmS5bk+sWhf7kWogTgWZCQsRYni3HRuWw==}
+  '@equinor/fusion-wc-divider@2.0.0':
+    resolution: {integrity: sha512-WsLtJ1echJTfbArBjgQ0o692ytLapG0FA22ec7iqybpGhjHALNPhlLQFIkdGKyXB9WJyW7oRrerUWt2qDftxog==}
 
   '@equinor/fusion-wc-formfield@1.2.5':
     resolution: {integrity: sha512-lcgxxLqq0z28/ecRxQwmwOMzgOKSGcRsg16zyS4nRP6ET6e57yfGxo0Asr9BBybKVuH2iKvOu7CcybN26dvjng==}
@@ -4737,47 +4731,50 @@ packages:
   '@equinor/fusion-wc-icon@2.4.4':
     resolution: {integrity: sha512-GdnFe3WwRWIVZ9hyPh8I+95Wj+Ri3FFjASc9Ej7115P2ISf4JoL2zKnk+YnbqSLP9wpqOPaxt0k3laDTBPSoTQ==}
 
-  '@equinor/fusion-wc-list@1.2.5':
-    resolution: {integrity: sha512-sqV9F76KUl4nOAez5q1vT0kZ1l/YT6vPJor4Ln7AZBuyhUnFin6BoALQJtKq864cF/nyG0hmThTCX5M/Cju6cA==}
+  '@equinor/fusion-wc-list@2.0.0':
+    resolution: {integrity: sha512-Xz7bTe0hmlzMULkZRysI24jHL3aSPaD3vqDO/6RKgGV37fpphiWh/AyZyxrEFGKgrNQckPeRKESoWpsnsYi7FA==}
 
-  '@equinor/fusion-wc-markdown@1.6.5':
-    resolution: {integrity: sha512-H7G2Ds9zvE7jj8FMb0amGfUrsvfjyWX3lqFwxw1+AWN5rrZHxAXU3D6cgsryohY3yETWUFoQzxqu4mRC9uGFJw==}
+  '@equinor/fusion-wc-markdown@2.0.0':
+    resolution: {integrity: sha512-3lwLM1g7OLpyFLh4nNCUp1MBoqDY/ENTCq1xrLRoIlssXF4cCMlA6FMuADs7XgpvxKemoY2jIU/iKNqz1XJiQA==}
 
-  '@equinor/fusion-wc-people@2.2.6':
-    resolution: {integrity: sha512-OuI1Wj+lv4lThDmpOShDRlMEN7HzFFkjXOjA71UK9ihSKRE/r/YUfTJGIHHQndFk78M/GJa/cu6nG3rEbig41w==}
+  '@equinor/fusion-wc-people@3.0.0':
+    resolution: {integrity: sha512-1RIpPUVPuoyiTFPHeylA8NxKlk6JUcUdfj1aDufUWMrSW6h7y567GZePm3zkNGx9cLvZkWCMLmoU6GQw1o2f7A==}
 
-  '@equinor/fusion-wc-person@3.5.7':
-    resolution: {integrity: sha512-CXaT92bXYUHpyd4GaRKTnFoHEmIsBJDzw4a9nFRcJtgGARH5lV6uxz4Fhjhu+u9sVLb5ofPiN82xpwEmS1ow/A==}
+  '@equinor/fusion-wc-person@4.0.0':
+    resolution: {integrity: sha512-8XK4jmcWu0iufLwcBHIdb2t7jOH7bu9TPTL49D/OLcqthsSkR/zUSYIW6LcTOac728xn5Wju3mKMrN6ZGD5awA==}
 
   '@equinor/fusion-wc-progress-indicator@1.2.3':
     resolution: {integrity: sha512-ftnAy3d1TKge66fY8gAI87zaD5JT0Dw4RSFAotGa16xOwyj80MZ/edqLONS7C1CWn/No5zMjq0Og+6NUwPPoag==}
 
-  '@equinor/fusion-wc-progress-indicator@1.2.5':
-    resolution: {integrity: sha512-ryxIg36jDadWJV0Hc+yOoYxZNNZttg7DVGY6AYr0+B2KLT8loihX0pIzxRIwnVzDJoWhc1pPDXygkQvLF70aIg==}
+  '@equinor/fusion-wc-progress-indicator@2.0.0':
+    resolution: {integrity: sha512-OrWVnkBoZD4bsf6vytD0ZweKTP/KYkQxgf6iglTNCAynph7gRfNgX9BNuWAJid2VrNjwGBzuebKLhdAuN5yM5A==}
 
-  '@equinor/fusion-wc-radio@1.2.5':
-    resolution: {integrity: sha512-op7CXHE4fXi8VAvKlIejmIBWWjuGRgiSRrwjdFqVwitj4HHgovmPclZbbv8gFBMdXtgsvBisOjDxAB8MDwH2mw==}
+  '@equinor/fusion-wc-radio@2.0.0':
+    resolution: {integrity: sha512-05R9k9cBX61WdQsuONq8YDbkeQydQQRWym60Sr4P6lPPWUV7UgWoXwgpGoAqAUDxc1hzhq1BjLxxBWMIe7caPA==}
 
-  '@equinor/fusion-wc-ripple@1.2.4':
-    resolution: {integrity: sha512-Ie3SG5MmmkHO8RcgQ39cfCtLDqsNBeNHTqJwi8yfiNZJqU9kq2IzXp+tqxbQJaM4fz08xI1okfMX7IUlzWo6Hg==}
+  '@equinor/fusion-wc-ripple@1.2.5':
+    resolution: {integrity: sha512-h/3DpSvEmcQJpisSF980/5D8waAbPxe5YNRRBZXefWcAdYcfjK6e/o1n172mguC/jf7orcSw20xZ8quTvXRWYw==}
 
-  '@equinor/fusion-wc-searchable-dropdown@4.1.5':
-    resolution: {integrity: sha512-OZ5GTJd9U5qNbBloOoE3i1EiERV0K3bgAcm9CFG/yPWfMBg3+YuOLdb2FDACpJn+dmdDZlR0fEuGBh1MqYY8vQ==}
+  '@equinor/fusion-wc-searchable-dropdown@5.0.0':
+    resolution: {integrity: sha512-6qZXuodC059ct+t6M0gdd5YBL6Vab6guXf/7fjsd8rClq9LKAepbfayX9/OO/k80JYbhZeQni9IQNtx/C+1EpA==}
 
-  '@equinor/fusion-wc-skeleton@2.2.5':
-    resolution: {integrity: sha512-qJKwXBh8QMVmLChx6E9NgrndOr8Rk7OvSh3PjVKR7GKC+ndiqVXVLTYvl4vdFAzGvnEVdamcEFiGcn+GNeOomg==}
+  '@equinor/fusion-wc-skeleton@3.0.0':
+    resolution: {integrity: sha512-O49pRXlh9rFyF2xxAKG/LiomxNjge5vbvpyTc8ycXr0FadgGTL3Ih5x77VXLTSK9xPnT4lKuw95TfGKGYErNWA==}
 
-  '@equinor/fusion-wc-textinput@1.2.5':
-    resolution: {integrity: sha512-r/0Fn+4j+fn/XV5x+np6xK9J7xEyf00BAZRs5q4gtyOzWVU/Qa3wMWiMW6hAnMuYcm5H6/agOU1BjetUrTLBQw==}
+  '@equinor/fusion-wc-textinput@2.0.0':
+    resolution: {integrity: sha512-vCIAoRJ9O157VPjbRUBgi/fIRhI1/i8U7fDxw5DGQC7iiZK7rfaj3HlWHgvYRrGHC4AKd7X+OzgvKl4mHHIUPw==}
 
-  '@equinor/fusion-wc-theme@1.2.6':
-    resolution: {integrity: sha512-MIem4+ct3EF/TwwukG0ZirYmuJyaLn4J8fZpnz8FSSJtPAlj8vH+zdk+AAAheZh03AOmypuD6x01hdfkc36qcQ==}
+  '@equinor/fusion-wc-theme@2.0.0':
+    resolution: {integrity: sha512-ElKSCF5gRjWKOcZ099F4LJB48e4LEXX/lw71v1XjxKdb0QJaFBM8971CntSVnDHA7J6712Fqr3plwY2prmkMJw==}
 
   '@equinor/fusion-web-theme@0.1.10':
     resolution: {integrity: sha512-/Yzfie73UvMoBMo35gmeHO+5nTty5EyemomcB5ZbEDyHFNIodgCL1JGm2KfrIwqez9w9CTneHjnJWvwhu9TM+w==}
 
   '@equinor/fusion-web-theme@0.1.12':
     resolution: {integrity: sha512-Zusu+QcXbgseaAh0fTrUPrPAEJU3SK3vIGX3YjvfDGw9Z/1BBd+UwZ92V3ZiKYm77g6rgA0SB3dYxxFUMwNNJg==}
+
+  '@equinor/fusion-web-theme@0.2.0':
+    resolution: {integrity: sha512-ANUcpncsEfJc3lQ2Z5uVrGKiKvN8j80iNJOkDOK+fLlYfx6/s5sL9n9fhJ/0+Lj0ynaOXExEClw+6qaTGTZmyg==}
 
   '@esbuild/aix-ppc64@0.28.1':
     resolution: {integrity: sha512-Svl7tq8k/08+p6CXPpRjQ1fKX+1odH/BQbb48fV6fj3CWHhsoIOoY87w1oHXm0qEpkIK3ZfVgp0hed3XBXzXMQ==}
@@ -11302,6 +11299,11 @@ packages:
     engines: {node: '>= 20'}
     hasBin: true
 
+  marked@18.4.0:
+    resolution: {integrity: sha512-evbvoaiBPFO2lk2kSkIbrwjPMuX/HjKyefPdZbtwccsJWY91xlLF/SzB5hRsAOwStztmKC09i+IGsUcTYMt//A==}
+    engines: {node: '>= 20'}
+    hasBin: true
+
   math-expression-evaluator@2.0.7:
     resolution: {integrity: sha512-uwliJZ6BPHRq4eiqNWxZBDzKUiS5RIynFFcgchqhBOloVLVBpZpNG8jRYkedLcBvhph8TnRyWEuxPqiQcwIdog==}
 
@@ -12008,32 +12010,23 @@ packages:
   prosemirror-markdown@1.13.9:
     resolution: {integrity: sha512-qAI3I9YdtjWHjTCBErc08ivr24KSrUjcTh5dYncCxFM+JS02kT0iHeWYjO35xeTPwt5t8rhFrelewXhXz16WZQ==}
 
-  prosemirror-model@1.25.11:
-    resolution: {integrity: sha512-QWg9RhnpLlogAmp3p96uEFrE5txQpFynd4vhBAELkwgOCWQs/X0yCzB3/hrHqiPwf91RG5KyWq6553zs9JqIOQ==}
-
-  prosemirror-model@1.25.12:
-    resolution: {integrity: sha512-Ue2gTmXMa7EhpLNhC7J+h4+ykD8ha12K6rrZFFKKJHBForfIStw5gJ6Zrf1mqqAa9NmpmEB4wp9bKmA4eUVjWg==}
+  prosemirror-model@1.25.13:
+    resolution: {integrity: sha512-MlDMWGjYXaYOeCiO17jcybntCOzPnN+97U0809ke2QsgPtxW3n5/sD6ZKyJONUgMw1iP93ohZTjeKjnRJ7L6kQ==}
 
   prosemirror-schema-basic@1.2.5:
     resolution: {integrity: sha512-McBWhfgOfThyu3Nltbs8SOUbM4t/h0pxteibaaHd1QR4S+F1t0u7M1ETaCE6/cveFoF+2fowTIBNkJOyeZQjNg==}
 
-  prosemirror-schema-list@1.5.1:
-    resolution: {integrity: sha512-927lFx/uwyQaGwJxLWCZRkjXG0p48KpMj6ueoYiu4JX05GGuGcgzAy62dfiV8eFZftgyBUvLx76RsMe20fJl+Q==}
+  prosemirror-schema-list@1.6.1:
+    resolution: {integrity: sha512-QiL/QjgCWr+3Mhukm48E5d3XCC8lVEIanixGkXbWKUyxCUGy4ntVffFapmMwQ4vxhZw+8i7117W2N6FSyqyWfA==}
 
   prosemirror-state@1.4.4:
     resolution: {integrity: sha512-6jiYHH2CIGbCfnxdHbXZ12gySFY/fz/ulZE333G6bPqIZ4F+TXo9ifiR86nAHpWnfoNjOb3o5ESi7J8Uz1jXHw==}
 
-  prosemirror-transform@1.12.0:
-    resolution: {integrity: sha512-GxboyN4AMIsoHNtz5uf2r2Ru551i5hWeCMD6E2Ib4Eogqoub0NflniaBPVQ4MrGE5yZ8JV9tUHg9qcZTTrcN4w==}
+  prosemirror-transform@1.12.7:
+    resolution: {integrity: sha512-/e87cbxcM5WJOJrL1IrM9gJqO3EK8LdQoPvs+r4ss1lRO5t5QeqkU0SlmDvcitCSDUbm8s/MxbBB6ds4pY6Xlg==}
 
-  prosemirror-transform@1.12.4:
-    resolution: {integrity: sha512-2/WuPum3pn+O/Vi2vzpi8210ICUe2kIPXdLYjQ09Pv5DtT5bcKWMJhAKPBwvpPjpp5iOYUVwVEr0gOM1BY1Mgw==}
-
-  prosemirror-view@1.42.3:
-    resolution: {integrity: sha512-oTN7EtH+CpwxU9NrwEYWd0UZ4JUx7l048l5A2Xppm4p/60isZYLnth9QVQmC3VRIvdrIWCxwZSd+Uz791G31/w==}
-
-  prosemirror-view@1.42.7:
-    resolution: {integrity: sha512-aTIAUN4zdD+VS7gsv9Po9Sty81B6yl6D3HggCosry9DLYTmVo4omjcqICDIOPnPJmskRUsqLInxBjaH7I+BQ4Q==}
+  prosemirror-view@1.44.0:
+    resolution: {integrity: sha512-Ga7889C0DYI1AI0zzgXBNVElPRLh6B2+K87XLjza90Bm/02XyEGXUr0gnla+Oefv7krvo3VIUDwM+YHKU9xGxg==}
 
   proxy-from-env@2.1.0:
     resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
@@ -14489,13 +14482,13 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       styled-components: 6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@equinor/fusion-react-context-selector@2.0.12(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@equinor/fusion-react-context-selector@3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
-      '@equinor/fusion-react-searchable-dropdown': 2.0.9(react@19.3.1)
-      '@equinor/fusion-react-styles': 2.1.11(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@equinor/fusion-react-searchable-dropdown': 3.0.0(react@19.3.1)
+      '@equinor/fusion-react-styles': 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
       '@equinor/fusion-wc-icon': 2.4.4
-      '@equinor/fusion-wc-searchable-dropdown': 4.1.5
+      '@equinor/fusion-wc-searchable-dropdown': 5.0.0
       react: 19.3.1
     transitivePeerDependencies:
       - styled-components
@@ -14506,12 +14499,12 @@ snapshots:
       '@equinor/fusion-wc-date': 1.2.5
       react: 19.3.1
 
-  '@equinor/fusion-react-errorboundary@2.0.14(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@equinor/fusion-react-errorboundary@3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@equinor/eds-core-react': 2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/eds-icons': 1.6.0
       '@equinor/eds-tokens': 2.3.2
-      '@equinor/fusion-react-styles': 2.1.11(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@equinor/fusion-react-styles': 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -14520,11 +14513,11 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@equinor/fusion-react-person@2.0.17(react@19.3.1)':
+  '@equinor/fusion-react-person@3.0.0(react@19.3.1)':
     dependencies:
       '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
-      '@equinor/fusion-wc-people': 2.2.6
-      '@equinor/fusion-wc-person': 3.5.7
+      '@equinor/fusion-wc-people': 3.0.0
+      '@equinor/fusion-wc-person': 4.0.0
       react: 19.3.1
 
   '@equinor/fusion-react-progress-indicator@0.3.0(react@19.3.1)':
@@ -14534,14 +14527,15 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@equinor/fusion-react-searchable-dropdown@2.0.9(react@19.3.1)':
+  '@equinor/fusion-react-searchable-dropdown@3.0.0(react@19.3.1)':
     dependencies:
       '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
       '@equinor/fusion-wc-icon': 2.4.4
-      '@equinor/fusion-wc-searchable-dropdown': 4.1.5
+      '@equinor/fusion-wc-searchable-dropdown': 5.0.0
+      '@equinor/fusion-web-theme': 0.2.0
       react: 19.3.1
 
-  '@equinor/fusion-react-side-sheet@2.1.1(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@equinor/fusion-react-side-sheet@3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@equinor/eds-core-react': 2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/eds-icons': 1.6.0
@@ -14554,11 +14548,11 @@ snapshots:
     transitivePeerDependencies:
       - react-is
 
-  '@equinor/fusion-react-styles@2.1.11(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@equinor/fusion-react-styles@3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@equinor/eds-tokens': 2.3.2
-      '@equinor/fusion-wc-theme': 1.2.6
-      '@equinor/fusion-web-theme': 0.1.12
+      '@equinor/fusion-wc-theme': 2.0.0
+      '@equinor/fusion-web-theme': 0.2.0
       clsx: 2.1.1
       hoist-non-react-statics: 3.3.2
       jss: 10.10.0
@@ -14582,7 +14576,7 @@ snapshots:
       date-fns: 4.4.0
       react: 19.3.1
 
-  '@equinor/fusion-wc-button@2.5.5':
+  '@equinor/fusion-wc-button@3.0.0':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
       '@equinor/fusion-wc-icon': 2.4.4
@@ -14592,19 +14586,17 @@ snapshots:
       '@material/mwc-icon-button-toggle': 0.27.0
       lit: 3.3.3
 
-  '@equinor/fusion-wc-checkbox@1.2.5':
+  '@equinor/fusion-wc-checkbox@2.0.0':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
-      '@equinor/fusion-web-theme': 0.1.12
       '@material/mwc-checkbox': 0.27.0
       lit: 3.3.3
 
-  '@equinor/fusion-wc-chip@1.3.5':
+  '@equinor/fusion-wc-chip@2.0.0':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
       '@equinor/fusion-wc-icon': 2.4.4
-      '@equinor/fusion-wc-ripple': 1.2.4
-      '@equinor/fusion-web-theme': 0.1.12
+      '@equinor/fusion-wc-ripple': 1.2.5
       lit: 3.3.3
 
   '@equinor/fusion-wc-core@2.0.3': {}
@@ -14616,7 +14608,7 @@ snapshots:
       date-fns: 4.4.0
       lit: 3.3.3
 
-  '@equinor/fusion-wc-divider@1.2.5':
+  '@equinor/fusion-wc-divider@2.0.0':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
       '@equinor/fusion-web-theme': 0.1.12
@@ -14635,62 +14627,61 @@ snapshots:
       '@equinor/fusion-wc-core': 2.0.3
       lit: 3.3.3
 
-  '@equinor/fusion-wc-list@1.2.5':
+  '@equinor/fusion-wc-list@2.0.0':
     dependencies:
-      '@equinor/fusion-wc-checkbox': 1.2.5
+      '@equinor/fusion-wc-checkbox': 2.0.0
       '@equinor/fusion-wc-core': 2.0.3
-      '@equinor/fusion-wc-divider': 1.2.5
+      '@equinor/fusion-wc-divider': 2.0.0
       '@equinor/fusion-wc-icon': 2.4.4
-      '@equinor/fusion-wc-radio': 1.2.5
+      '@equinor/fusion-wc-radio': 2.0.0
       '@equinor/fusion-web-theme': 0.1.12
       '@material/mwc-list': 0.27.0
       lit: 3.3.3
 
-  '@equinor/fusion-wc-markdown@1.6.5':
+  '@equinor/fusion-wc-markdown@2.0.0':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
       '@equinor/fusion-wc-icon': 2.4.4
-      '@equinor/fusion-web-theme': 0.1.12
       lit: 3.3.3
-      marked: 18.1.1
+      marked: 18.4.0
       prismjs: 1.30.0
       prosemirror-commands: 1.7.2
       prosemirror-history: 1.5.1
       prosemirror-inputrules: 1.5.1
       prosemirror-keymap: 1.2.3
       prosemirror-markdown: 1.13.9
-      prosemirror-model: 1.25.12
+      prosemirror-model: 1.25.13
       prosemirror-schema-basic: 1.2.5
-      prosemirror-schema-list: 1.5.1
+      prosemirror-schema-list: 1.6.1
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.12.4
-      prosemirror-view: 1.42.7
+      prosemirror-transform: 1.12.7
+      prosemirror-view: 1.44.0
 
-  '@equinor/fusion-wc-people@2.2.6':
+  '@equinor/fusion-wc-people@3.0.0':
     dependencies:
-      '@equinor/fusion-wc-button': 2.5.5
-      '@equinor/fusion-wc-checkbox': 1.2.5
-      '@equinor/fusion-wc-chip': 1.3.5
+      '@equinor/fusion-wc-button': 3.0.0
+      '@equinor/fusion-wc-checkbox': 2.0.0
+      '@equinor/fusion-wc-chip': 2.0.0
       '@equinor/fusion-wc-core': 2.0.3
       '@equinor/fusion-wc-formfield': 1.2.5
       '@equinor/fusion-wc-icon': 2.4.4
-      '@equinor/fusion-wc-person': 3.5.7
-      '@equinor/fusion-wc-progress-indicator': 1.2.5
-      '@equinor/fusion-wc-skeleton': 2.2.5
+      '@equinor/fusion-wc-person': 4.0.0
+      '@equinor/fusion-wc-progress-indicator': 2.0.0
+      '@equinor/fusion-wc-skeleton': 3.0.0
       '@equinor/fusion-web-theme': 0.1.12
       '@lit/context': 1.1.6
       '@lit/task': 1.0.3
       lit: 3.3.3
 
-  '@equinor/fusion-wc-person@3.5.7':
+  '@equinor/fusion-wc-person@4.0.0':
     dependencies:
-      '@equinor/fusion-wc-button': 2.5.5
+      '@equinor/fusion-wc-button': 3.0.0
       '@equinor/fusion-wc-core': 2.0.3
       '@equinor/fusion-wc-icon': 2.4.4
-      '@equinor/fusion-wc-list': 1.2.5
-      '@equinor/fusion-wc-searchable-dropdown': 4.1.5
-      '@equinor/fusion-wc-skeleton': 2.2.5
-      '@equinor/fusion-wc-textinput': 1.2.5
+      '@equinor/fusion-wc-list': 2.0.0
+      '@equinor/fusion-wc-searchable-dropdown': 5.0.0
+      '@equinor/fusion-wc-skeleton': 3.0.0
+      '@equinor/fusion-wc-textinput': 2.0.0
       '@equinor/fusion-web-theme': 0.1.12
       '@floating-ui/dom': 1.8.0
       '@lit-labs/observers': 2.1.0
@@ -14703,53 +14694,49 @@ snapshots:
       '@equinor/fusion-web-theme': 0.1.10
       lit: 3.3.2
 
-  '@equinor/fusion-wc-progress-indicator@1.2.5':
+  '@equinor/fusion-wc-progress-indicator@2.0.0':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
       '@equinor/fusion-web-theme': 0.1.12
       lit: 3.3.3
 
-  '@equinor/fusion-wc-radio@1.2.5':
+  '@equinor/fusion-wc-radio@2.0.0':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
-      '@equinor/fusion-web-theme': 0.1.12
       '@material/mwc-radio': 0.27.0
       lit: 3.3.3
 
-  '@equinor/fusion-wc-ripple@1.2.4':
+  '@equinor/fusion-wc-ripple@1.2.5':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
       '@material/mwc-ripple': 0.27.0
       lit: 3.3.3
 
-  '@equinor/fusion-wc-searchable-dropdown@4.1.5':
+  '@equinor/fusion-wc-searchable-dropdown@5.0.0':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
-      '@equinor/fusion-wc-divider': 1.2.5
+      '@equinor/fusion-wc-divider': 2.0.0
       '@equinor/fusion-wc-icon': 2.4.4
-      '@equinor/fusion-wc-list': 1.2.5
-      '@equinor/fusion-wc-textinput': 1.2.5
-      '@equinor/fusion-web-theme': 0.1.12
+      '@equinor/fusion-wc-list': 2.0.0
+      '@equinor/fusion-wc-textinput': 2.0.0
       '@lit-labs/task': 3.1.0
       '@types/uuid': 11.0.0
       lit: 3.3.3
       uuid: 14.0.3
 
-  '@equinor/fusion-wc-skeleton@2.2.5':
+  '@equinor/fusion-wc-skeleton@3.0.0':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
-      '@equinor/fusion-web-theme': 0.1.12
       lit: 3.3.3
 
-  '@equinor/fusion-wc-textinput@1.2.5':
+  '@equinor/fusion-wc-textinput@2.0.0':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
       '@equinor/fusion-wc-icon': 2.4.4
-      '@equinor/fusion-web-theme': 0.1.12
       '@material/mwc-textfield': 0.27.0
       lit: 3.3.3
 
-  '@equinor/fusion-wc-theme@1.2.6':
+  '@equinor/fusion-wc-theme@2.0.0':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
       '@equinor/fusion-web-theme': 0.1.12
@@ -14762,6 +14749,11 @@ snapshots:
       csstype: 3.2.3
 
   '@equinor/fusion-web-theme@0.1.12':
+    dependencies:
+      '@equinor/eds-tokens': 0.9.2
+      csstype: 3.2.3
+
+  '@equinor/fusion-web-theme@0.2.0':
     dependencies:
       '@equinor/eds-tokens': 0.9.2
       csstype: 3.2.3
@@ -15575,20 +15567,20 @@ snapshots:
 
   '@material/animation@14.0.0-canary.53b3cad2f.0':
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/base@14.0.0-canary.53b3cad2f.0':
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/density@14.0.0-canary.53b3cad2f.0':
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/dom@14.0.0-canary.53b3cad2f.0':
     dependencies:
       '@material/feature-targeting': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/elevation@14.0.0-canary.53b3cad2f.0':
     dependencies:
@@ -15597,7 +15589,7 @@ snapshots:
       '@material/feature-targeting': 14.0.0-canary.53b3cad2f.0
       '@material/rtl': 14.0.0-canary.53b3cad2f.0
       '@material/theme': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/feature-targeting@14.0.0':
     dependencies:
@@ -15605,7 +15597,7 @@ snapshots:
 
   '@material/feature-targeting@14.0.0-canary.53b3cad2f.0':
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/floating-label@14.0.0-canary.53b3cad2f.0':
     dependencies:
@@ -15616,7 +15608,7 @@ snapshots:
       '@material/rtl': 14.0.0-canary.53b3cad2f.0
       '@material/theme': 14.0.0-canary.53b3cad2f.0
       '@material/typography': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/focus-ring@14.0.0-canary.53b3cad2f.0':
     dependencies:
@@ -15632,7 +15624,7 @@ snapshots:
       '@material/rtl': 14.0.0-canary.53b3cad2f.0
       '@material/theme': 14.0.0-canary.53b3cad2f.0
       '@material/typography': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/line-ripple@14.0.0-canary.53b3cad2f.0':
     dependencies:
@@ -15640,7 +15632,7 @@ snapshots:
       '@material/base': 14.0.0-canary.53b3cad2f.0
       '@material/feature-targeting': 14.0.0-canary.53b3cad2f.0
       '@material/theme': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/list@14.0.0-canary.53b3cad2f.0':
     dependencies:
@@ -15653,41 +15645,41 @@ snapshots:
       '@material/shape': 14.0.0-canary.53b3cad2f.0
       '@material/theme': 14.0.0-canary.53b3cad2f.0
       '@material/typography': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-base@0.27.0':
     dependencies:
       '@material/base': 14.0.0-canary.53b3cad2f.0
       '@material/dom': 14.0.0-canary.53b3cad2f.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-button@0.27.0':
     dependencies:
       '@material/mwc-icon': 0.27.0
       '@material/mwc-ripple': 0.27.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-checkbox@0.27.0':
     dependencies:
       '@material/mwc-base': 0.27.0
       '@material/mwc-ripple': 0.27.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-floating-label@0.27.0':
     dependencies:
       '@material/floating-label': 14.0.0-canary.53b3cad2f.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-formfield@0.27.0':
     dependencies:
       '@material/form-field': 14.0.0-canary.53b3cad2f.0
       '@material/mwc-base': 0.27.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-icon-button-toggle@0.27.0':
     dependencies:
@@ -15695,24 +15687,24 @@ snapshots:
       '@material/mwc-icon-button': 0.27.0
       '@material/mwc-ripple': 0.27.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-icon-button@0.27.0':
     dependencies:
       '@material/mwc-ripple': 0.27.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-icon@0.27.0':
     dependencies:
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-line-ripple@0.27.0':
     dependencies:
       '@material/line-ripple': 14.0.0-canary.53b3cad2f.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-list@0.27.0':
     dependencies:
@@ -15724,14 +15716,14 @@ snapshots:
       '@material/mwc-radio': 0.27.0
       '@material/mwc-ripple': 0.27.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-notched-outline@0.27.0':
     dependencies:
       '@material/mwc-base': 0.27.0
       '@material/notched-outline': 14.0.0-canary.53b3cad2f.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-radio@0.27.0':
     dependencies:
@@ -15739,7 +15731,7 @@ snapshots:
       '@material/mwc-ripple': 0.27.0
       '@material/radio': 14.0.0-canary.53b3cad2f.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-ripple@0.27.0':
     dependencies:
@@ -15747,7 +15739,7 @@ snapshots:
       '@material/mwc-base': 0.27.0
       '@material/ripple': 14.0.0-canary.53b3cad2f.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/mwc-textfield@0.27.0':
     dependencies:
@@ -15759,7 +15751,7 @@ snapshots:
       '@material/mwc-notched-outline': 0.27.0
       '@material/textfield': 14.0.0-canary.53b3cad2f.0
       lit: 2.8.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/notched-outline@14.0.0-canary.53b3cad2f.0':
     dependencies:
@@ -15769,7 +15761,7 @@ snapshots:
       '@material/rtl': 14.0.0-canary.53b3cad2f.0
       '@material/shape': 14.0.0-canary.53b3cad2f.0
       '@material/theme': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/radio@14.0.0-canary.53b3cad2f.0':
     dependencies:
@@ -15782,7 +15774,7 @@ snapshots:
       '@material/ripple': 14.0.0-canary.53b3cad2f.0
       '@material/theme': 14.0.0-canary.53b3cad2f.0
       '@material/touch-target': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/ripple@14.0.0-canary.53b3cad2f.0':
     dependencies:
@@ -15792,19 +15784,19 @@ snapshots:
       '@material/feature-targeting': 14.0.0-canary.53b3cad2f.0
       '@material/rtl': 14.0.0-canary.53b3cad2f.0
       '@material/theme': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/rtl@14.0.0-canary.53b3cad2f.0':
     dependencies:
       '@material/theme': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/shape@14.0.0-canary.53b3cad2f.0':
     dependencies:
       '@material/feature-targeting': 14.0.0-canary.53b3cad2f.0
       '@material/rtl': 14.0.0-canary.53b3cad2f.0
       '@material/theme': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/textfield@14.0.0-canary.53b3cad2f.0':
     dependencies:
@@ -15822,7 +15814,7 @@ snapshots:
       '@material/theme': 14.0.0-canary.53b3cad2f.0
       '@material/tokens': 14.0.0-canary.53b3cad2f.0
       '@material/typography': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/theme@14.0.0':
     dependencies:
@@ -15832,7 +15824,7 @@ snapshots:
   '@material/theme@14.0.0-canary.53b3cad2f.0':
     dependencies:
       '@material/feature-targeting': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/tokens@14.0.0-canary.53b3cad2f.0':
     dependencies:
@@ -15843,13 +15835,13 @@ snapshots:
       '@material/base': 14.0.0-canary.53b3cad2f.0
       '@material/feature-targeting': 14.0.0-canary.53b3cad2f.0
       '@material/rtl': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@material/typography@14.0.0-canary.53b3cad2f.0':
     dependencies:
       '@material/feature-targeting': 14.0.0-canary.53b3cad2f.0
       '@material/theme': 14.0.0-canary.53b3cad2f.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@mdit-vue/plugin-component@3.0.2':
     dependencies:
@@ -21327,6 +21319,8 @@ snapshots:
 
   marked@18.1.1: {}
 
+  marked@18.4.0: {}
+
   math-expression-evaluator@2.0.7: {}
 
   math-intrinsics@1.1.0: {}
@@ -22246,21 +22240,21 @@ snapshots:
 
   prosemirror-commands@1.7.2:
     dependencies:
-      prosemirror-model: 1.25.11
+      prosemirror-model: 1.25.13
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.12.0
+      prosemirror-transform: 1.12.7
 
   prosemirror-history@1.5.1:
     dependencies:
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.12.0
-      prosemirror-view: 1.42.3
+      prosemirror-transform: 1.12.7
+      prosemirror-view: 1.44.0
       rope-sequence: 1.3.4
 
   prosemirror-inputrules@1.5.1:
     dependencies:
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.12.0
+      prosemirror-transform: 1.12.7
 
   prosemirror-keymap@1.2.3:
     dependencies:
@@ -22271,51 +22265,37 @@ snapshots:
     dependencies:
       '@types/markdown-it': 14.2.0
       markdown-it: 14.3.3
-      prosemirror-model: 1.25.11
+      prosemirror-model: 1.25.13
 
-  prosemirror-model@1.25.11:
-    dependencies:
-      orderedmap: 2.1.1
-
-  prosemirror-model@1.25.12:
+  prosemirror-model@1.25.13:
     dependencies:
       orderedmap: 2.1.1
 
   prosemirror-schema-basic@1.2.5:
     dependencies:
-      prosemirror-model: 1.25.11
+      prosemirror-model: 1.25.13
 
-  prosemirror-schema-list@1.5.1:
+  prosemirror-schema-list@1.6.1:
     dependencies:
-      prosemirror-model: 1.25.11
+      prosemirror-model: 1.25.13
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.12.0
+      prosemirror-transform: 1.12.7
 
   prosemirror-state@1.4.4:
     dependencies:
-      prosemirror-model: 1.25.11
-      prosemirror-transform: 1.12.0
-      prosemirror-view: 1.42.3
+      prosemirror-model: 1.25.13
+      prosemirror-transform: 1.12.7
+      prosemirror-view: 1.44.0
 
-  prosemirror-transform@1.12.0:
+  prosemirror-transform@1.12.7:
     dependencies:
-      prosemirror-model: 1.25.11
+      prosemirror-model: 1.25.13
 
-  prosemirror-transform@1.12.4:
+  prosemirror-view@1.44.0:
     dependencies:
-      prosemirror-model: 1.25.11
-
-  prosemirror-view@1.42.3:
-    dependencies:
-      prosemirror-model: 1.25.11
+      prosemirror-model: 1.25.13
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.12.0
-
-  prosemirror-view@1.42.7:
-    dependencies:
-      prosemirror-model: 1.25.12
-      prosemirror-state: 1.4.4
-      prosemirror-transform: 1.12.0
+      prosemirror-transform: 1.12.7
 
   proxy-from-env@2.1.0: {}
 

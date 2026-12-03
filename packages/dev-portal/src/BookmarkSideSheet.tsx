@@ -24,7 +24,7 @@ export const BookmarkSideSheet = ({ isOpen, onClose }: BookmarkSideSheetProps) =
 
   return (
     <SideSheet isOpen={isOpen} onClose={onClose} isDismissable={true} enableFullscreen={true}>
-      <SideSheet.Indicator color={'#258800'} />
+      <SideSheet.Indicator color="var(--eds-color-bg-success-fill-emphasis-default)" />
       <SideSheet.Title title="Bookmarks" />
       <SideSheet.SubTitle subTitle={'Application bookmarks'} />
       <SideSheet.Actions>
