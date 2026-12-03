@@ -34,7 +34,7 @@
     "@equinor/fusion-query": "workspace:*",
     "@equinor/fusion-react-context-selector": "^3.0.0",
     "@equinor/fusion-react-date": "^1.0.0",
-    "@equinor/fusion-react-side-sheet": "^2.0.0",
+    "@equinor/fusion-react-side-sheet": "^3.0.0",
     "react": "catalog:react",
     "@equinor/fusion-framework-react-router": "workspace:*",
     "react-dom": "catalog:react",

@@ -84,6 +84,14 @@ test('validates stable release ranges independently of exact snapshot pins', () 
     () => verifyRanges({ name: 'host', dependencies: { [name]: '^2.2.0' } }, packages, satisfies),
     /excludes planned 3.0.0/,
   );
+  const boundary = '@equinor/fusion-react-errorboundary';
+  const roles = repoRequire('./packages/react/components/roles/package.json');
+  assert.doesNotThrow(() => verifyRanges(roles, packages, satisfies));
+  assert.throws(
+    () =>
+      verifyRanges({ ...roles, peerDependencies: { [boundary]: '^2.0.0' } }, packages, satisfies),
+    /peerDependencies .* excludes planned 3.0.0/,
+  );
 });
 
 test('rejects immutable byte conflicts and tag collisions even if the target version is absent', () => {

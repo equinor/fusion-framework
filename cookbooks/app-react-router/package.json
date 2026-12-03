@@ -35,7 +35,7 @@
     "@equinor/fusion-framework-vitest-plugin-react-app": "workspace:^",
     "@equinor/fusion-framework-vite-plugin-raw-imports": "workspace:^",
     "@equinor/fusion-openapi-mock": "workspace:^",
-    "@equinor/fusion-react-side-sheet": "^2.0.0",
+    "@equinor/fusion-react-side-sheet": "^3.0.0",
     "@faker-js/faker": "^10.1.0",
     "@tanstack/react-query-devtools": "^5.90.2",
     "@types/react": "catalog:react",

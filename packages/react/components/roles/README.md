@@ -38,7 +38,7 @@ Provide compatible versions of these peers in the consuming React application:
 | `@types/react` | `^18.0.0` or `^19.0.0` (optional, for TypeScript) |
 | `@equinor/eds-core-react` | `^2.0.0` |
 | `@equinor/eds-icons` | `^1.0.0` |
-| `@equinor/fusion-react-errorboundary` | `^2.0.0` |
+| `@equinor/fusion-react-errorboundary` | `^2.0.0` or `^3.0.0` |
 | `styled-components` | `^6.0.0` |
 
 ### Providers and role identifiers
