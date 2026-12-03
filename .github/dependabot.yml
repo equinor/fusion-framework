@@ -47,6 +47,12 @@ updates:
           - "@vuepress/*"
           - "vue"
           - "vuepress*"
+      vitest:
+        applies-to: version-updates
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+          - "vitest-browser-react"
   - package-ecosystem: "github-actions"
     # Workflows in `.github/workflows` and the composite actions they call.
     # Dependabot regenerates `.github/workflows/actions.lock` with each bump.
