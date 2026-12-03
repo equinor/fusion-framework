@@ -38,14 +38,6 @@ const upstreamPreviewPaths = new Map([
   ['fusion-web-components', new Set(['CONTRIBUTING.md', 'scripts/dark-mode-preview.mjs'])],
   ['fusion-react-components', new Set(['CONTRIBUTING.md', 'scripts/dark-mode-preview.js'])],
 ]);
-const rangeChanges = [
-  ['packages/dev-portal', 'devDependencies', 'fusion-react-errorboundary', '^2.0.15'],
-  ['packages/dev-portal', 'devDependencies', 'fusion-react-side-sheet', '^2.2.0'],
-  ['packages/react/components/roles', 'devDependencies', 'fusion-react-errorboundary', '^2.0.11'],
-  ['packages/react/components/roles', 'peerDependencies', 'fusion-react-errorboundary', '^2.0.0'],
-  ['cookbooks/app-react-router', 'devDependencies', 'fusion-react-side-sheet', '^2.0.0'],
-  ['cookbooks/portal-analytics', 'dependencies', 'fusion-react-side-sheet', '^2.0.0'],
-];
 
 // Only the public packages covered by the PR's dark-mode changesets. Consumers
 // override the released CLI's dev-portal and the dev-server's SPA plugin at install time.
@@ -376,21 +368,6 @@ async function preview(commit, webCommit, reactCommit, mode) {
     const archive = join(scratch, 'source.tar');
     execFileSync('git', ['archive', '--output', archive, commit]);
     execFileSync('tar', ['-xf', archive, '-C', stage]);
-    const stagedRanges = rangeChanges.map(([dir, field, suffix, previous]) => {
-      const name = `@equinor/${suffix}`;
-      const file = join(stage, dir, 'package.json');
-      const pkg = readJson(file);
-      assert.equal(
-        pkg[field]?.[name],
-        previous,
-        `Expected starting range for ${pkg.name}: ${name}`,
-      );
-      assert.equal(packages.get(name)?.stableVersion, '3.0.0', `Reassess range for ${name}`);
-      pkg[field][name] = '^3.0.0';
-      writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
-      console.log(`${pkg.name} ${field}: ${name} ${previous} -> ^3.0.0 (scratch only)`);
-      return { package: pkg.name, field, name, previous, range: '^3.0.0' };
-    });
     const inputs = join(stage, '.preview-inputs');
     mkdirSync(inputs);
     const selected = new Set(required);
@@ -652,7 +629,7 @@ registries:
         commit,
         tag,
         upstream,
-        stagedRanges,
+        stagedRanges: [],
         preservedEdges,
         packages: result,
       },
