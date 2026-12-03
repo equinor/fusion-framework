@@ -109,6 +109,65 @@ describe('requestValidationOperator', () => {
 
     await expect(result).rejects.toThrowError('RFC 2615');
   });
+
+  it('should accept standard Fetch tuple headers, null body, and ArrayBufferView without logging errors', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const operator = requestValidationOperator();
+
+    await expect(
+      executeOperator(operator, {
+        ...mockRequest,
+        method: 'POST',
+        headers: [
+          ['Accept', 'application/json, text/event-stream'],
+          ['X-Session-Id', 'session-1'],
+        ],
+        body: null,
+        referrerPolicy: '',
+        signal: null,
+      }),
+    ).resolves.toBeUndefined();
+
+    await expect(
+      executeOperator(operator, {
+        ...mockRequest,
+        method: 'POST',
+        headers: [['Content-Type', 'application/octet-stream']],
+        body: new Uint8Array([1, 2, 3]),
+      }),
+    ).resolves.toBeUndefined();
+
+    await expect(
+      executeOperator(operator, {
+        ...mockRequest,
+        method: 'POST',
+        body: new DataView(new ArrayBuffer(4)),
+      }),
+    ).resolves.toBeUndefined();
+
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it('should reject malformed tuple headers and plain-object bodies', async () => {
+    const operator = requestValidationOperator({ parse: true });
+
+    await expect(
+      executeOperator(operator, {
+        ...mockRequest,
+        // @ts-expect-error intentionally invalid single-element tuple
+        headers: [['Accept']],
+      }),
+    ).rejects.toThrow();
+
+    await expect(
+      executeOperator(operator, {
+        ...mockRequest,
+        // @ts-expect-error intentionally invalid plain object body
+        body: { invalid: true },
+      }),
+    ).rejects.toThrow();
+  });
 });
 
 describe('sseMap', () => {
