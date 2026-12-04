@@ -592,6 +592,13 @@ describe('createMockServer', () => {
     expect(reset.status).toBe(400);
     expect(override.status).toBe(400);
     expect((await fetch(`${url}/pet-store/pets/1`)).status).toBe(200);
+
+    // An empty Node-API session id is malformed, not a request for a server-wide action.
+    expect(() =>
+      server?.override('pet-store', 'getPetById', { status: 404, mock: {} }, { sessionId: '' }),
+    ).toThrow(/non-empty/);
+    expect(() => server?.reset({ sessionId: '' })).toThrow(/non-empty/);
+    expect((await fetch(`${url}/pet-store/pets/1`)).status).toBe(200);
   });
 
   it('isolates users by browser session and issues tokens for requested scopes', async () => {

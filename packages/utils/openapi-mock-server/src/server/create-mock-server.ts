@@ -8,6 +8,7 @@ import { sendJson } from './send-json.js';
 import type {
   CreateMockServerOptions,
   MockServerHandle,
+  MockSessionScope,
   MockSource,
   ServiceState,
 } from './types.js';
@@ -220,10 +221,11 @@ export function createMockServer(options: CreateMockServerOptions = {}): MockSer
 
     reset(options = {}) {
       const activeServices = requireServices();
+      const sessionId = readSessionScope(options);
       // A session reset must leave other parallel workers' users and overrides untouched.
-      if (options.sessionId) {
-        authSessions.delete(options.sessionId);
-        sessionOverrides.delete(options.sessionId);
+      if (sessionId !== undefined) {
+        authSessions.delete(sessionId);
+        sessionOverrides.delete(sessionId);
         return;
       }
       authSessions.clear();
@@ -246,9 +248,10 @@ export function createMockServer(options: CreateMockServerOptions = {}): MockSer
       if (!service) {
         throw new Error(`No mocked service registered for "${serviceKey}"`);
       }
+      const sessionId = readSessionScope(options);
       // Session overrides are applied per request so they never leak into the shared mock.
-      if (options.sessionId) {
-        sessionOverrides.set(options.sessionId, serviceKey, operationId, response);
+      if (sessionId !== undefined) {
+        sessionOverrides.set(sessionId, serviceKey, operationId, response);
         return;
       }
       service.mock.register(operationId, async ({ mockResponseForOperation }) => {
@@ -262,3 +265,22 @@ export function createMockServer(options: CreateMockServerOptions = {}): MockSer
 }
 
 export default createMockServer;
+
+/**
+ * Reads the session a control call is scoped to.
+ *
+ * @remarks
+ * An empty `sessionId` is a malformed scope, not "no scope": treating it as global would let a
+ * caller that meant to touch one session reset or override every parallel worker instead.
+ *
+ * @param options - Scope passed to `reset()` or `override()`.
+ * @returns The session id, or `undefined` for a server-wide call.
+ * @throws {Error} When `sessionId` is supplied but empty.
+ */
+function readSessionScope(options: MockSessionScope): string | undefined {
+  // Distinguish an omitted id (global) from a supplied but empty one (malformed).
+  if (options.sessionId === '') {
+    throw new Error('MockSessionScope.sessionId must be a non-empty string');
+  }
+  return options.sessionId;
+}

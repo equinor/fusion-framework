@@ -94,6 +94,7 @@ export interface MockServerHandle {
    * do not reset each other. Service `reset` hooks and stateful middleware stay shared.
    *
    * @param options - Optional session scope.
+   * @throws {Error} When `options.sessionId` is an empty string.
    */
   reset(options?: MockSessionScope): void;
   /**
@@ -109,6 +110,7 @@ export interface MockServerHandle {
    * @param operationId - Operation whose response is replaced.
    * @param response - Response to serve instead of the generated baseline.
    * @param options - Optional session scope.
+   * @throws {Error} When `serviceKey` is unknown or `options.sessionId` is an empty string.
    */
   override(
     serviceKey: string,
@@ -120,7 +122,10 @@ export interface MockServerHandle {
 
 /** Limits a {@link MockServerHandle} `reset` or `override` call to one mock-auth session. */
 export interface MockSessionScope {
-  /** Opaque mock-auth session identifier, as stored in the session cookie and a mock token's `sid` claim. */
+  /**
+   * Opaque mock-auth session identifier, as stored in the session cookie and a mock token's `sid` claim.
+   * Omit it for a server-wide call; an empty string is rejected rather than treated as global.
+   */
   sessionId?: string;
 }
 
