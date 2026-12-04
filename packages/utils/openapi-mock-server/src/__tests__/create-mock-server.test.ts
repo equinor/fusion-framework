@@ -559,6 +559,26 @@ describe('createMockServer', () => {
     ).resolves.not.toEqual({ id: 2, name: 'second' });
   });
 
+  it('keeps the generated baseline status for a session override under a global error override', async () => {
+    server = createMockServer().use(fixturesDir);
+    const { url } = await server.start();
+
+    await fetch(`${url}/@fusion-mock/pet-store/getPetById`, {
+      method: 'POST',
+      body: JSON.stringify({ status: 404, mock: { error: 'global' } }),
+    });
+    const session = await fetch(`${url}/@fusion-mock/pet-store/getPetById?scope=session`, {
+      method: 'POST',
+      body: JSON.stringify({ mock: { id: 1, name: 'session' } }),
+    });
+    const cookie = session.headers.getSetCookie()[0]?.split(';')[0] ?? '';
+
+    const response = await fetch(`${url}/pet-store/pets/1`, { headers: { cookie } });
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ id: 1, name: 'session' });
+    expect((await fetch(`${url}/pet-store/pets/1`)).status).toBe(404);
+  });
+
   it('rejects an unknown control-plane scope instead of acting globally', async () => {
     server = createMockServer().use(fixturesDir);
     const { url } = await server.start();
