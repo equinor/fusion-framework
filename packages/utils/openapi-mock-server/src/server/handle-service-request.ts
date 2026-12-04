@@ -93,7 +93,11 @@ export async function handleServiceRequest(
     : undefined;
   // A session override wins over global overrides, but only for requests from that session.
   if (sessionOverride) {
-    sendJson(res, sessionOverride.status ?? resolved.status, sessionOverride.mock);
+    // `resolved.status` may come from a global override; an omitted status falls back to the generated baseline.
+    const status =
+      sessionOverride.status ??
+      (await service.mock.mockResponseForOperation(resolved.operationId)).status;
+    sendJson(res, status, sessionOverride.mock);
     return;
   }
   sendJson(res, resolved.status, resolved.mock);
