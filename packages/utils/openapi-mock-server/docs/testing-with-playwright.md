@@ -83,6 +83,35 @@ middleware, so keep tests that depend on that state in a single worker or a glob
 Node callers can pass the same scope to `server.override(..., { sessionId })` and
 `server.reset({ sessionId })`.
 
+## Keep mock runs hermetic
+
+A mock-mode run should not reach anything beyond localhost:
+
+- **CLI telemetry.** `ffc` sends invocation telemetry by default, also in CI and in mock mode.
+  Set `FUSION_CLI_TELEMETRY_OPTOUT=1` on each `webServer` entry (Playwright merges `env` with
+  `process.env`):
+
+  ```ts
+  webServer: [
+    {
+      command: "ffc mock-server ./mocks --port 4010",
+      url: "http://127.0.0.1:4010/@fusion-mock/discovery",
+      env: { FUSION_CLI_TELEMETRY_OPTOUT: "1" },
+    },
+  ],
+  ```
+
+  `env` only applies to servers Playwright starts. With `reuseExistingServer`, start your own
+  local servers with the same opt-out.
+
+- **Browser egress.** The Fusion SPA page still loads EDS fonts from `cdn.eds.equinor.com`, so a
+  strictly localhost-only run must block non-loopback requests. Either works:
+  - `context.route`, not `page.route`. The Fusion SPA service worker re-issues API requests
+    itself; Playwright routes those through `context.route` (where `request.serviceWorker()` is
+    set) but never through `page.route`.
+  - A dead proxy in config, as the cookbook does:
+    `use: { proxy: { server: "http://127.0.0.1:1", bypass: "127.0.0.1,localhost,*.localhost" } }`.
+
 ## Emulate users without restarting the app
 
 Start the standalone mock server, then run the app through
