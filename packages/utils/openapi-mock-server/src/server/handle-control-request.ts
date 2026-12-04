@@ -5,7 +5,7 @@ import { resolveServiceDiscovery } from './resolve-service-discovery.js';
 import { sendJson } from './send-json.js';
 import { handleMockAuthRequest } from './handle-mock-auth-request.js';
 import type { MockAuthSessionStore } from './MockAuthSessionStore.js';
-import type { MockOverride, MockServerHandle, ServiceState } from './types.js';
+import type { MockOverride, MockServerHandle, MockSessionScope, ServiceState } from './types.js';
 import type { MockControlHandler } from '../discovery/mock-control.js';
 
 /**
@@ -42,6 +42,31 @@ function isMockOverride(value: unknown): value is MockOverride {
 const RESERVED_CONTROL_NAMES = new Set(['auth', 'health', 'discovery', 'reset']);
 
 /**
+ * Resolves the `scope` query parameter of a reset or override request.
+ *
+ * @remarks
+ * Session scope is opt-in so existing callers keep server-wide behavior. A session-scoped call
+ * without a cookie gets one, so a fresh Playwright context can isolate itself before selecting a user.
+ *
+ * @param req - Incoming control request.
+ * @param res - Response used to establish a missing session cookie.
+ * @param authSessions - Server-owned mock-auth session store.
+ * @returns The session scope, an empty (global) scope, or `'invalid'` for an unknown value.
+ */
+function resolveScope(
+  req: IncomingMessage,
+  res: ServerResponse,
+  authSessions: MockAuthSessionStore,
+): MockSessionScope | 'invalid' {
+  const scope = new URL(req.url ?? '/', 'http://localhost').searchParams.get('scope');
+  // Omitted scope keeps the original server-wide behavior.
+  if (scope === null) return {};
+  // Only the session scope exists; anything else is a caller mistake.
+  if (scope !== 'session') return 'invalid';
+  return { sessionId: authSessions.resolveSessionId(req, res) };
+}
+
+/**
  * Finds the control handler a service registered under a control-plane name.
  *
  * @param services - Every active service, by key.
@@ -69,7 +94,8 @@ function findControlHandler(
  * @remarks
  * `health` and `discovery` are read-only; `reset` and `<service>/<operationId>`
  * delegate to the same {@link MockServerHandle.reset}/`override` logic a Node
- * caller would use directly, so both paths stay in sync by construction.
+ * caller would use directly, so both paths stay in sync by construction. Both
+ * accept `?scope=session` to act only on the caller's mock-auth session.
  * `<name>` without a second segment goes to a service's own `control[name]`
  * handler, when one is registered.
  *
@@ -116,10 +142,16 @@ export async function handleControlRequest(
     return;
   }
 
-  // POST /@fusion-mock/reset
+  // POST /@fusion-mock/reset[?scope=session]
   if (first === 'reset' && method === 'POST') {
-    handle.reset();
-    sendJson(res, 200, { status: 'reset' });
+    const scope = resolveScope(req, res, authSessions);
+    // Unknown scopes fail loudly so a typo never silently resets every parallel worker.
+    if (scope === 'invalid') {
+      sendJson(res, 400, { error: 'Expected "scope" to be "session" when present.' });
+      return;
+    }
+    handle.reset(scope);
+    sendJson(res, 200, { status: 'reset', scope: scope.sessionId ? 'session' : 'global' });
     return;
   }
 
@@ -154,8 +186,14 @@ export async function handleControlRequest(
       });
       return;
     }
-    handle.override(serviceKey, operationId, body);
-    sendJson(res, 200, { status: 'registered' });
+    const scope = resolveScope(req, res, authSessions);
+    // Unknown scopes fail loudly so a typo never silently registers a global override.
+    if (scope === 'invalid') {
+      sendJson(res, 400, { error: 'Expected "scope" to be "session" when present.' });
+      return;
+    }
+    handle.override(serviceKey, operationId, body, scope);
+    sendJson(res, 200, { status: 'registered', scope: scope.sessionId ? 'session' : 'global' });
     return;
   }
 
