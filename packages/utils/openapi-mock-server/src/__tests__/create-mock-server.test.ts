@@ -491,6 +491,89 @@ describe('createMockServer', () => {
     expect(resetResponse.status).toBe(200);
   });
 
+  it('scopes overrides and resets to the caller session with ?scope=session', async () => {
+    server = createMockServer().use(fixturesDir);
+    const { url } = await server.start();
+
+    const first = await fetch(`${url}/@fusion-mock/pet-store/getPetById?scope=session`, {
+      method: 'POST',
+      body: JSON.stringify({ status: 404, mock: { error: 'first' } }),
+    });
+    await expect(first.json()).resolves.toEqual({ status: 'registered', scope: 'session' });
+    const firstCookie = first.headers.getSetCookie()[0]?.split(';')[0] ?? '';
+    const secondUser = await fetch(`${url}/@fusion-mock/auth/user`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ userId: 'second-user' }),
+    });
+    const secondCookie = secondUser.headers.getSetCookie()[0]?.split(';')[0] ?? '';
+    await fetch(`${url}/@fusion-mock/pet-store/getPetById?scope=session`, {
+      method: 'POST',
+      headers: { cookie: secondCookie },
+      body: JSON.stringify({ mock: { id: 2, name: 'second' } }),
+    });
+    const secondTokenResponse = await fetch(`${url}/@fusion-mock/auth/token`, {
+      method: 'POST',
+      headers: { cookie: secondCookie, 'content-type': 'application/json' },
+      body: JSON.stringify({ scopes: ['api://pets/.default'] }),
+    });
+    const { token: secondToken } = (await secondTokenResponse.json()) as { token: string };
+
+    const [firstPet, secondPet, secondByToken, anonymousPet] = await Promise.all([
+      fetch(`${url}/pet-store/pets/1`, { headers: { cookie: firstCookie } }),
+      fetch(`${url}/pet-store/pets/1`, { headers: { cookie: secondCookie } }),
+      fetch(`${url}/pet-store/pets/1`, { headers: { authorization: `Bearer ${secondToken}` } }),
+      fetch(`${url}/pet-store/pets/1`),
+    ]);
+    expect(firstPet.status).toBe(404);
+    await expect(firstPet.json()).resolves.toEqual({ error: 'first' });
+    expect(secondPet.status).toBe(200);
+    await expect(secondPet.json()).resolves.toEqual({ id: 2, name: 'second' });
+    await expect(secondByToken.json()).resolves.toEqual({ id: 2, name: 'second' });
+    expect(anonymousPet.status).toBe(200);
+    await expect(anonymousPet.json()).resolves.not.toEqual({ id: 2, name: 'second' });
+
+    const reset = await fetch(`${url}/@fusion-mock/reset?scope=session`, {
+      method: 'POST',
+      headers: { cookie: firstCookie },
+    });
+    await expect(reset.json()).resolves.toEqual({ status: 'reset', scope: 'session' });
+
+    const firstAfterReset = await fetch(`${url}/pet-store/pets/1`, {
+      headers: { cookie: firstCookie },
+    });
+    expect(firstAfterReset.status).toBe(200);
+    // The other session keeps both its override and its selected user.
+    await expect(
+      fetch(`${url}/pet-store/pets/1`, { headers: { cookie: secondCookie } }).then((r) => r.json()),
+    ).resolves.toEqual({ id: 2, name: 'second' });
+    await expect(
+      fetch(`${url}/@fusion-mock/auth/user`, { headers: { cookie: secondCookie } }).then((r) =>
+        r.json(),
+      ),
+    ).resolves.toMatchObject({ user: { userId: 'second-user' } });
+
+    await fetch(`${url}/@fusion-mock/reset`, { method: 'POST' });
+    await expect(
+      fetch(`${url}/pet-store/pets/1`, { headers: { cookie: secondCookie } }).then((r) => r.json()),
+    ).resolves.not.toEqual({ id: 2, name: 'second' });
+  });
+
+  it('rejects an unknown control-plane scope instead of acting globally', async () => {
+    server = createMockServer().use(fixturesDir);
+    const { url } = await server.start();
+
+    const reset = await fetch(`${url}/@fusion-mock/reset?scope=everyone`, { method: 'POST' });
+    const override = await fetch(`${url}/@fusion-mock/pet-store/getPetById?scope=all`, {
+      method: 'POST',
+      body: JSON.stringify({ status: 404, mock: {} }),
+    });
+
+    expect(reset.status).toBe(400);
+    expect(override.status).toBe(400);
+    expect((await fetch(`${url}/pet-store/pets/1`)).status).toBe(200);
+  });
+
   it('isolates users by browser session and issues tokens for requested scopes', async () => {
     server = createMockServer().use(fixturesDir);
     const { url } = await server.start();

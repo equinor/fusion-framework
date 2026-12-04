@@ -43,6 +43,46 @@ See [`cookbooks/app-react-mock-playwright`](../../../../cookbooks/app-react-mock
 for a full app wired up this way, including its `playwright.config.ts`'s `webServer` entry for
 `ffc mock-server`.
 
+## Run Playwright workers in parallel
+
+Every worker talks to the same mock-server process, so a plain `POST /@fusion-mock/reset` or
+`POST /@fusion-mock/:service/:operationId` changes what every other worker sees. A global reset
+also clears every worker's selected mock user. Add `?scope=session` to keep each browser context
+to itself:
+
+- Send control requests through `context.request` (or `page.request`), not the `request` fixture.
+  Only the context's own request client shares the browser's mock-auth cookie.
+- Select a mock user with `createMockAuth(...).setUser(context.request, ...)` before the app loads.
+  The app's bearer tokens then carry the session (`sid` claim), which is how direct-only services
+  on `<key>.localhost` origins recognise it, because the cookie is not sent to those hosts.
+- `?scope=session` creates the session cookie when the context has none yet.
+
+```ts
+import { createMockAuth } from "@equinor/fusion-openapi-mock-server";
+
+const MOCK = "http://127.0.0.1:4010";
+const mockAuth = createMockAuth(MOCK);
+
+test("shows fallback UI when context resolution fails", async ({ context, page }) => {
+  await mockAuth.setUser(context.request, { userId: "context-tester" });
+  await context.request.post(`${MOCK}/@fusion-mock/context/getContext?scope=session`, {
+    data: { status: 404, mock: { error: "not found" } },
+  });
+
+  await page.goto("/some-context-dependent-page");
+  await expect(page.getByText("Context not found")).toBeVisible();
+
+  // Drops only this session's overrides and selected user.
+  await context.request.post(`${MOCK}/@fusion-mock/reset?scope=session`);
+});
+```
+
+A session override takes precedence over a global one for the same operation. Shared state is
+still shared: a session reset does not run `defineService` reset hooks or rebuild stateful
+middleware, so keep tests that depend on that state in a single worker or a global `reset`.
+Node callers can pass the same scope to `server.override(..., { sessionId })` and
+`server.reset({ sessionId })`.
+
 ## Emulate users without restarting the app
 
 Start the standalone mock server, then run the app through
@@ -165,18 +205,18 @@ matching service's own mock:
 | --- | --- | --- |
 | `/@fusion-mock/discovery` | `GET` | Service-discovery response for each discovery-visible service: its `key` and `http://<key>.localhost:<port>` origin. Direct-only definitions using `serviceDiscovery: false` remain routable but are omitted. |
 | `/@fusion-mock/health` | `GET` | `200 OK` once the server is ready. |
-| `/@fusion-mock/reset` | `POST` | Discards runtime operation overrides and rebuilds each source-defined baseline, including declarative `defineService` routes. |
+| `/@fusion-mock/reset` | `POST` | Discards runtime operation overrides, selected mock users and rebuilds each source-defined baseline, including declarative `defineService` routes. With `?scope=session`, only discards the caller session's overrides and selected user. |
 | `/@fusion-mock/auth/user` | `PUT` | Selects a mock user for the caller's opaque browser session. Body is `{ userId, name?, username?, tenantId?, claims? }`. |
 | `/@fusion-mock/auth/user` | `GET` | Returns non-sensitive selected-user metadata; arbitrary claims are omitted. |
 | `/@fusion-mock/auth/user` | `DELETE` | Clears the selected user so Fusion MSAL returns to its startup mock identity. |
 | `/@fusion-mock/auth/token` | `POST` | Internal OBO-style exchange used by Fusion MSAL. Body is `{ scopes: string[] }`; returns an unsigned token for the selected session user or `missing`. |
 | `/@fusion-mock/analytics` | `GET` | Received analytics events of the caller's mock-auth session; filters `eventName`, `appKey`, `feature`, `session`, `includeSeeded=true`. See [Test analytics locally](testing-analytics.md). |
 | `/@fusion-mock/analytics` | `DELETE` | Removes the caller's received analytics events, keeping seeded history. |
-| `/@fusion-mock/:service/:operationId` | `POST` | Registers a one-off override for that operation; body is `{ status?: number, mock: unknown }`. |
+| `/@fusion-mock/:service/:operationId` | `POST` | Registers a one-off override for that operation; body is `{ status?: number, mock: unknown }`. With `?scope=session`, applies only to the caller's mock-auth session. |
 | `http://<service>.localhost:<port>/*` | any | Resolved against that service's middleware first, then its OpenAPI mock, using its discovered origin. |
 | `/:service/*` | any | Same service-relative behavior, for embedding without relying on `*.localhost` DNS resolution. |
 
-Override bodies missing the required `mock` field return `400`; unknown service keys and
+Override bodies missing the required `mock` field, and a `scope` other than `session`, return `400`; unknown service keys and
 unmatched data-plane operations return `404`. Invalid JSON, source-resolution failures, and
 unexpected handler failures return `500` with an error body.
 

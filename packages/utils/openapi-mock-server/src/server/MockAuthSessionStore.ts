@@ -82,6 +82,16 @@ export class MockAuthSessionStore {
   }
 
   /**
+   * Reads the opaque session identifier from a request without requiring a selected user.
+   *
+   * @param request - Incoming service or control-plane request.
+   * @returns The session identifier, or `undefined` when the request carries no session cookie.
+   */
+  public readSessionId(request: IncomingMessage): string | undefined {
+    return this.#readCookie(request);
+  }
+
+  /**
    * Configures or replaces a browser session override.
    *
    * @param sessionId - Opaque session identifier.
