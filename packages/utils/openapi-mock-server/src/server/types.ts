@@ -84,10 +84,44 @@ export interface MockServerHandle {
    * Resolves sources on first use, independently of {@link start}.
    */
   readonly requestListener: (req: IncomingMessage, res: ServerResponse) => void;
-  /** Discards every registered override, back to each service's generated baseline. */
-  reset(): void;
-  /** Registers a one-off override for `operationId` on `serviceKey`, the same way `/@fusion-mock/:service/:operationId` does. */
-  override(serviceKey: string, operationId: string, response: MockOverride): void;
+  /**
+   * Discards registered overrides and selected mock users.
+   *
+   * @remarks
+   * Without `options.sessionId` this resets the whole server: every global and session override,
+   * every selected mock user, and every service's `reset` hook. With `options.sessionId` it only
+   * drops that session's overrides and selected user, so parallel test workers sharing one server
+   * do not reset each other. Service `reset` hooks and stateful middleware stay shared.
+   *
+   * @param options - Optional session scope.
+   */
+  reset(options?: MockSessionScope): void;
+  /**
+   * Registers a one-off override for `operationId` on `serviceKey`, the same way
+   * `/@fusion-mock/:service/:operationId` does.
+   *
+   * @remarks
+   * With `options.sessionId` the override applies only to requests from that mock-auth session
+   * (identified by its browser cookie or a mock token's `sid` claim) and takes precedence over a
+   * global override for the same operation. Without it, the override applies to every caller.
+   *
+   * @param serviceKey - Service the operation belongs to.
+   * @param operationId - Operation whose response is replaced.
+   * @param response - Response to serve instead of the generated baseline.
+   * @param options - Optional session scope.
+   */
+  override(
+    serviceKey: string,
+    operationId: string,
+    response: MockOverride,
+    options?: MockSessionScope,
+  ): void;
+}
+
+/** Limits a {@link MockServerHandle} `reset` or `override` call to one mock-auth session. */
+export interface MockSessionScope {
+  /** Opaque mock-auth session identifier, as stored in the session cookie and a mock token's `sid` claim. */
+  sessionId?: string;
 }
 
 /** A discovered service, plus its currently active (possibly overridden) mock. */

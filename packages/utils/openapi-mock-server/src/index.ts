@@ -18,6 +18,7 @@ export {
   createMockServer,
   type CreateMockServerOptions,
   type MockOverride,
+  type MockSessionScope,
   type MockServerHandle,
   type MockSource,
   type ServiceDiscoveryEntry,

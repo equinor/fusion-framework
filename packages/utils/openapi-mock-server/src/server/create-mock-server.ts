@@ -14,6 +14,7 @@ import type {
 
 import type { AddressInfo } from 'node:net';
 import { MockAuthSessionStore } from './MockAuthSessionStore.js';
+import { SessionOverrideStore } from './SessionOverrideStore.js';
 
 /**
  * Validates and de-duplicates exact origins used for credentialed browser requests.
@@ -48,13 +49,16 @@ function normalizeAllowedOrigins(origins: readonly string[]): string[] {
  *   distinct origin per service, the same shape a real service-discovery
  *   response has, so the default `processServices` proxy needs no overrides.
  * - `GET /@fusion-mock/health` — `200 OK` once the server is ready.
- * - `POST /@fusion-mock/reset` — same as calling `reset()`.
+ * - `POST /@fusion-mock/reset` — same as calling `reset()`. With
+ *   `?scope=session` only the caller's mock-auth session (cookie) is reset,
+ *   creating the cookie when missing, so parallel test workers stay isolated.
  * - `PUT|GET|DELETE /@fusion-mock/auth/user` — selects, inspects, or clears
  *   one browser session's mock user.
  * - `POST /@fusion-mock/auth/token` — mints an unsigned token for the selected
  *   session user and the scopes requested by Fusion MSAL.
  * - `POST /@fusion-mock/:service/:operationId` — same as calling `override()`;
- *   body is `{ status?: number, mock: unknown }`.
+ *   body is `{ status?: number, mock: unknown }`. With `?scope=session` the
+ *   override only applies to the caller's mock-auth session.
  * - A request to `<key>.localhost` is resolved directly against that
  *   service's mock; a request to `/:service/*` on the server's own host is
  *   resolved the same way, for embedding without a `*.localhost` DNS lookup.
@@ -90,6 +94,7 @@ export function createMockServer(options: CreateMockServerOptions = {}): MockSer
   let starting = false;
   let url: string | undefined;
   const authSessions = new MockAuthSessionStore();
+  const sessionOverrides = new SessionOverrideStore();
 
   /** Resolves every registered source exactly once, memoizing the in-flight promise so concurrent callers share it. */
   function ensureResolved(): Promise<Map<string, ServiceState>> {
@@ -132,6 +137,7 @@ export function createMockServer(options: CreateMockServerOptions = {}): MockSer
           seed,
           authSessions,
           normalizedAllowedOrigins,
+          sessionOverrides,
         ),
       )
       .catch((error: unknown) => {
@@ -212,9 +218,16 @@ export function createMockServer(options: CreateMockServerOptions = {}): MockSer
       });
     },
 
-    reset() {
+    reset(options = {}) {
       const activeServices = requireServices();
+      // A session reset must leave other parallel workers' users and overrides untouched.
+      if (options.sessionId) {
+        authSessions.delete(options.sessionId);
+        sessionOverrides.delete(options.sessionId);
+        return;
+      }
       authSessions.clear();
+      sessionOverrides.clear();
       // Rebuild every service from its original document, discarding registered overrides.
       for (const [key, state] of activeServices) {
         // Stateful middleware must return to its authored baseline alongside generated responses.
@@ -226,12 +239,17 @@ export function createMockServer(options: CreateMockServerOptions = {}): MockSer
       }
     },
 
-    override(serviceKey, operationId, response) {
+    override(serviceKey, operationId, response, options = {}) {
       const activeServices = requireServices();
       const service = activeServices.get(serviceKey);
       // Unknown service key: fail loudly instead of silently registering a dangling override.
       if (!service) {
         throw new Error(`No mocked service registered for "${serviceKey}"`);
+      }
+      // Session overrides are applied per request so they never leak into the shared mock.
+      if (options.sessionId) {
+        sessionOverrides.set(options.sessionId, serviceKey, operationId, response);
+        return;
       }
       service.mock.register(operationId, async ({ mockResponseForOperation }) => {
         const baseline = await mockResponseForOperation();
