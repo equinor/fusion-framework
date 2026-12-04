@@ -14,6 +14,7 @@ export default defineConfig({
       command:
         'ffc mock-server ./mocks --host 127.0.0.1 --port 4010 --analytics-seed mocks/analytics.seed.jsonl',
       url: 'http://127.0.0.1:4010/@fusion-mock/discovery',
+      // A reused local server keeps the env it was started with; start it with the opt-out too.
       reuseExistingServer: !process.env.CI,
       // CLI telemetry is on by default and leaves localhost; hermetic mock runs opt out explicitly.
       env: { FUSION_CLI_TELEMETRY_OPTOUT: '1' },
@@ -31,5 +32,7 @@ export default defineConfig({
   ],
   use: {
     baseURL: 'http://127.0.0.1:3000',
+    // Fails every non-loopback request (such as the EDS font CDN) so the run stays on localhost.
+    proxy: { server: 'http://127.0.0.1:1', bypass: '127.0.0.1,localhost,*.localhost' },
   },
 });

@@ -101,11 +101,16 @@ A mock-mode run should not reach anything beyond localhost:
   ],
   ```
 
-- **Blocking browser egress.** Use `context.route`, not `page.route`. The Fusion SPA service worker
-  re-issues API requests itself; Playwright routes those through `context.route` (where
-  `request.serviceWorker()` is set) but never through `page.route`. A dead proxy such as
-  `use: { proxy: { server: "http://127.0.0.1:1", bypass: "127.0.0.1,localhost,*.localhost" } }`
-  is optional defence in depth.
+  `env` only applies to servers Playwright starts. With `reuseExistingServer`, start your own
+  local servers with the same opt-out.
+
+- **Browser egress.** The Fusion SPA page still loads EDS fonts from `cdn.eds.equinor.com`, so a
+  strictly localhost-only run must block non-loopback requests. Either works:
+  - `context.route`, not `page.route`. The Fusion SPA service worker re-issues API requests
+    itself; Playwright routes those through `context.route` (where `request.serviceWorker()` is
+    set) but never through `page.route`.
+  - A dead proxy in config, as the cookbook does:
+    `use: { proxy: { server: "http://127.0.0.1:1", bypass: "127.0.0.1,localhost,*.localhost" } }`.
 
 ## Emulate users without restarting the app
 

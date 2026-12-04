@@ -59,7 +59,9 @@ server, and tears the servers down after the test run.
 - [`playwright.config.ts`](playwright.config.ts) starts `ffc mock-server` and runs `ffc app build`
   followed by `ffc app serve --mock` as Playwright `webServer` entries, then runs the
   specs under [`playwright/`](playwright) against the built app. Both entries set
-  `FUSION_CLI_TELEMETRY_OPTOUT=1` so the run stays on localhost, and specs run in parallel.
+  `FUSION_CLI_TELEMETRY_OPTOUT=1` and the browser uses a dead proxy for non-loopback hosts, so
+  the run stays on localhost. Specs run in parallel. Outside CI Playwright reuses servers you
+  already started; start those with `FUSION_CLI_TELEMETRY_OPTOUT=1` too.
 - [`playwright/playwright-override.spec.ts`](playwright/playwright-override.spec.ts) selects a
   mock user, then overrides and resets responses with `?scope=session` through `context.request`,
   so parallel workers never see each other's overrides.
