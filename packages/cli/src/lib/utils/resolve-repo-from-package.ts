@@ -1,4 +1,4 @@
-import type { PackageJson } from 'type-fest';
+import type { PackageJson } from 'read-package-up';
 
 /**
  * Resolves the GitHub repository URL from a given `package.json` object.

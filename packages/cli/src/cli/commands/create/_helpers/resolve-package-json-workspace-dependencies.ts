@@ -1,4 +1,4 @@
-import type { PackageJson } from 'type-fest';
+import type { PackageJson } from 'read-package-up';
 import { fetchLatestVersion } from '../../../../lib/utils/fetch-latest-version.js';
 import type { ConsoleLogger } from '@equinor/fusion-framework-cli/bin';
 

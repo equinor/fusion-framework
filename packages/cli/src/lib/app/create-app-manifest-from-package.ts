@@ -1,4 +1,4 @@
-import type { PackageJson } from 'type-fest';
+import type { PackageJson } from 'read-package-up';
 import type { AppManifest } from '@equinor/fusion-framework-module-app';
 
 import { assert } from '../utils/assert.js';

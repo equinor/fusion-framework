@@ -30,6 +30,9 @@ const assignments: ConsolidatedClaimableRoleAssignments = [
 
 describe('RolesProvider with real role views', () => {
   beforeEach(() => {
+    // Focus the test iframe before mounting RolesProvider so Vitest 5.1+'s pre-click
+    // window.focus() does not fire an unexpected focus refresh during interaction tests.
+    window.focus();
     provider.getActiveAccessRoleAssignments.mockReset().mockResolvedValue([]);
     provider.getConsolidatedClaimableRoleAssignments.mockReset().mockResolvedValue(assignments);
     provider.getConsolidatedRoleAssignments.mockReset().mockResolvedValue([]);

@@ -75,6 +75,9 @@ const activation = (
 describe('RolesProvider lifecycle', () => {
   let provider = createProvider();
   beforeEach(() => {
+    // Focus the test iframe before mounting RolesProvider so Vitest 5.1+'s pre-click
+    // window.focus() does not fire an unexpected focus refresh during interaction tests.
+    window.focus();
     provider = createProvider();
     moduleHook.mockReset().mockReturnValue(provider);
   });

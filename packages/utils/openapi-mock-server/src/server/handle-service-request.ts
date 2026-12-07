@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { sendJson } from './send-json.js';
 import type { MockAuthSessionStore } from './MockAuthSessionStore.js';
+import type { SessionOverrideStore } from './SessionOverrideStore.js';
 import type { ServiceState } from './types.js';
 import { parseMockRequestIdentity } from '../parse-mock-request-identity.js';
 import type { MockRequestIdentity } from '../discovery/create-router.js';
@@ -49,6 +50,7 @@ function resolveServiceIdentity(
  * @param res - The response to write the resolved mock (or an error) to.
  * @param seed - The mock server's own seed, threaded into a matched `middleware` route's `RouteContext`.
  * @param authSessions - Existing mock-auth sessions used when a dev-server proxy replaces the bearer token.
+ * @param sessionOverrides - Overrides registered with `?scope=session`, applied only to their own session.
  */
 export async function handleServiceRequest(
   services: Map<string, ServiceState>,
@@ -59,6 +61,7 @@ export async function handleServiceRequest(
   res: ServerResponse,
   seed?: number,
   authSessions?: MockAuthSessionStore,
+  sessionOverrides?: SessionOverrideStore,
 ): Promise<void> {
   const [key, ...rest] = segments;
   const service = key ? services.get(key) : undefined;
@@ -70,23 +73,31 @@ export async function handleServiceRequest(
   const path = `/${rest.join('/')}`;
   const search = new URL(req.url ?? '/', 'http://localhost').search;
   const serviceUrl = new URL(`${path}${search}`, 'http://localhost');
+  const identity = resolveServiceIdentity(req, authSessions);
   // A registered middleware route takes precedence over the generated mock for this request.
   // Pass service-relative routing data separately so middleware cannot observe a temporarily mutated request.
-  if (
-    await service.definition.router?.handle(
-      req,
-      res,
-      seed,
-      serviceUrl,
-      resolveServiceIdentity(req, authSessions),
-    )
-  ) {
+  if (await service.definition.router?.handle(req, res, seed, serviceUrl, identity)) {
     return;
   }
   const resolved = await service.mock.resolve({ method, path, query });
   // The service has no operation matching this method/path.
   if (!resolved) {
     sendJson(res, 404, { error: `No mock operation for ${method} ${path}` });
+    return;
+  }
+  // Direct `<key>.localhost` calls carry the session in the token; proxied browser calls in the cookie.
+  const sessionId =
+    identity.status === 'authenticated' ? identity.sessionId : authSessions?.readSessionId(req);
+  const sessionOverride = sessionId
+    ? sessionOverrides?.get(sessionId, key, resolved.operationId)
+    : undefined;
+  // A session override wins over global overrides, but only for requests from that session.
+  if (sessionOverride) {
+    // `resolved.status` may come from a global override; an omitted status falls back to the generated baseline.
+    const status =
+      sessionOverride.status ??
+      (await service.mock.mockResponseForOperation(resolved.operationId)).status;
+    sendJson(res, status, sessionOverride.mock);
     return;
   }
   sendJson(res, resolved.status, resolved.mock);
