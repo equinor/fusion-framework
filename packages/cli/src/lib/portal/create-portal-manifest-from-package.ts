@@ -1,4 +1,4 @@
-import type { PackageJson } from 'type-fest';
+import type { PackageJson } from 'read-package-up';
 
 import type { RuntimeEnv } from '@equinor/fusion-framework-cli/lib';
 

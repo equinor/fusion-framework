@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { PackageJson } from 'type-fest';
+import type { PackageJson } from 'read-package-up';
 import { resolvePackageJsonWorkspaceDependencies } from './resolve-package-json-workspace-dependencies.js';
 import type { ConsoleLogger } from '@equinor/fusion-framework-cli/bin';
 
