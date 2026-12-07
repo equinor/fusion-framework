@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { handleControlRequest } from './handle-control-request.js';
 import { handleServiceRequest } from './handle-service-request.js';
+import type { SessionOverrideStore } from './SessionOverrideStore.js';
 import { sendJson } from './send-json.js';
 import type { MockServerHandle, ServiceState } from './types.js';
 import type { MockAuthSessionStore } from './MockAuthSessionStore.js';
@@ -75,6 +76,7 @@ function resolveAllowedOrigin(
  * @param seed - The mock server's own seed (see `CreateMockServerOptions`), threaded into a matched `middleware` route's `RouteContext`.
  * @param authSessions - Session store used by mock-auth control routes.
  * @param allowedOrigins - Additional exact origins trusted to make credentialed mock-auth requests.
+ * @param sessionOverrides - Session-scoped overrides applied to matching service requests.
  * @throws When a control-plane auth request is received without a session store.
  */
 export async function handleRequest(
@@ -85,6 +87,7 @@ export async function handleRequest(
   seed?: number,
   authSessions?: MockAuthSessionStore,
   allowedOrigins: readonly string[] = [],
+  sessionOverrides?: SessionOverrideStore,
 ): Promise<void> {
   const url = new URL(req.url ?? '/', 'http://localhost');
   const method = (req.method ?? 'GET').toUpperCase();
@@ -144,9 +147,20 @@ export async function handleRequest(
       res,
       seed,
       authSessions,
+      sessionOverrides,
     );
     return;
   }
 
-  await handleServiceRequest(services, method, segments, query, req, res, seed, authSessions);
+  await handleServiceRequest(
+    services,
+    method,
+    segments,
+    query,
+    req,
+    res,
+    seed,
+    authSessions,
+    sessionOverrides,
+  );
 }
