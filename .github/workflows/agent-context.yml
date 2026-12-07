@@ -50,7 +50,7 @@ jobs:
         with:
           ref: ${{ inputs.head_sha || github.event.pull_request.head.sha || github.sha }}
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
 

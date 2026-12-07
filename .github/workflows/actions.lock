@@ -7,7 +7,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
     '.github/workflows/agent-context.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.1.0'
+        - 'actions/setup-node@v7.2.0'
         - 'microsoft/apm-action@v1.12.0'
     '.github/workflows/cleanup-caches.yml': []
     '.github/workflows/generate-docs.yml':
