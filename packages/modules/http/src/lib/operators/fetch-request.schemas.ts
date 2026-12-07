@@ -58,17 +58,27 @@ export const requestInitSchema = z.object({
       z.string(),
       z.instanceof(Blob),
       z.instanceof(ArrayBuffer),
+      z.custom<ArrayBufferView>((val) => ArrayBuffer.isView(val), {
+        message: 'Expected an ArrayBufferView',
+      }),
       z.instanceof(FormData),
       z.instanceof(URLSearchParams),
       z.instanceof(ReadableStream),
     ])
+    .nullable()
     .optional(),
   browsingTopics: z.boolean().optional(),
   cache: z
     .enum(['default', 'no-store', 'reload', 'no-cache', 'force-cache', 'only-if-cached'])
     .optional(),
   credentials: z.enum(['omit', 'same-origin', 'include']).optional(),
-  headers: z.record(z.string(), z.string()).optional().or(z.instanceof(Headers)),
+  headers: z
+    .union([
+      z.record(z.string(), z.string()),
+      z.instanceof(Headers),
+      z.array(z.tuple([z.string(), z.string()])),
+    ])
+    .optional(),
   integrity: z.string().optional(),
   keepalive: z.boolean().optional(),
   method: requestMethod().optional(),
@@ -78,6 +88,7 @@ export const requestInitSchema = z.object({
   referrer: z.string().optional(),
   referrerPolicy: z
     .enum([
+      '',
       'no-referrer',
       'no-referrer-when-downgrade',
       'origin',
@@ -88,7 +99,7 @@ export const requestInitSchema = z.object({
       'unsafe-url',
     ])
     .optional(),
-  signal: z.instanceof(AbortSignal).optional(),
+  signal: z.instanceof(AbortSignal).nullable().optional(),
 });
 
 /**

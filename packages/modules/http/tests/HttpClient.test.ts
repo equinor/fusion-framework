@@ -157,6 +157,116 @@ describe('HttpClient', () => {
     await expect(request).rejects.toBeDefined();
     expect(fetchSpy.mock.calls[0][1]?.signal?.aborted).toBe(true);
   });
+  it('preserves unread streaming Response.body and propagates post-header caller AbortSignal', async () => {
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder();
+    let streamController: ReadableStreamDefaultController<Uint8Array> | undefined;
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_uri, init) => {
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          streamController = controller;
+          // Mirror native fetch stream behavior by erroring the stream when the signal aborts.
+          init?.signal?.addEventListener(
+            'abort',
+            () =>
+              controller.error(init.signal?.reason ?? new DOMException('Aborted', 'AbortError')),
+            { once: true },
+          );
+        },
+      });
+      return new Response(stream, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      });
+    });
+
+    const client = provider.createClient('foo');
+    const callerController = new AbortController();
+    const response = await client.fetch('/stream', { signal: callerController.signal });
+
+    expect(response.bodyUsed).toBe(false);
+    const body = response.body;
+    // Narrow response body and stream controller after verifying headers resolved.
+    if (!body || !streamController) {
+      throw new Error('Expected streaming response body');
+    }
+
+    const reader = body.getReader();
+    streamController.enqueue(encoder.encode('data: chunk-1\n\n'));
+    const first = await reader.read();
+    expect(first.done).toBe(false);
+    expect(decoder.decode(first.value)).toBe('data: chunk-1\n\n');
+
+    const abortReason = new DOMException('Caller cancelled', 'AbortError');
+    callerController.abort(abortReason);
+
+    expect(fetchSpy.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    await expect(reader.read()).rejects.toThrow('Caller cancelled');
+  });
+
+  it('propagates client.abort() to open streaming Response.body behind middleware and resets for subsequent requests', async () => {
+    const encoder = new TextEncoder();
+    let streamController: ReadableStreamDefaultController<Uint8Array> | undefined;
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_uri, init) => {
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          streamController = controller;
+          // Mirror native fetch stream behavior by erroring the stream when the signal aborts.
+          init?.signal?.addEventListener(
+            'abort',
+            () =>
+              controller.error(init.signal?.reason ?? new DOMException('Aborted', 'AbortError')),
+            { once: true },
+          );
+        },
+      });
+      return new Response(stream, { status: 200 });
+    });
+
+    const localConfig = new HttpClientConfigurator(HttpClient);
+    localConfig.configureClient('foo', 'http://localhost:3000');
+    localConfig.addMiddleware((uri, init, next) => next(uri, init));
+    const client = new HttpClientProvider(localConfig).createClient('foo');
+    const response = await client.fetch('/stream');
+
+    const body = response.body;
+    // Narrow response body and stream controller after verifying headers resolved.
+    if (!body || !streamController) {
+      throw new Error('Expected streaming response body');
+    }
+
+    const reader = body.getReader();
+    streamController.enqueue(encoder.encode('event-1'));
+    expect((await reader.read()).done).toBe(false);
+
+    client.abort();
+    expect(fetchSpy.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    await expect(reader.read()).rejects.toThrow();
+
+    const nextResponse = await client.fetch('/stream');
+    expect(fetchSpy.mock.calls[1][1]?.signal?.aborted).toBe(false);
+    expect(nextResponse.ok).toBe(true);
+  });
+
+  it('aborts in-flight fetch when an RxJS fetch$ subscriber unsubscribes before headers arrive', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        }),
+    );
+
+    const client = provider.createClient('foo');
+    const subscription = client.fetch$('/slow').subscribe({ error: () => {} });
+
+    await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
+    expect(fetchSpy.mock.calls[0][1]?.signal?.aborted).toBe(false);
+
+    subscription.unsubscribe();
+    expect(fetchSpy.mock.calls[0][1]?.signal?.aborted).toBe(true);
+  });
 });
 
 describe('HttpClientMsal', () => {
