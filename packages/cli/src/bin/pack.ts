@@ -21,6 +21,7 @@ const addFiles = ['package.json', 'LICENSE.md', 'README.md', 'CHANGELOG.md'];
  * @property archive - Path to the output archive file (optional).
  * @property log - Logger instance for outputting progress and debug information (optional).
  * @property content - Additional files to include in the archive as a record of filename to content.
+ * @property reservedFiles - Archive paths that may only be supplied through `content`.
  *
  * @public
  */
@@ -29,6 +30,7 @@ type Options = {
   archive?: string;
   log?: ConsoleLogger | null;
   content?: Record<string, string>;
+  reservedFiles?: readonly string[];
 };
 
 /**
@@ -40,11 +42,11 @@ type Options = {
  * @param pkg - The resolved package info from package.json.
  * @param options - Packaging options including build directory, archive path, logger, and extra content.
  * @returns The AdmZip instance representing the created archive.
- * @throws If the build directory does not exist or writing the archive fails.
+ * @throws If the build directory does not exist, a reserved path is already present, or writing fails.
  * @public
  */
 export const pack = async (pkg: PackageInfo, options?: Options): Promise<AdmZip> => {
-  const { archive, log } = options ?? {};
+  const { archive, log, reservedFiles = [], content = {} } = options ?? {};
 
   // Resolve the path to the package root and build directory
   const pkgPath = dirname(pkg.path);
@@ -64,13 +66,15 @@ export const pack = async (pkg: PackageInfo, options?: Options): Promise<AdmZip>
   // Add the build directory to the archive under its own folder
   bundle.addLocalFolder(buildDirPath, buildDir);
 
-  // Add any additional content provided in options
-  if (options?.content) {
-    // Write each provided content entry directly into the archive
-    for (const [name, data] of Object.entries(options.content)) {
-      bundle.addFile(name, Buffer.from(data));
-      log?.info('📄', formatPath(name, { relative: true }));
-    }
+  function addContent(name: string, data: string): void {
+    bundle.addFile(name, Buffer.from(data));
+    log?.info('📄', formatPath(name, { relative: true }));
+  }
+
+  // Local files still take precedence over ordinary content, as before.
+  for (const [name, data] of Object.entries(content)) {
+    // Defer reserved entries so we can distinguish them from local files.
+    if (!reservedFiles.includes(name)) addContent(name, data);
   }
 
   log?.info('📂', formatPath(buildDirPath, { relative: true }));
@@ -86,6 +90,20 @@ export const pack = async (pkg: PackageInfo, options?: Options): Promise<AdmZip>
     } else {
       log?.warn(chalk.dim('📄', formatPath(filePath, { relative: true })));
     }
+  }
+
+  // Wait until the ZIP library has resolved the names of all local files.
+  for (const name of reservedFiles) {
+    // A second source could replace a generated file or leave an orphaned sidecar.
+    if (bundle.getEntry(name) || bundle.getEntry(`${name}/`)) {
+      throw new Error(
+        `Cannot pack '${name}': this archive path is reserved for generated content.`,
+      );
+    }
+
+    const data = content[name];
+    // A reserved path can be intentionally absent, e.g. when the app opts out of routes.
+    if (data !== undefined) addContent(name, data);
   }
 
   // If an archive path is provided, write the zip file to disk

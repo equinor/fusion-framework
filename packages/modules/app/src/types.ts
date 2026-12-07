@@ -117,6 +117,17 @@ export type RouteSchemaEntry = [
   },
 ];
 
+/** Route metadata returned by the Apps service when a build is requested with `$expand=routes`. */
+export type AppRoutesFile = {
+  schemaVersion: number;
+  routes: [
+    path: string,
+    description: string,
+    options?: RouteSchemaEntry[2],
+    ...extensions: (string | number | boolean | null | object)[],
+  ][];
+};
+
 /**
  * Typed representation of the options object.
  *
@@ -159,6 +170,10 @@ export type AppBuildManifest = {
   tag?: Nullable<string>;
   assetPath?: Nullable<string>;
   configUrl?: Nullable<string>;
+  /** Build-specific Apps API path to the uploaded route metadata. */
+  routesUrl?: Nullable<string>;
+  /** Route metadata inlined by a single-build request with `$expand=routes`. */
+  routes?: Nullable<AppRoutesFile>;
   timestamp?: Nullable<string>;
   commitSha?: Nullable<string>;
   githubRepo?: Nullable<string>;
@@ -167,6 +182,12 @@ export type AppBuildManifest = {
   options?: Nullable<FrameworkOptions>;
   allowedExtensions?: Nullable<string[]>;
   uploadedBy?: Nullable<AppOwner>;
+};
+
+/** Build manifest written to `app-manifest.json` when uploading a bundle. */
+export type AppBuildUploadManifest = Omit<AppBuildManifest, 'routesUrl' | 'routes'> & {
+  /** Relative archive path of the route metadata file, when included. */
+  routes?: Nullable<string>;
 };
 
 /**

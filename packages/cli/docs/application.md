@@ -685,6 +685,14 @@ pnpm fusion-framework-cli pack app.manifest.dev.ts --archive my-app.zip --output
 > It also generates a `metadata.json` file alongside the archive with the app name and build
 > version for tracking and deployment automation.
 
+With a nonempty route sitemap, `ffc app pack` writes a root `routes.json` file with
+`{ "schemaVersion": 1, "routes": [...] }` and sets the build manifest's `routes`
+field to `"routes.json"` in `app-manifest.json`. It validates the routes against
+the Apps service upload rules before writing the ZIP, including the 1 MiB UTF-8
+limit. With no route entries, both the file and the pointer are omitted.
+`app-manifest.json` and `routes.json` at the archive root are reserved for the
+packer; do not include them in `package.json` `files`.
+
 ### Upload
 
 Upload your Fusion application bundle to the Fusion app store (registry).

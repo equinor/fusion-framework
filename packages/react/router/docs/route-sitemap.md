@@ -93,6 +93,11 @@ configured file is an error. Already serialized `routes` entries are preserved.
 Use `routes: []` or `routes: null` to opt out of conventional registry lookup and
 its warning. There is no folder scan or inference from page filenames.
 
+`ffc app pack` validates a nonempty sitemap against the Apps service upload rules
+and writes it to the bundle root as `routes.json` (`schemaVersion: 1`). The build
+manifest in `app-manifest.json` points to that file with `"routes": "routes.json"`.
+If there are no entries, neither the file nor the pointer is included.
+
 Automatic application routing is outside this contract; no future feature is
 committed by this guide. Manifest generation does not change application startup
 or rendering: the manifest is documentation, not a runtime route configuration.
