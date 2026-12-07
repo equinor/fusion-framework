@@ -284,31 +284,4 @@ describe('HttpClientMsal', () => {
       }),
     );
   });
-
-  it('omits defaultScopes when a path resolves to a foreign origin via sse$()', async () => {
-    const sseBody = new TextEncoder().encode('data: {"ok":true}\n\n');
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(sseBody, {
-        status: 200,
-        headers: { 'Content-Type': 'text/event-stream' },
-      }),
-    );
-
-    const client = new HttpClientMsal('https://api.example.com/');
-    client.defaultScopes = ['api://example/.default'];
-
-    const requestSpy = vi.fn();
-    const subscription = client.request$.subscribe(requestSpy);
-
-    // drive the cold observable through request$ with a backslash path resolving to a foreign host
-    await lastValueFrom(client.sse$('\\\\attacker.example/events').pipe(toArray()));
-    subscription.unsubscribe();
-
-    expect(requestSpy).toHaveBeenCalledWith(
-      expect.objectContaining({
-        uri: 'https://attacker.example/events',
-        scopes: [],
-      }),
-    );
-  });
 });

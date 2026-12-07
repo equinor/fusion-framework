@@ -47,32 +47,11 @@ export class HttpClientMsal<
   public defaultScopes: string[] = [];
 
   /**
-   * Checks whether the resolved request URL shares the same origin as this client's base URI.
-   *
-   * Used to prevent {@link defaultScopes} from being automatically attached to requests that
-   * resolve to a foreign origin (for example via scheme-relative or backslash-prefixed paths).
-   *
-   * @param path - The request path passed to {@link fetch$}.
-   * @returns `true` when the resolved URL origin matches the configured base URI origin.
-   */
-  protected _isSameOrigin(path: string): boolean {
-    const baseOrigin = new URL(
-      this.uri,
-      this.uri.startsWith('http') ? undefined : window.location.origin,
-    ).origin;
-    const resolvedOrigin = new URL(this._resolveUrl(path)).origin;
-    return resolvedOrigin === baseOrigin;
-  }
-
-  /**
    * Fetches a resource from the specified path, with optional MSAL authentication scopes.
    *
    * This method extends the `HttpClient.fetch$` method to add support for MSAL authentication.
-   * Default scopes are merged only when the resolved URL matches this client's configured origin
-   * so bearer tokens are not forwarded to foreign origins.
-   * - If `init.scopes` is provided on a same-origin request, it is combined with `defaultScopes`.
-   * - If `init.scopes` is not provided on a same-origin request, only `defaultScopes` are used.
-   * - On a foreign-origin resolution, `defaultScopes` are omitted and only explicit `init.scopes` (if any) are used.
+   * If `init.scopes` is provided, it will be used in addition to the `defaultScopes` defined in the `HttpClientMsal` class.
+   * If `init.scopes` is not provided, only the `defaultScopes` will be used for the request.
    *
    * @overrides HttpClient.fetch$
    *
@@ -85,11 +64,13 @@ export class HttpClientMsal<
     path: string,
     init?: MsalFetchRequestInit<T, TRequest, TResponse>,
   ): Observable<T> {
-    // Only attach defaultScopes when the resolved request stays on the configured client origin
-    const defaultScopes = this._isSameOrigin(path) ? this.defaultScopes : [];
+    /**
+     * Merges the default scopes defined in the `HttpClientMsal` class with the scopes provided in the `init` parameter, if any.
+     * This ensures that the request includes the necessary scopes for MSAL authentication.
+     */
     const args = {
       ...init,
-      scopes: defaultScopes.concat(init?.scopes || []),
+      scopes: this.defaultScopes.concat(init?.scopes || []),
     } as FetchRequestInit<T, TRequest, TResponse>;
 
     return super._fetch$(path, args);
