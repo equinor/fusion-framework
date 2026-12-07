@@ -11,7 +11,24 @@ export class HttpJsonResponseError<
   TType = unknown,
   TResponse = Response,
 > extends HttpResponseError<TResponse> {
-  static Name = 'HttpJsonResponseError';
+  /** Error name identifying JSON response failures across bundles. */
+  public static override readonly Name = 'HttpJsonResponseError' as const;
+
+  /**
+   * Identifies JSON response failures across application bundle boundaries.
+   *
+   * Neither the response nor optional JSON data is validated by this guard.
+   *
+   * @param error - Unknown thrown value.
+   * @returns Whether the value is a JSON response error with unknown response and data.
+   */
+  public static override is(error: unknown): error is HttpJsonResponseError<unknown, unknown> {
+    return (
+      error instanceof HttpJsonResponseError ||
+      (HttpResponseError.is(error) && error.name === HttpJsonResponseError.Name)
+    );
+  }
+
   /** The parsed JSON data associated with the error response, if any. */
   public readonly data?: TType;
 

@@ -12,7 +12,25 @@ export class ServerSentEventResponseError<
   TType = unknown,
   TResponse = Response,
 > extends HttpResponseError<TResponse> {
-  static Name = 'ServerSentEventResponseError';
+  /** Error name identifying SSE response failures across bundles. */
+  public static override readonly Name = 'ServerSentEventResponseError' as const;
+
+  /**
+   * Identifies SSE response failures across application bundle boundaries.
+   *
+   * The response payload is not validated; the constructor does not expose `options.data`.
+   *
+   * @param error - Unknown thrown value.
+   * @returns Whether the value is an SSE response error with an unknown response.
+   */
+  public static override is(
+    error: unknown,
+  ): error is ServerSentEventResponseError<unknown, unknown> {
+    return (
+      error instanceof ServerSentEventResponseError ||
+      (HttpResponseError.is(error) && error.name === ServerSentEventResponseError.Name)
+    );
+  }
 
   /**
    * Creates a new instance of the error.

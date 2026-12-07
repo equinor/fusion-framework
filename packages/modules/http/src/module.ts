@@ -17,6 +17,8 @@ import {
 
 import type { MsalModule } from '@equinor/fusion-framework-module-msal';
 
+import { MissingAccessTokenException } from './errors/index.js';
+
 /**
  * Defines the type for the HTTP module, which includes:
  * - The module name: 'http'
@@ -44,9 +46,9 @@ export type HttpMsalModule = Module<
 /**
  * Default HTTP module definition for Fusion Framework applications.
  *
- * The module uses `HttpClientMsal` as the default client implementation and,
- * when the auth module is available, installs a request handler that can acquire
- * bearer tokens for scoped requests.
+ * The module uses `HttpClientMsal` as the default client implementation and
+ * installs a request handler that acquires bearer tokens for scoped requests.
+ * Scoped requests fail before reaching the network when no token is available.
  */
 export const module: HttpMsalModule = {
   name: 'http',
@@ -66,7 +68,8 @@ export const module: HttpMsalModule = {
    *
    * This function is responsible for setting up the default HTTP request handler
    * to acquire an access token from MSAL and attach it to the request headers
-   * when the request includes scopes.
+   * when the request includes scopes. Scoped requests reject with
+   * {@link MissingAccessTokenException} if no auth module or access token is available.
    *
    * @param config - The module configuration.
    * @param hasModule - A function to check if a module is available.
@@ -79,29 +82,29 @@ export const module: HttpMsalModule = {
     requireInstance,
   }): Promise<HttpClientProvider<HttpClientMsal>> => {
     const httpProvider = new HttpClientProvider(config);
-    // wire up an MSAL bearer-token handler only when the auth module is registered
-    if (hasModule('auth')) {
-      const authProvider = await requireInstance('auth');
-      httpProvider.defaultHttpRequestHandler.set('MSAL', async (request) => {
-        const { scopes = [] } = request;
-        // only attempt to acquire a token when the request actually declares scopes
-        if (scopes.length) {
-          /** TODO(#5143): should be try catch, check caller for handling */
-          const options = { request: { scopes } };
-          // A token for telemetry delivery belongs to the export, so it carries the same
-          // request-local marker; auth telemetry then skips it instead of recording the export.
-          const accessToken = await authProvider.acquireAccessToken(
-            telemetryExportRequest in request ? markTelemetryExportRequest(options) : options,
+    const authProvider = hasModule('auth') ? await requireInstance('auth') : undefined;
+    httpProvider.defaultHttpRequestHandler.set('MSAL', async (request) => {
+      const { scopes = [] } = request;
+      // Unscoped requests retain their existing anonymous or caller-supplied authentication.
+      if (scopes.length) {
+        const options = { request: { scopes } };
+        // A token for telemetry delivery belongs to the export, so it carries the same
+        // request-local marker; auth telemetry then skips it instead of recording the export.
+        const accessToken = await authProvider?.acquireAccessToken(
+          telemetryExportRequest in request ? markTelemetryExportRequest(options) : options,
+        );
+        // Declaring scopes requires MSAL authentication, not an anonymous fallback.
+        if (!accessToken) {
+          throw new MissingAccessTokenException(
+            `Cannot send scoped request: no access token available for [${scopes.join(', ')}]`,
+            { scopes },
           );
-          // without a token there's nothing to attach, fall through to the default request
-          if (accessToken) {
-            const headers = new Headers(request.headers);
-            headers.set('Authorization', `Bearer ${accessToken}`);
-            return { ...request, headers };
-          }
         }
-      });
-    }
+        const headers = new Headers(request.headers);
+        headers.set('Authorization', `Bearer ${accessToken}`);
+        return { ...request, headers };
+      }
+    });
     return httpProvider;
   },
 };
