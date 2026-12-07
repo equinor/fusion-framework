@@ -51,7 +51,8 @@
   "author": "odin.rochmann@gmail.com",
   "license": "ISC",
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ],
   "publishConfig": {
     "access": "public"

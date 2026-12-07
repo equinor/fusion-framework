@@ -8,34 +8,36 @@ router mounting in this feature.
 
 If you are starting a new app, use the [getting started guide](getting-started.md) instead.
 
-## Upgrade requirements
+## Minimal v7 → v8 upgrade checklist (automated / Greenkeeper-friendly)
 
-**React Router v8 requires React 19.2.7 or later.** This is a major version requirement:
+**Required breaking fixes**
 
-The v8-based Fusion router is being prepared on the routing feature branch. Apply
-these steps after its release is announced; upgrading today's stable package alone
-does not guarantee the v8 baseline.
+- Align `react` and `react-dom` on the same version in `^19.2.7`. Use Node.js
+  22.22.0 or later in development and CI. React Router v8 is ESM-only: use
+  `"type": "module"` for Node-loaded ESM `.js` files and make sure the build
+  and tests do not load the router with `require()`.
+- Upgrade `@equinor/fusion-framework-react-router` to a v8-based release. For
+  companions the app already uses, align `@equinor/fusion-framework-vite-plugin-react-router`,
+  `@equinor/fusion-framework-cli`, and `@equinor/fusion-framework-react-app` with
+  versions compatible with that router release. Their version numbers need not match.
+- Replace `react-router-dom` imports with `react-router` (or `react-router/dom`
+  where appropriate). The deprecated `@equinor/fusion-framework-react-router/interop`
+  entry point is a temporary option for the symbols it exports. Remove
+  `react-router-dom`; keep a direct React Router v8 dependency if any upstream
+  imports remain.
+- If the upgraded CLI finds `src/routes.ts` or an explicit manifest registry
+  pointer, check that the registry and its sitemap metadata can be read statically.
+  Keep an existing static DSL registry, or adjust only its sitemap declarations
+  as needed. If the runtime registry is computed or the app does not want a
+  sitemap, set `routes: null` in `app.manifest.ts`. This opts out without
+  changing runtime routes. Keep existing serialized manifest routes.
+- Run the app's build, typecheck, and tests; verify that the existing routes still work.
 
-```bash
-pnpm up react@^19.2.7 react-dom@^19.2.7
-pnpm up --latest @equinor/fusion-framework-react-router
-```
+**Optional adoption (do not perform during a routine dependency bump)**
 
-`--latest` crosses the existing dependency range so an app pinned to the previous
-Fusion router major actually receives the announced v8-based release. Use an
-explicit announced version instead if your upgrade policy pins versions.
-
-**Key requirements:**
-- `react` ^19.2.7 (required peer dependency; React 18 is no longer supported)
-- `react-dom` ^19.2.7 (required peer dependency)
-- Node.js 22.22.0+ (React Router v8 is ESM-only)
-- ESM-compatible build and test setup
-
-> [!NOTE]
-> Remove `react-router-dom` after updating its imports. Remove a direct `react-router`
-> dependency only after replacing all direct imports with supported Fusion exports.
-> If your app still imports an API from `react-router` or `react-router/dom`, retain a
-> compatible direct dependency; do not rely on a transitive dependency being importable.
+- Do not convert working JSX routes or `RouteObject[]` definitions to the Fusion DSL.
+- Do not add typed client middleware (`export const middleware`), `requireRoles`,
+  or a manifest sitemap unless the app explicitly chooses to adopt them.
 
 ## Why migrate to the Fusion router?
 
@@ -46,7 +48,10 @@ The Fusion router wraps React Router v8 and adds:
 - A file-style route DSL (`layout`, `index`, `route`, `prefix`) that replaces hand-built `RouteObject` trees.
 - Manifest sitemap generation from explicit route registries, without executing page modules.
 
-## Migrating from plain React Router
+## Adopting the Fusion router from plain React Router (optional)
+
+Follow these steps only if you are adopting the Fusion router, not just upgrading
+React Router and keeping your current setup.
 
 ### Step 1 — Replace router setup
 
@@ -85,7 +90,7 @@ export default function App() {
 render `<Router routes={routes}>`. Upgrading does not configure navigation or change
 your app's startup code. See the [getting started guide](getting-started.md) for full setup.
 
-### Step 2 — Use the Fusion route DSL (recommended)
+### Step 2 — Use the Fusion route DSL (optional)
 
 Instead of hand-built `RouteObject[]`, use the Fusion DSL:
 
