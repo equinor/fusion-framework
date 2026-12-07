@@ -11,7 +11,7 @@ on:
   push:
     branches:
       - main
-      - feat/improve-telemetry
+      - next
   workflow_dispatch:
     inputs:
       tag:
@@ -44,8 +44,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      # `main` publishes stable releases; the telemetry feature branch publishes
-      # pre-releases only while changesets pre-release mode is active.
+      # `main` publishes stable releases; `next` publishes pre-releases only
+      # while changesets pre-release mode is active.
       - name: Resolve release channel
         id: channel
         shell: bash
@@ -122,7 +122,7 @@ jobs:
     if: needs.select-mode.outputs.mode == 'publish'
     # Trusted publishing does not support self-hosted runners.
     runs-on: ubuntu-latest
-    # npm trusts this environment; only main and feat/improve-telemetry may deploy.
+    # npm trusts this environment; only main and next may deploy.
     environment: npm
     permissions:
       contents: write # Required to push release tags and create GitHub releases
