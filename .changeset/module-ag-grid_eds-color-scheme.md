@@ -11,7 +11,7 @@ The default Fusion AG Grid theme now follows the active EDS colour scheme, so gr
 
 **Breaking:** the host must load `@equinor/eds-tokens/css/variables`. The theme has no literal colour fallbacks, so without the stylesheet the grid loses its accent, background, foreground and border colours. The dev portal already loads it.
 
-**Migration:** add `@equinor/eds-tokens` (^2.0.0) to the host and import its CSS variables once at the app or portal entry point. Set `data-color-scheme="light"` or `"dark"` on an ancestor to choose the scheme explicitly.
+**Migration:** add `@equinor/eds-tokens` (^2.0.0) to the host and import its CSS variables once at the app or portal entry point. Set `data-color-scheme="light"` or `data-color-scheme="dark"` on the root `<html>` element to choose the scheme explicitly. A nested dark scope under a light root needs its own EDS semantic alias declarations to switch the grid's colours.
 
 ```ts
 import '@equinor/eds-tokens/css/variables';

@@ -65,10 +65,14 @@ The grid therefore follows the active EDS colour scheme instead of always render
 > import '@equinor/eds-tokens/css/variables';
 > ```
 >
-> EDS uses dark values when an ancestor has `data-color-scheme="dark"`, or when the
-> OS/browser prefers dark and the root has no `data-color-scheme="light"`. Set
-> `data-color-scheme` explicitly if native controls should follow too, because the stylesheet
-> keeps `:root { color-scheme: light }` unless the attribute is `dark`.
+> Set `data-color-scheme="light"` or `data-color-scheme="dark"` on the root `<html>`
+> element to choose the scheme explicitly and keep native controls in sync. Without an
+> explicit scheme, the EDS palette follows the system preference, but native controls
+> stay light.
+>
+> Under a light root, a nested `data-color-scheme="dark"` switches native controls to dark
+> but leaves the grid's semantic colours light. The stylesheet changes the palette in
+> that scope but does not redeclare the semantic aliases the grid uses.
 
 Prefer EDS CSS custom properties over hard-coded colours or the deprecated `tokens` object
 from `@equinor/eds-tokens` when you customise the theme, so overrides follow the colour scheme too.
