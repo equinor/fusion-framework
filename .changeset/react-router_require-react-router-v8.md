@@ -13,4 +13,6 @@ Upgrade to React Router v8 (`react-router` and `@react-router/dev` `^8.4.0`).
 
 Fusion route definitions, page exports, the `Router` component and the interop bridge keep working. Internally, `Router` no longer sets the removed `hasErrorBoundary` route property; `errorElement` and `ErrorBoundary` behave as before.
 
+The npm package includes the router guides, including the minimal upgrade checklist linked from the README.
+
 Migration guide: [`packages/react/router/docs/migration.md`](https://github.com/equinor/fusion-framework/blob/main/packages/react/router/docs/migration.md) (updated separately). Tracking: equinor/fusion-core-tasks#1626.
