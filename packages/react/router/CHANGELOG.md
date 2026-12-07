@@ -1,5 +1,11 @@
 # @equinor/fusion-framework-react-router
 
+## 2.4.10
+
+### Patch Changes
+
+- 01c0f2e: Raise the minimum `react-router` version to include security fixes.
+
 ## 2.4.9
 
 ### Patch Changes

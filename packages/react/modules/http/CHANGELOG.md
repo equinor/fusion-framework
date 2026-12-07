@@ -1,5 +1,13 @@
 # Change Log
 
+## 12.0.6
+
+### Patch Changes
+
+- Updated dependencies [b344e3f]
+- Updated dependencies [f317616]
+  - @equinor/fusion-framework-module-http@9.0.0
+
 ## 12.0.5
 
 ### Patch Changes

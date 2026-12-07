@@ -1,5 +1,11 @@
 # @equinor/fusion-framework-react-ag-charts
 
+## 15.0.8
+
+### Patch Changes
+
+- a5bbf5c: Internal: bump `ag-charts-enterprise` and `ag-charts-react` from `~14.2.0` to `~14.3.0`.
+
 ## 15.0.7
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @equinor/fusion-framework-cookbook-app-react-styling
 
+## 1.1.5
+
+### Patch Changes
+
+- 17c063a: Internal: bump the Fusion React and web components to their dark mode releases: `@equinor/fusion-react-styles` ^3.0.0, `@equinor/fusion-react-context-selector` ^3.0.0, `@equinor/fusion-react-person` ^3.0.0, `@equinor/fusion-react-side-sheet` ^3.0.0, `@equinor/fusion-react-errorboundary` ^3.0.0, `@equinor/fusion-wc-chip` ^2.0.0, `@equinor/fusion-wc-person` ^4.0.0 and `@equinor/fusion-wc-markdown` ^2.0.0. These versions require the host to load `@equinor/eds-tokens/css/variables`; the dev portal already does.
+  
+  Refs equinor/fusion-core-tasks#2755
+
 ## 1.1.4
 
 ### Patch Changes

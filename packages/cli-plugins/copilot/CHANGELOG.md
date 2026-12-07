@@ -1,5 +1,11 @@
 # @equinor/fusion-framework-cli-plugin-copilot
 
+## 3.0.4
+
+### Patch Changes
+
+- 01c0f2e: Update the bundled agent-browser dependency.
+
 ## 3.0.3
 
 ### Patch Changes

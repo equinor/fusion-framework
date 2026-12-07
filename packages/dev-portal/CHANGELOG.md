@@ -1,5 +1,39 @@
 # @equinor/fusion-framework-dev-portal
 
+## 11.1.13
+
+### Patch Changes
+
+- 17c063a: Internal: bump the Fusion React and web components to their dark mode releases: `@equinor/fusion-react-styles` ^3.0.0, `@equinor/fusion-react-context-selector` ^3.0.0, `@equinor/fusion-react-person` ^3.0.0, `@equinor/fusion-react-side-sheet` ^3.0.0, `@equinor/fusion-react-errorboundary` ^3.0.0, `@equinor/fusion-wc-chip` ^2.0.0, `@equinor/fusion-wc-person` ^4.0.0 and `@equinor/fusion-wc-markdown` ^2.0.0. These versions require the host to load `@equinor/eds-tokens/css/variables`; the dev portal already does.
+  
+  Refs equinor/fusion-core-tasks#2755
+- 17c063a: In dark mode, the dev portal maps the classic EDS colour variables (`--eds_*`), which EDS 2.x components read through the `tokens` object, to the scheme-aware `--eds-color-*` variables using `classicColourSchemeStyles()` from `@equinor/fusion-react-styles`, which applies `classicColourDeclarations()` under the dark colour-scheme selectors. EDS components in the portal and in hosted apps, including portalled menus, tooltips and dialogs, then follow dark mode. Light mode is unchanged.
+  
+  Refs equinor/fusion-core-tasks#2755
+- 17c063a: The dev portal now loads the EDS CSS variables and follows the system colour preference unless the host sets `data-color-scheme="light"` or `"dark"` on `<html>`. Remove the attribute to follow the system again. Help, bookmark and person side-sheet colours use EDS CSS custom properties instead of hard-coded values, and the header bar uses the EDS surface, border and text variables, so you can preview apps in light and dark mode locally. The page and the area behind hosted apps use the EDS neutral canvas (`--eds-color-bg-neutral-canvas`) in dark mode so the header and panels remain distinct. The light backdrop keeps the neutral surface.
+  
+  The built-in fallback avatar image, which had fixed light colours, is removed. A person without a photo now shows the avatar's own placeholder.
+  
+  Components that read classic EDS colour variables also follow dark mode through the portal's variable mapping. Hard-coded colours do not change with the scheme.
+  
+  Refs equinor/fusion-core-tasks#2755
+- Updated dependencies [aef0d34]
+- Updated dependencies [17c063a]
+- Updated dependencies [17c063a]
+- Updated dependencies [17c063a]
+  - @equinor/fusion-framework-module-ag-grid@38.0.0
+  - @equinor/fusion-framework-react-components-bookmark@3.0.0
+  - @equinor/fusion-framework-react-components-roles@0.3.0
+  - @equinor/fusion-framework-app@13.3.2
+  - @equinor/fusion-framework@9.1.2
+  - @equinor/fusion-framework-module-analytics@3.1.15
+  - @equinor/fusion-framework-module-app@8.3.1
+  - @equinor/fusion-framework-module-bookmark@4.2.1
+  - @equinor/fusion-framework-module-context@9.1.1
+  - @equinor/fusion-framework-module-feature-flag@2.2.1
+  - @equinor/fusion-framework-module-services@8.2.1
+  - @equinor/fusion-framework-dev-server@2.3.6
+
 ## 11.1.12
 
 ### Patch Changes

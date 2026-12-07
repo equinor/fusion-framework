@@ -1,5 +1,28 @@
 # @equinor/fusion-framework-docs
 
+## 0.4.36
+
+### Patch Changes
+
+- 17c063a: Document how to load `@equinor/eds-tokens/css/variables` in a host and customise the AG Grid theme without losing light and dark mode. The dev portal loads the stylesheet and follows the system colour preference automatically.
+  
+  Refs equinor/fusion-core-tasks#3136
+- f317616: Document scoped HTTP requests failing before fetch with `MissingAccessTokenException`
+  (including `error.scopes`) when no MSAL access token is available, and migration guidance
+  for intentionally anonymous endpoints.
+  
+  Document the shared `HttpException` base, cross-bundle `.is(error)` guards (including
+  `HttpResponseError.is` structural response matching and unknown payload types), and
+  migration from generic error names and direct `Error` prototypes.
+  
+  Refs: https://github.com/equinor/fusion-core-tasks/issues/2035
+- 1fddfcc: Document operational telemetry coverage, safe fields, filtering, routing and measured foundation budgets. Link the app-development and dev-server guides to an Aspire troubleshooting workflow with explicit correlation and privacy limits.
+  
+  Refs: #5807, #5808.
+- b344e3f: Update the HTTP Server-Sent Events guide to reflect `HttpClient.sse$()` routing through `fetch$()`, updated default headers (removing `Connection: keep-alive` and preserving caller `Accept`/`Content-Type`), and incremental chunked/CRLF/multi-line SSE parsing.
+  
+  Fixes #6148
+
 ## 0.4.35
 
 ### Patch Changes

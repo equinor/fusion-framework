@@ -1,5 +1,26 @@
 # portal-analytics
 
+## 0.4.81
+
+### Patch Changes
+
+- 17c063a: Internal: bump the Fusion React and web components to their dark mode releases: `@equinor/fusion-react-styles` ^3.0.0, `@equinor/fusion-react-context-selector` ^3.0.0, `@equinor/fusion-react-person` ^3.0.0, `@equinor/fusion-react-side-sheet` ^3.0.0, `@equinor/fusion-react-errorboundary` ^3.0.0, `@equinor/fusion-wc-chip` ^2.0.0, `@equinor/fusion-wc-person` ^4.0.0 and `@equinor/fusion-wc-markdown` ^2.0.0. These versions require the host to load `@equinor/eds-tokens/css/variables`; the dev portal already does.
+  
+  Refs equinor/fusion-core-tasks#2755
+- Updated dependencies [bcbb145]
+- Updated dependencies [0bacd0f]
+- Updated dependencies [01c0f2e]
+  - @equinor/fusion-framework-cli@15.8.2
+  - @equinor/fusion-framework-react-router@2.4.10
+  - @equinor/fusion-framework-react-app@14.4.2
+  - @equinor/fusion-framework-app@13.3.2
+  - @equinor/fusion-framework@9.1.2
+  - @equinor/fusion-framework-module-analytics@3.1.15
+  - @equinor/fusion-framework-module-app@8.3.1
+  - @equinor/fusion-framework-module-bookmark@4.2.1
+  - @equinor/fusion-framework-module-context@9.1.1
+  - @equinor/fusion-framework-module-service-discovery@10.3.2
+
 ## 0.4.80
 
 ### Patch Changes

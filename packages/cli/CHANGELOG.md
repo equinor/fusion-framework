@@ -1,5 +1,19 @@
 # Change Log
 
+## 15.8.2
+
+### Patch Changes
+
+- bcbb145: Internal: require `simple-git` 4.1.0 or newer for safer command handling.
+- 0bacd0f: Import `PackageJson` from `read-package-up` instead of the `devDependencies`-only `type-fest` package, fixing the phantom `type-fest` import in published CLI type declarations and removing `type-fest` from `devDependencies`.
+  
+  Replaces: https://github.com/equinor/fusion-framework/pull/6101
+- Updated dependencies [17c063a]
+- Updated dependencies [17c063a]
+- Updated dependencies [17c063a]
+  - @equinor/fusion-framework-dev-portal@11.1.13
+  - @equinor/fusion-framework-dev-server@2.3.6
+
 ## 15.8.1
 
 ### Patch Changes

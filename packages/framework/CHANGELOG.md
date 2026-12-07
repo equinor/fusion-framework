@@ -1,5 +1,16 @@
 # Change Log
 
+## 9.1.2
+
+### Patch Changes
+
+- Updated dependencies [b344e3f]
+- Updated dependencies [f317616]
+  - @equinor/fusion-framework-module-http@9.0.0
+  - @equinor/fusion-framework-module-context@9.1.1
+  - @equinor/fusion-framework-module-service-discovery@10.3.2
+  - @equinor/fusion-framework-module-services@8.2.1
+
 ## 9.1.1
 
 ### Patch Changes

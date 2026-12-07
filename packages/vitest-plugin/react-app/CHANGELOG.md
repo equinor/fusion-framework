@@ -1,5 +1,17 @@
 # @equinor/fusion-framework-vitest-plugin-react-app
 
+## 2.0.8
+
+### Patch Changes
+
+- Updated dependencies [bcbb145]
+- Updated dependencies [0bacd0f]
+  - @equinor/fusion-framework-cli@15.8.2
+  - @equinor/fusion-framework-app@13.3.2
+  - @equinor/fusion-framework@9.1.2
+  - @equinor/fusion-framework-module-app@8.3.1
+  - @equinor/fusion-framework-module-feature-flag@2.2.1
+
 ## 2.0.7
 
 ### Patch Changes
