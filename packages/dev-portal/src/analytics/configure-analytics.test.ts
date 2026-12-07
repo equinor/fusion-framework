@@ -1,8 +1,8 @@
 import type { FrameworkConfigurator } from '@equinor/fusion-framework';
-import type { IAnalyticsAdapter } from '@equinor/fusion-framework-module-analytics';
 import {
   ConsoleAnalyticsAdapter,
   FusionAnalyticsAdapter,
+  type IAnalyticsAdapter,
 } from '@equinor/fusion-framework-module-analytics/adapters';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

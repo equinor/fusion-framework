@@ -51,18 +51,44 @@ The theme can be customized by providing a custom theme in the application.
 > [!TIP]
 > AG Grid has a [theme builder](https://www.ag-grid.com/theme-builder/) that can be used to preview and generate a custom theme.
 
+### Light and dark mode
+
+The default `fusionTheme` uses EDS CSS custom properties (`var(--eds-color-…)`):
+the grid uses the neutral surface, while menus use the floating background.
+It also sets `browserColorScheme: 'inherit'`.
+The grid therefore follows the active EDS colour scheme instead of always rendering light.
+
+> [!IMPORTANT]
+> The host page must load the EDS variables stylesheet; the theme has no literal fallbacks.
+>
+> ```ts
+> import '@equinor/eds-tokens/css/variables';
+> ```
+>
+> Set `data-color-scheme="light"` or `data-color-scheme="dark"` on the root `<html>`
+> element to choose the scheme explicitly and keep native controls in sync. Without an
+> explicit scheme, the EDS palette follows the system preference, but native controls
+> stay light.
+>
+> Under a light root, a nested `data-color-scheme="dark"` switches native controls to dark
+> but leaves the grid's semantic colours light. The stylesheet changes the palette in
+> that scope but does not redeclare the semantic aliases the grid uses.
+
+Prefer EDS CSS custom properties over hard-coded colours or the deprecated `tokens` object
+from `@equinor/eds-tokens` when you customise the theme, so overrides follow the colour scheme too.
+Keep `browserColorScheme` as `inherit` so native scrollbars and inputs in the grid match
+the host page's colour scheme.
+
 ```ts
 enableAgGrid(configurator, (builder) => {
     builder.setTheme((theme) => {
         return theme.withParams({
-            backgroundColor: "#1f2836",
-            browserColorScheme: "dark",
             chromeBackgroundColor: {
                 ref: "foregroundColor",
                 mix: 0.07,
                 onto: "backgroundColor"
             },
-            foregroundColor: "#FFF",
+            headerTextColor: "var(--eds-color-text-accent-strong)",
             headerFontSize: 14
         });
     });
@@ -87,7 +113,7 @@ const MyComponent = () => {
     const [hasError, setHasError] = useState(false);
     const theme = useMemo(() => baseTheme.withParams({
         // add red text color if error
-        cellTextColor: hasError ? "#FF0000" : baseTheme.cellTextColor,
+        cellTextColor: hasError ? "var(--eds-color-text-danger-subtle)" : baseTheme.cellTextColor,
     }), [baseTheme, hasError]);
 
     return (
