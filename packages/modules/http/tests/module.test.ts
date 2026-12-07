@@ -62,9 +62,13 @@ describe('HTTP module authentication', () => {
     const provider = await createProvider(vi.fn().mockResolvedValue(token));
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response());
 
-    await expect(
-      provider.createClient('api').fetch('/items', { scopes: ['api.read'] }),
-    ).rejects.toThrow(MissingAccessTokenException);
+    const error = await provider
+      .createClient('api')
+      .fetch('/items', { scopes: ['api.read'] })
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(MissingAccessTokenException);
+    expect((error as MissingAccessTokenException).scopes).toEqual(['api.read']);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
@@ -72,9 +76,13 @@ describe('HTTP module authentication', () => {
     const provider = await createProvider(vi.fn().mockResolvedValue(undefined), ['api.read']);
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response());
 
-    await expect(provider.createClient('api').fetch('/items')).rejects.toThrow(
-      MissingAccessTokenException,
-    );
+    const error = await provider
+      .createClient('api')
+      .fetch('/items', { scopes: ['api.write'] })
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(MissingAccessTokenException);
+    expect((error as MissingAccessTokenException).scopes).toEqual(['api.read', 'api.write']);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
@@ -82,9 +90,13 @@ describe('HTTP module authentication', () => {
     const provider = await createProvider();
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response());
 
-    await expect(
-      provider.createClient('api').fetch('/items', { scopes: ['api.read'] }),
-    ).rejects.toThrow(MissingAccessTokenException);
+    const error = await provider
+      .createClient('api')
+      .fetch('/items', { scopes: ['api.read'] })
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(MissingAccessTokenException);
+    expect((error as MissingAccessTokenException).scopes).toEqual(['api.read']);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 

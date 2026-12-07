@@ -85,8 +85,9 @@ await client.json('/items', {
 That request uses both the configured `defaultScopes` and the request-specific scopes.
 
 Scoped requests fail before reaching the network with `MissingAccessTokenException` if no
-auth module is registered or token acquisition returns no access token. Token acquisition
-errors propagate unchanged. Import the exception from
+auth module is registered or token acquisition returns no access token. The exception
+exposes the requested `scopes` (`error.scopes`) so callers do not need to parse the error
+message. Token acquisition errors propagate unchanged. Import the exception from
 `@equinor/fusion-framework-module-http` or its `/errors` entry point.
 
 Migration: handle the rejection instead of relying on an anonymous request after failed

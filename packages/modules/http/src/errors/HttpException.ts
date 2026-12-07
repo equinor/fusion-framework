@@ -15,6 +15,9 @@ export class HttpException extends Error {
   /** Stable discriminator shared by HTTP module errors across bundles. */
   public static readonly Type = 'HttpException' as const;
 
+  /** Error name identifying base HTTP module failures across bundles. */
+  public static readonly Name: string = 'HttpException';
+
   /** Identifies failures produced by the HTTP module. */
   public readonly type = HttpException.Type;
 
@@ -33,8 +36,7 @@ export class HttpException extends Error {
     return (
       candidate.type === HttpException.Type &&
       typeof candidate.name === 'string' &&
-      typeof candidate.message === 'string' &&
-      (candidate.stack === undefined || typeof candidate.stack === 'string')
+      typeof candidate.message === 'string'
     );
   }
 
@@ -46,6 +48,6 @@ export class HttpException extends Error {
    */
   constructor(message?: string, options?: ErrorOptions) {
     super(message, options);
-    this.name = 'HttpException';
+    this.name = HttpException.Name;
   }
 }

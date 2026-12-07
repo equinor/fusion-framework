@@ -46,7 +46,7 @@ export type HttpMsalModule = Module<
 /**
  * Default HTTP module definition for Fusion Framework applications.
  *
- * The module uses `HttpClientMsal` as the default client implementation and,
+ * The module uses `HttpClientMsal` as the default client implementation and
  * installs a request handler that acquires bearer tokens for scoped requests.
  * Scoped requests fail before reaching the network when no token is available.
  */
@@ -97,6 +97,7 @@ export const module: HttpMsalModule = {
         if (!accessToken) {
           throw new MissingAccessTokenException(
             `Cannot send scoped request: no access token available for [${scopes.join(', ')}]`,
+            { scopes },
           );
         }
         const headers = new Headers(request.headers);

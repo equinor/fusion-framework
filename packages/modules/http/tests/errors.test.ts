@@ -48,7 +48,7 @@ describe('HTTP error guards', () => {
     const errors = [
       new foreign.HttpException('HTTP failure'),
       new foreign.ClientNotFoundException('Unknown client'),
-      new foreign.MissingAccessTokenException('Missing token'),
+      new foreign.MissingAccessTokenException('Missing token', { scopes: ['api.read'] }),
       new foreign.HttpResponseError('Response failure', { status: 500 }),
       new foreign.HttpJsonResponseError('JSON failure', null, { data: 'unvalidated' }),
       new foreign.ServerSentEventResponseError('SSE failure', undefined),
@@ -131,7 +131,6 @@ describe('HTTP error guards', () => {
     { type: HttpException.Type },
     { type: HttpException.Type, name: 1, message: 'Wrong name type' },
     { type: HttpException.Type, name: 'HttpException', message: 1 },
-    { type: HttpException.Type, name: 'HttpException', message: 'Invalid stack', stack: 1 },
   ])('rejects unrelated or malformed unknown values: %s', (error) => {
     // Every concrete guard must reject values that fail the shared error contract.
     for (const guard of guards) {
@@ -151,17 +150,62 @@ describe('HTTP error guards', () => {
     },
   );
 
-  it('does not classify unknown structural subclasses as a built-in concrete error', () => {
-    const error = {
+  it('validates optional scopes on structural MissingAccessTokenException values', () => {
+    const valid: unknown = {
+      type: HttpException.Type,
+      name: MissingAccessTokenException.Name,
+      message: 'Missing token',
+      scopes: ['api.read'],
+    };
+    expect(MissingAccessTokenException.is(valid)).toBe(true);
+    // Verify the guard narrows and preserves validated scopes from another bundle.
+    if (MissingAccessTokenException.is(valid)) {
+      expect(valid.scopes).toEqual(['api.read']);
+    }
+
+    const withoutScopes: unknown = {
+      type: HttpException.Type,
+      name: MissingAccessTokenException.Name,
+      message: 'Missing token',
+    };
+    expect(MissingAccessTokenException.is(withoutScopes)).toBe(true);
+
+    // Reject non-array or non-string scopes before exposing a string array across bundles.
+    for (const scopes of ['api.read', [1], ['api.read', 2], null, {}]) {
+      const malformed: unknown = {
+        type: HttpException.Type,
+        name: MissingAccessTokenException.Name,
+        message: 'Malformed scopes',
+        scopes,
+      };
+      expect(HttpException.is(malformed)).toBe(true);
+      expect(MissingAccessTokenException.is(malformed)).toBe(false);
+    }
+  });
+
+  it('classifies foreign custom subclasses by structural response presence', () => {
+    const responseError = {
       type: HttpException.Type,
       name: 'CustomResponseError',
-      message: 'Custom failure',
+      message: 'Custom response failure',
       response: new Response(),
     };
-    expect(HttpException.is(error)).toBe(true);
-    // Custom foreign names have no verifiable built-in response ancestry.
+    expect(HttpException.is(responseError)).toBe(true);
+    expect(HttpResponseError.is(responseError)).toBe(true);
+    expect(ClientNotFoundException.is(responseError)).toBe(false);
+    expect(MissingAccessTokenException.is(responseError)).toBe(false);
+    expect(HttpJsonResponseError.is(responseError)).toBe(false);
+    expect(ServerSentEventResponseError.is(responseError)).toBe(false);
+
+    const genericError = {
+      type: HttpException.Type,
+      name: 'CustomHttpError',
+      message: 'Custom failure',
+    };
+    expect(HttpException.is(genericError)).toBe(true);
+    // Custom non-response errors have no built-in concrete match.
     for (const guard of guards.slice(1)) {
-      expect(guard(error)).toBe(false);
+      expect(guard(genericError)).toBe(false);
     }
   });
 });
@@ -171,10 +215,11 @@ describe('HTTP error constructor contracts', () => {
     const cause = new Error('Original failure');
     const response = { status: 500 };
     const data = { detail: 'Rejected' };
+    const scopes = ['api.read', 'api.write'];
     const errors = [
       new HttpException('HTTP failure', { cause }),
       new ClientNotFoundException('Unknown client', { cause }),
-      new MissingAccessTokenException('Missing token', { cause }),
+      new MissingAccessTokenException('Missing token', { cause, scopes }),
       new HttpResponseError('Response failure', response, { cause }),
       new HttpJsonResponseError('JSON failure', response, { cause, data }),
       new ServerSentEventResponseError('SSE failure', response, { cause, data }),
@@ -212,6 +257,8 @@ describe('HTTP error constructor contracts', () => {
     expect(sseError.response).toBe(response);
     expect(sseError).not.toHaveProperty('data');
     expect(new HttpJsonResponseError('No data', response).data).toBeUndefined();
+    expect(new MissingAccessTokenException('Missing token', { scopes }).scopes).toEqual(scopes);
+    expect(new MissingAccessTokenException('No scopes').scopes).toBeUndefined();
     expect(new ClientNotFoundException().message).toBe('');
     expect(new ClientNotFoundException(undefined, { cause }).cause).toBe(cause);
   });

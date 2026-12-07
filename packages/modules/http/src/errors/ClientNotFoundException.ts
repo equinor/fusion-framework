@@ -7,6 +7,9 @@ import { HttpException } from './HttpException.js';
  * nor an absolute `http:` or `https:` URL.
  */
 export class ClientNotFoundException extends HttpException {
+  /** Error name identifying unknown-client failures across bundles. */
+  public static override readonly Name = 'ClientNotFoundException' as const;
+
   /**
    * Identifies unknown-client failures, including errors from another bundle.
    *
@@ -16,7 +19,7 @@ export class ClientNotFoundException extends HttpException {
   public static override is(error: unknown): error is ClientNotFoundException {
     return (
       error instanceof ClientNotFoundException ||
-      (HttpException.is(error) && error.name === 'ClientNotFoundException')
+      (HttpException.is(error) && error.name === ClientNotFoundException.Name)
     );
   }
 
@@ -28,7 +31,7 @@ export class ClientNotFoundException extends HttpException {
    */
   constructor(message?: string, options?: ErrorOptions) {
     super(message, options);
-    this.name = 'ClientNotFoundException';
+    this.name = ClientNotFoundException.Name;
   }
 }
 

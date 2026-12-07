@@ -12,7 +12,8 @@ export class ServerSentEventResponseError<
   TType = unknown,
   TResponse = Response,
 > extends HttpResponseError<TResponse> {
-  static Name = 'ServerSentEventResponseError';
+  /** Error name identifying SSE response failures across bundles. */
+  public static override readonly Name = 'ServerSentEventResponseError' as const;
 
   /**
    * Identifies SSE response failures across application bundle boundaries.

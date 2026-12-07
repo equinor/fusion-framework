@@ -211,7 +211,7 @@ try {
   await client.json('/items', { scopes: ['api.read'] });
 } catch (error) {
   if (MissingAccessTokenException.is(error)) {
-    console.error('Sign in before retrying the scoped request.');
+    console.error('Sign in before retrying the scoped request.', error.scopes);
   } else if (HttpException.is(error)) {
     console.error(error.message);
   }
@@ -220,10 +220,14 @@ try {
 ```
 
 `HttpException.is` checks the stable `type: 'HttpException'` discriminator and standard
-error fields. Concrete guards also recognize their error names; response guards require
-a `response` field. `HttpResponseError.is` accepts `HttpJsonResponseError` and
-`ServerSentEventResponseError` as well. Local subclasses retain `instanceof` recognition;
-foreign custom subclasses with changed names are recognized only by `HttpException.is`.
+error fields. `HttpResponseError.is` matches any `HttpException` carrying a `response`
+field—including `HttpJsonResponseError`, `ServerSentEventResponseError`, and custom
+response subclasses across bundles. Concrete guards (`ClientNotFoundException.is`,
+`MissingAccessTokenException.is`, `HttpJsonResponseError.is`, and
+`ServerSentEventResponseError.is`) narrow by their `Name` constant;
+`MissingAccessTokenException.is` also validates optional `scopes` as a string array.
+Local subclasses retain `instanceof` recognition; foreign custom non-response subclasses
+with changed names are recognized by `HttpException.is`.
 
 These are structural guards, not authenticity or payload validators. Response guards narrow
 `response` to `unknown`, and `HttpJsonResponseError.is` also leaves `data` as `unknown`.

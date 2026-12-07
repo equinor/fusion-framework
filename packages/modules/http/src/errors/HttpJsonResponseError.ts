@@ -11,7 +11,8 @@ export class HttpJsonResponseError<
   TType = unknown,
   TResponse = Response,
 > extends HttpResponseError<TResponse> {
-  static Name = 'HttpJsonResponseError';
+  /** Error name identifying JSON response failures across bundles. */
+  public static override readonly Name = 'HttpJsonResponseError' as const;
 
   /**
    * Identifies JSON response failures across application bundle boundaries.

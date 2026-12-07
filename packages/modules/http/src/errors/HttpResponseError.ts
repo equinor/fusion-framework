@@ -5,10 +5,11 @@ import { HttpException } from './HttpException.js';
  * @template TResponse The type of the HTTP response.
  */
 export class HttpResponseError<TResponse = Response> extends HttpException {
-  static Name = 'HttpResponseError';
+  /** Error name identifying generic HTTP response failures across bundles. */
+  public static override readonly Name: string = 'HttpResponseError';
 
   /**
-   * Identifies HTTP response failures, including JSON and SSE response errors.
+   * Identifies HTTP response failures, including JSON, SSE, and custom response subclasses.
    *
    * Only the presence of `response` is checked; its runtime shape is not validated.
    *
@@ -16,17 +17,7 @@ export class HttpResponseError<TResponse = Response> extends HttpException {
    * @returns Whether the value is a response error with an unknown response payload.
    */
   public static override is(error: unknown): error is HttpResponseError<unknown> {
-    // Preserve local subclass recognition even when a consumer customizes its error name.
-    if (error instanceof HttpResponseError) {
-      return true;
-    }
-    return (
-      HttpException.is(error) &&
-      (error.name === HttpResponseError.Name ||
-        error.name === 'HttpJsonResponseError' ||
-        error.name === 'ServerSentEventResponseError') &&
-      'response' in error
-    );
+    return error instanceof HttpResponseError || (HttpException.is(error) && 'response' in error);
   }
 
   /**
