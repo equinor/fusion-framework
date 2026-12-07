@@ -36,11 +36,11 @@ By default, the parser tries `JSON.parse(...)` first and falls back to the raw s
 
 ## What `sse$()` Does For You
 
-- adds `Accept: text/event-stream`
-- adds `Content-Type: text/event-stream`
-- adds `Cache-Control: no-cache` and `Connection: keep-alive`
+- routes through `fetch$()`, so `HttpClientMsal` attaches `defaultScopes` and subclass `fetch$()` overrides apply
+- sets `Accept: text/event-stream` when not already specified by the caller
+- sets `Cache-Control: no-cache` when not already specified by the caller (without overriding `Content-Type` or sending the forbidden `Connection` header)
 - validates that the response is a readable `text/event-stream`
-- parses `data:` fields into `ServerSentEvent<T>` objects
+- buffers incomplete frames across stream chunks, supports `\r\n` and `\n` line endings, and concatenates multi-line `data:` fields with `\n` before parsing into `ServerSentEvent<T>` objects
 - honors `retry:` directives by delaying before continuing to read
 - stops reading when the observable is unsubscribed or the abort signal fires
 
@@ -82,7 +82,6 @@ const events$ = client.fetch$('/events', {
   headers: {
     Accept: 'text/event-stream',
     'Cache-Control': 'no-cache',
-    Connection: 'keep-alive',
   },
   selector,
 });
@@ -99,7 +98,6 @@ const events$ = client.fetch$('/events', {
   headers: {
     Accept: 'text/event-stream',
     'Cache-Control': 'no-cache',
-    Connection: 'keep-alive',
   },
 }).pipe(
   sseMap<{ message: string }>({

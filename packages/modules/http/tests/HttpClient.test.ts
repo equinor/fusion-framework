@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lastValueFrom } from 'rxjs';
+import { toArray } from 'rxjs/operators';
 
-import { Errors, HttpClientProvider } from '../src';
+import { Errors, HttpClientProvider, type IHttpClient } from '../src';
 import { HttpClientConfigurator } from '../src/configurator';
 import { HttpClient, HttpClientMsal } from '../src/lib';
 import { HttpResponseHandler } from '../src/lib/operators';
@@ -157,9 +158,67 @@ describe('HttpClient', () => {
     await expect(request).rejects.toBeDefined();
     expect(fetchSpy.mock.calls[0][1]?.signal?.aborted).toBe(true);
   });
+
+  it('sets default SSE headers without Content-Type or forbidden Connection header', async () => {
+    const sseBody = new TextEncoder().encode('data: {"ok":true}\n\n');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(sseBody, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      }),
+    );
+
+    const client: IHttpClient = provider.createClient('foo');
+    // collect all emitted SSE events until the stream completes
+    const events = await lastValueFrom(client.sse$<{ ok: boolean }>('/events').pipe(toArray()));
+
+    expect(events).toEqual([{ data: { ok: true } }]);
+    const sentHeaders = new Headers(fetchSpy.mock.calls[0][1]?.headers);
+    expect(sentHeaders.get('Accept')).toBe('text/event-stream');
+    expect(sentHeaders.get('Cache-Control')).toBe('no-cache');
+    expect(sentHeaders.has('Content-Type')).toBe(false);
+    expect(sentHeaders.has('Connection')).toBe(false);
+  });
+
+  it('preserves caller Content-Type, Accept, and Cache-Control headers on POST SSE requests', async () => {
+    const sseBody = new TextEncoder().encode('data: {"reply":"hi"}\n\n');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(sseBody, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      }),
+    );
+
+    const client: IHttpClient = provider.createClient('foo');
+    const events = await lastValueFrom(
+      client
+        .sse$<{ reply: string }>('/stream', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json, text/event-stream',
+            'Cache-Control': 'no-store',
+          },
+          body: JSON.stringify({ prompt: 'hello' }),
+        })
+        // collect all emitted SSE events until the stream completes
+        .pipe(toArray()),
+    );
+
+    expect(events).toEqual([{ data: { reply: 'hi' } }]);
+    const sentHeaders = new Headers(fetchSpy.mock.calls[0][1]?.headers);
+    expect(sentHeaders.get('Content-Type')).toBe('application/json');
+    expect(sentHeaders.get('Accept')).toBe('application/json, text/event-stream');
+    expect(sentHeaders.get('Cache-Control')).toBe('no-store');
+    expect(sentHeaders.has('Connection')).toBe(false);
+  });
 });
 
 describe('HttpClientMsal', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('should not mutate the provided request init object', () => {
     const client = new HttpClientMsal('http://localhost:3000');
     client.defaultScopes = ['scope.default'];
@@ -169,5 +228,60 @@ describe('HttpClientMsal', () => {
     client.fetch$('/api', init);
 
     expect(init).toStrictEqual({ scopes: ['scope.request'] });
+  });
+
+  it('merges defaultScopes when calling sse$() without per-request scopes', async () => {
+    const sseBody = new TextEncoder().encode('data: {"ok":true}\n\n');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(sseBody, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      }),
+    );
+
+    const client = new HttpClientMsal('http://localhost:3000');
+    client.defaultScopes = ['api://example/.default'];
+
+    const requestSpy = vi.fn();
+    const subscription = client.request$.subscribe(requestSpy);
+
+    // collect emitted SSE events to drive the cold observable through request$
+    const events = await lastValueFrom(client.sse$('/events').pipe(toArray()));
+    subscription.unsubscribe();
+
+    expect(events).toEqual([{ data: { ok: true } }]);
+    expect(requestSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        scopes: ['api://example/.default'],
+      }),
+    );
+  });
+
+  it('merges defaultScopes with per-request scopes when calling sse$()', async () => {
+    const sseBody = new TextEncoder().encode('data: {"ok":true}\n\n');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(sseBody, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      }),
+    );
+
+    const client = new HttpClientMsal('http://localhost:3000');
+    client.defaultScopes = ['api://example/.default'];
+
+    const requestSpy = vi.fn();
+    const subscription = client.request$.subscribe(requestSpy);
+
+    // collect emitted SSE events to drive the cold observable through request$
+    await lastValueFrom(
+      client.sse$('/events', { scopes: ['api://extra/.default'] }).pipe(toArray()),
+    );
+    subscription.unsubscribe();
+
+    expect(requestSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        scopes: ['api://example/.default', 'api://extra/.default'],
+      }),
+    );
   });
 });
