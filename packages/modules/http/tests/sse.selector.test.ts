@@ -325,4 +325,44 @@ describe('createSseSelector', () => {
 
     expect(events).toEqual([{ event: 'message', data: { ok: true } }]);
   });
+
+  it('treats colonless field lines as empty values while ignoring comments and whitespace-only lines', async () => {
+    const encoder = new TextEncoder();
+    const chunks = [
+      encoder.encode('   \n: comment\n\n'),
+      encoder.encode('data: first\ndata\ndata: last\n\n'),
+      encoder.encode('data\n\n'),
+    ];
+    const response = createMockResponse(chunks);
+    const selector = createSseSelector();
+
+    const events = await lastValueFrom(
+      of(response)
+        // parse colonless data lines while ignoring whitespace-only and comment lines
+        .pipe(
+          concatMap(selector),
+          scan((acc, event) => [...acc, event], [] as ServerSentEvent[]),
+        ),
+    );
+
+    expect(events).toEqual([{ data: 'first\n\nlast' }, { data: '' }]);
+  });
+
+  it('preserves remaining whitespace in metadata field values after stripping at most one leading space', async () => {
+    const encoder = new TextEncoder();
+    const chunks = [encoder.encode('id:  cursor  \nevent:  custom  \ndata: ok\n\n')];
+    const response = createMockResponse(chunks);
+    const selector = createSseSelector();
+
+    const events = await lastValueFrom(
+      of(response)
+        // parse metadata fields containing extra leading and trailing spaces
+        .pipe(
+          concatMap(selector),
+          scan((acc, event) => [...acc, event], [] as ServerSentEvent[]),
+        ),
+    );
+
+    expect(events).toEqual([{ id: ' cursor  ', event: ' custom  ', data: 'ok' }]);
+  });
 });

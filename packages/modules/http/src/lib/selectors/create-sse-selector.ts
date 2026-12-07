@@ -34,9 +34,10 @@ export type ServerSentEvent<TData = unknown> = {
 /**
  * Applies a single non-empty SSE field line to the pending event accumulator.
  *
- * Comment lines (starting with `:`) and lines without a colon are ignored immediately so idle
- * heartbeat comments do not accumulate in memory. Per the SSE specification, a single optional
- * leading space after the colon is stripped while preserving remaining value whitespace.
+ * Comment lines (starting with `:`) and whitespace-only lines are ignored immediately so idle
+ * heartbeat comments do not accumulate in memory. Colonless lines are treated as fields with an
+ * empty value (`""`). Per the SSE specification, at most one leading space after the colon is
+ * stripped while preserving all remaining whitespace in both `data` and metadata field values.
  *
  * @template TData - The type of the parsed `data` field in the event.
  * @param line - A single complete SSE line without its trailing line-ending characters.
@@ -51,18 +52,19 @@ function applyEventLine<TData = unknown>(
 ): boolean {
   const colonIndex = line.indexOf(':');
 
-  // ignore comment lines (leading ':') and malformed lines without a colon
-  if (colonIndex <= 0) {
+  // ignore comment lines (leading ':')
+  if (colonIndex === 0) {
     return false;
   }
 
-  const field = line.slice(0, colonIndex).trim();
-  // ignore lines whose field name is whitespace-only
+  const field = (colonIndex === -1 ? line : line.slice(0, colonIndex)).trim();
+  // ignore whitespace-only lines or lines with a whitespace-only field name
   if (!field) {
     return false;
   }
 
-  const rawValue = line.slice(colonIndex + 1);
+  // colonless lines specify a field with an empty value per the SSE specification
+  const rawValue = colonIndex === -1 ? '' : line.slice(colonIndex + 1);
   // per the SSE specification, strip a single optional leading space after the colon
   const value = rawValue.startsWith(' ') ? rawValue.slice(1) : rawValue;
 
@@ -70,8 +72,8 @@ function applyEventLine<TData = unknown>(
   if (field === 'data') {
     dataLines.push(value);
   } else {
-    // assign metadata fields (id, event, retry, etc.) as trimmed strings
-    (event as Record<string, unknown>)[field] = value.trim();
+    // assign metadata fields (id, event, retry, etc.) preserving remaining whitespace
+    (event as Record<string, unknown>)[field] = value;
   }
 
   return true;
