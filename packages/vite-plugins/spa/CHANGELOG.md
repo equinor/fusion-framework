@@ -1,5 +1,20 @@
 # @equinor/fusion-framework-vite-plugin-spa
 
+## 5.2.7
+
+### Patch Changes
+
+- 17c063a: The SPA HTML template now sets the page background to `var(--eds-color-bg-neutral-surface)`, so portals that load the EDS CSS variables get a scheme-aware backdrop instead of the browser default, which is black in dark mode.
+  
+  Refs equinor/fusion-core-tasks#2755
+- 4c6afde: Replace ECMAScript `using` declarations in the SPA bootstrap and service worker registration with explicit `try / finally` measurement cleanup and target `ES2022` in `tsconfig.json`, fixing a parse-time `SyntaxError` in Safari and macOS WebKit (`WKWebView`).
+  
+  Fixes: https://github.com/equinor/fusion-core-tasks/issues/3213
+- Updated dependencies [b344e3f]
+- Updated dependencies [f317616]
+  - @equinor/fusion-framework-module-http@9.0.0
+  - @equinor/fusion-framework-module-service-discovery@10.3.2
+
 ## 5.2.6
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # Change Log
 
+## 2.0.23
+
+### Patch Changes
+
+- Updated dependencies [aef0d34]
+- Updated dependencies [a5bbf5c]
+- Updated dependencies [17c063a]
+  - @equinor/fusion-framework-react-ag-grid@38.0.0
+  - @equinor/fusion-framework-react-ag-charts@15.0.8
+
 ## 2.0.22
 
 ### Patch Changes

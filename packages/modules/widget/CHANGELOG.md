@@ -1,5 +1,14 @@
 # Change Log
 
+## 16.1.2
+
+### Patch Changes
+
+- Updated dependencies [b344e3f]
+- Updated dependencies [f317616]
+  - @equinor/fusion-framework-module-http@9.0.0
+  - @equinor/fusion-framework-module-service-discovery@10.3.2
+
 ## 16.1.1
 
 ### Patch Changes

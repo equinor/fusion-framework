@@ -1,5 +1,28 @@
 # @equinor/fusion-framework-react-ag-grid
 
+## 38.0.0
+
+### Major Changes
+
+- 17c063a: **Breaking:** the re-exported `fusionTheme` from `@equinor/fusion-framework-module-ag-grid` 38 now uses EDS CSS custom properties without literal colour fallbacks, so it follows the active EDS colour scheme. The host must load `@equinor/eds-tokens/css/variables`, or the grid loses its colours. The dev portal already loads it.
+  
+  **Migration:** add `@equinor/eds-tokens` (^2.0.0) to the host and import its CSS variables once at the app or portal entry point:
+  
+  ```ts
+  import '@equinor/eds-tokens/css/variables';
+  ```
+  
+  The README theme examples now use EDS CSS custom properties instead of hex values.
+  
+  Refs equinor/fusion-core-tasks#2755
+
+### Patch Changes
+
+- aef0d34: Internal: bump `ag-grid-community`, `ag-grid-enterprise`, and `ag-grid-react` from `~36.2.0` to `~36.3.0`.
+- Updated dependencies [aef0d34]
+- Updated dependencies [17c063a]
+  - @equinor/fusion-framework-module-ag-grid@38.0.0
+
 ## 37.1.6
 
 ### Patch Changes

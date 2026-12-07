@@ -1,5 +1,22 @@
 # Change Log
 
+## 14.4.2
+
+### Patch Changes
+
+- Updated dependencies [aef0d34]
+- Updated dependencies [17c063a]
+- Updated dependencies [b344e3f]
+- Updated dependencies [f317616]
+- Updated dependencies [17c063a]
+  - @equinor/fusion-framework-module-ag-grid@38.0.0
+  - @equinor/fusion-framework-react-ag-grid@38.0.0
+  - @equinor/fusion-framework-module-http@9.0.0
+  - @equinor/fusion-framework-app@13.3.2
+  - @equinor/fusion-framework@9.1.2
+  - @equinor/fusion-framework-module-app@8.3.1
+  - @equinor/fusion-framework-react-module-http@12.0.6
+
 ## 14.4.1
 
 ### Patch Changes

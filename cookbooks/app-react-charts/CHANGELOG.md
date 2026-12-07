@@ -1,5 +1,14 @@
 # Change Log
 
+## 2.0.9
+
+### Patch Changes
+
+- 8b39333: Internal: bump `react-chartjs-2` from `^5.3.1` to `^6.0.0`.
+- Updated dependencies [aef0d34]
+- Updated dependencies [17c063a]
+  - @equinor/fusion-framework-react-ag-grid@38.0.0
+
 ## 2.0.8
 
 No changes in this release.

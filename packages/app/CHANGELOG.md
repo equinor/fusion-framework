@@ -1,5 +1,15 @@
 # Change Log
 
+## 13.3.2
+
+### Patch Changes
+
+- Updated dependencies [b344e3f]
+- Updated dependencies [f317616]
+  - @equinor/fusion-framework-module-http@9.0.0
+  - @equinor/fusion-framework@9.1.2
+  - @equinor/fusion-framework-module-app@8.3.1
+
 ## 13.3.1
 
 ### Patch Changes
