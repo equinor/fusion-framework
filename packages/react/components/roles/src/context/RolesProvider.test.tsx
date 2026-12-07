@@ -90,6 +90,9 @@ const Application = ({ onMount }: { onMount: VoidFunction }): ReactNode => {
 
 describe('RolesProvider', () => {
   beforeEach(() => {
+    // Focus the test iframe before mounting RolesProvider so Vitest 5.1+'s pre-click
+    // window.focus() does not fire an unexpected focus refresh during interaction tests.
+    window.focus();
     mocks.getActiveAccessRoleAssignments.mockReset();
     mocks.getConsolidatedClaimableRoleAssignments.mockReset();
     mocks.getConsolidatedRoleAssignments.mockReset();
