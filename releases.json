@@ -1,0 +1,54 @@
+{
+  "generatedAt": "2026-12-08T02:49:11.454Z",
+  "categoryUrl": "https://github.com/equinor/fusion-framework/discussions/categories/releases",
+  "items": [
+    {
+      "number": 6201,
+      "title": "Fusion Framework — React Router v8, Route Middleware, Role Guards & Manifest Sitemaps (`next` pre-release) 🧭",
+      "url": "https://github.com/equinor/fusion-framework/discussions/6201",
+      "publishedAt": "2026-12-08T00:57:40Z",
+      "excerpt": "The new Fusion routing stack is heading to the next pre-release channel: React Router v8, typed client route middleware, requireRoles route guards, static manifest sitemaps, and validated routes.js…",
+      "author": "odinr"
+    },
+    {
+      "number": 6020,
+      "title": "Fusion Framework — Operational Telemetry Goes Stable 📡",
+      "url": "https://github.com/equinor/fusion-framework/discussions/6020",
+      "publishedAt": "2026-11-12T10:08:09Z",
+      "excerpt": "Fusion Framework now reports safe, bounded operational telemetry for framework startup and teardown, HTTP, authentication, app and widget loading, and other core modules. The release is in @equinor…",
+      "author": "odinr"
+    },
+    {
+      "number": 5428,
+      "title": "Fusion Framework — Stable Testing Platform, OpenAPI Mocking & Module Test Doubles 🚀",
+      "url": "https://github.com/equinor/fusion-framework/discussions/5428",
+      "publishedAt": "2026-08-31T18:59:54Z",
+      "excerpt": "After an extended prerelease cycle, the Fusion Framework next release line is returning to the stable channel. This release promotes a comprehensive testing and mocking platform for Fusion applicat…",
+      "author": "odinr"
+    },
+    {
+      "number": 5225,
+      "title": "Fusion Framework — State Management Module, Context Navigation Plugin & Security Fixes 🚀",
+      "url": "https://github.com/equinor/fusion-framework/discussions/5225",
+      "publishedAt": "2026-08-06T09:04:59Z",
+      "excerpt": "This release ships a brand-new reactive state management module with optional CouchDB/PouchDB sync, a new context-navigation plugin that decouples URL routing from the context module, and a batch o…",
+      "author": "odinr"
+    },
+    {
+      "number": 5209,
+      "title": "Fusion Framework — New require-property-tsdoc Lint Rule & Dev Portal Fixes",
+      "url": "https://github.com/equinor/fusion-framework/discussions/5209",
+      "publishedAt": "2026-08-05T09:49:03Z",
+      "excerpt": "This release adds a new fusion-lint rule for documenting class fields, fixes a false-positive in the existing single-export-per-file rule, and ships a handful of dev-portal and vite-plugin fixes. \ud83d…",
+      "author": "odinr"
+    },
+    {
+      "number": 5182,
+      "title": "Fusion Framework — React Router Hooks, Security Patches & Dependency Maintenance",
+      "url": "https://github.com/equinor/fusion-framework/discussions/5182",
+      "publishedAt": "2026-07-30T10:58:00Z",
+      "excerpt": "Fusion Framework — React Router Hooks, Security Patches & Dependency Maintenance This release rounds out the React Router migration story with two more hook re-exports, clears 17 open security advi…",
+      "author": "odinr"
+    }
+  ]
+}
