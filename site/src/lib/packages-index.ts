@@ -70,6 +70,26 @@ export const packageCategories: readonly PackageCategoryMeta[] = [
 ];
 
 /**
+ * Removes HTML comment spans (`<!-- ... -->`) in linear time without regex backtracking.
+ * @param input - Raw Markdown text.
+ * @returns Text with all HTML comment spans removed.
+ */
+const stripHtmlComments = (input: string): string => {
+  let result = input;
+  let start = result.indexOf('<!--');
+  while (start !== -1) {
+    const end = result.indexOf('-->', start + 4);
+    if (end === -1) {
+      result = result.slice(0, start);
+      break;
+    }
+    result = result.slice(0, start) + result.slice(end + 3);
+    start = result.indexOf('<!--');
+  }
+  return result;
+};
+
+/**
  * Extracts a clean one-line plain-text summary from a package `README.md` when
  * `package.json` omits `description`.
  * @param absFile - Absolute path to the package README file.
@@ -79,10 +99,9 @@ const extractReadmeSummary = (absFile: string): string => {
   if (!existsSync(absFile)) {
     return '';
   }
-  const text = readFileSync(absFile, 'utf8')
-    .replace(frontmatterPattern, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/```[\s\S]*?```/g, '');
+  const text = stripHtmlComments(
+    readFileSync(absFile, 'utf8').replace(frontmatterPattern, ''),
+  ).replace(/```[\s\S]*?```/g, '');
 
   const para: string[] = [];
   for (const raw of text.split(/\r?\n/)) {
