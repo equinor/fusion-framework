@@ -1,12 +1,32 @@
-name: 🔎 Index Docs
+name: 📚 Documentation
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "site/**"
+      - "packages/**/*.md"
+      - "cookbooks/**/*.md"
+      - "contributing/**/*.md"
+      - "README.md"
   workflow_call:
     inputs:
+      deploy_docs:
+        description: Build and deploy documentation site to GitHub Pages
+        type: boolean
+        default: true
+        required: false
+      index_docs:
+        description: Index documentation to Azure AI Search
+        type: boolean
+        default: true
+        required: false
       environment:
         description: GitHub environment containing the indexing configuration
         type: string
-        required: true
+        default: docs
+        required: false
       clean_embeddings:
         description: Force full rebuild and delete all embeddings
         type: boolean
@@ -14,31 +34,138 @@ on:
         required: false
   workflow_dispatch:
     inputs:
+      deploy_docs:
+        description: Build and deploy documentation site to GitHub Pages
+        type: boolean
+        default: true
+        required: false
+      index_docs:
+        description: Index documentation to Azure AI Search
+        type: boolean
+        default: false
+        required: false
       environment:
         description: GitHub environment containing the indexing configuration
         type: string
-        required: true
+        default: docs
+        required: false
       clean_embeddings:
         description: Force full rebuild and delete all embeddings
         type: boolean
         default: false
         required: false
 
+# Queue runs rather than cancelling so an in-flight Pages deploy or AI Search
+# indexing pass finishes cleanly and updates its tracking tag.
 concurrency:
-  group: index-docs-${{ inputs.environment }}
+  group: docs-${{ inputs.environment || 'docs' }}
   cancel-in-progress: false
 
-permissions:
-  contents: read
+permissions: {}
 
 env:
   TURBO_CACHE: local:rw
 
 jobs:
+  build:
+    name: Build documentation
+    if: github.event_name == 'push' || inputs.deploy_docs == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    outputs:
+      preview-path: ${{ steps.preview-path.outputs.value }}
+      is-preview: ${{ steps.mode.outputs.value }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Single source of truth for preview-vs-production, reused by every step below and by deploy
+      - name: Determine preview mode
+        id: mode
+        shell: bash
+        run: echo "value=${{ github.ref != 'refs/heads/main' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Determine preview path
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        id: preview-path
+        shell: bash
+        run: echo "value=$(printf '%s' "$GITHUB_REF_NAME" | sed 's#[^A-Za-z0-9._-]#-#g')" >> "$GITHUB_OUTPUT"
+
+      - name: Build documentation
+        if: ${{ steps.mode.outputs.value == 'false' }}
+        uses: $/.github/actions/build-docs
+
+      - name: Build preview
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        uses: $/.github/actions/build-docs
+        env:
+          DOCS_BASE: /fusion-framework/previews/${{ steps.preview-path.outputs.value }}/
+        with:
+          upload-artifact: false
+
+      - name: Preserve preview output
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/docs-preview"
+          cp -R site/dist/. "$RUNNER_TEMP/docs-preview/"
+
+      - name: Checkout main
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      # `$/` keeps build-docs and its actions locked; it only runs pnpm scripts, so main's checkout is what gets built.
+      - name: Build production documentation
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        uses: $/.github/actions/build-docs
+        with:
+          upload-artifact: false
+
+      - name: Add preview to production output
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        shell: bash
+        run: |
+          mkdir -p "site/dist/previews/${{ steps.preview-path.outputs.value }}"
+          cp -R "$RUNNER_TEMP/docs-preview/." "site/dist/previews/${{ steps.preview-path.outputs.value }}/"
+
+      - name: Upload Pages artifact
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: ./site/dist
+
+  deploy:
+    name: Deploy documentation
+    if: github.event_name == 'push' || inputs.deploy_docs == true
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ needs.build.outputs.is-preview == 'true' && format('{0}previews/{1}/', steps.deployment.outputs.page_url, needs.build.outputs.preview-path) || steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
+
+      - name: Publish preview URL
+        if: ${{ needs.build.outputs.is-preview == 'true' }}
+        shell: bash
+        run: echo "### [Open docs preview](${{ steps.deployment.outputs.page_url }}previews/${{ needs.build.outputs.preview-path }}/)" >> "$GITHUB_STEP_SUMMARY"
+
   index-docs:
     name: Index documentation
-    environment: ${{ inputs.environment }}
-    # runs-on: fusion-gh-runner-fusion-framework.borked
+    if: github.event_name == 'push' || inputs.index_docs == true || inputs.clean_embeddings == true
+    environment: ${{ inputs.environment || 'docs' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -74,7 +201,7 @@ jobs:
         id: mode
         env:
           TAG_NAME: ${{ steps.index.outputs.tag_name }}
-          CLEAN: ${{ inputs.clean_embeddings }}
+          CLEAN: ${{ inputs.clean_embeddings == true }}
         run: |
           set -euo pipefail
 
@@ -159,7 +286,7 @@ jobs:
         if: always()
         env:
           EXECUTION_STATUS: ${{ job.status }}
-          INDEX_ENVIRONMENT: ${{ inputs.environment }}
+          INDEX_ENVIRONMENT: ${{ inputs.environment || 'docs' }}
           MODE: ${{ steps.mode.outputs.mode }}
           BASE_REF: ${{ steps.mode.outputs.base_ref }}
           INDEX_REASON: ${{ steps.mode.outputs.reason }}

@@ -29,8 +29,8 @@ pins each direct and transitive action to a reviewed commit
 - After adding a workflow or changing a `uses:` line, run `gh actions-lock --ignore-local-actions`, then
   `gh actions-lock --verify`, and commit the lockfile with the workflow change. Install
   the tool with `gh extension install github/gh-actions-lock`. The
-  [Verify actions lockfile](../.github/workflows/actions-lock.yml) check runs a strict
-  `gh actions-lock --verify`, without `--ignore-local-actions`, on PRs that touch `.github/workflows` or
+  `Verify actions lockfile` job in [pr.yml](../.github/workflows/pr.yml) runs a strict
+  `gh actions-lock --verify`, without `--ignore-local-actions`, on PRs (including draft PRs) that touch `.github/workflows` or
   `.github/actions`, so a `./` action that uses other actions fails it.
 - Dependabot bumps actions in `.github/workflows` and `.github/actions/*` and regenerates the lockfile in the
   same PR. Review a changed `commit` like any dependency bump; investigate a changed `owner_id` or `repo_id`.

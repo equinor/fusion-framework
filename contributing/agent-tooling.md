@@ -37,11 +37,10 @@ pnpm verify:agent-context
 MCP configuration, and drift. `verify:agent-context` checks repository-specific agent
 instructions against the workspace.
 
-The `agent-context.yml` workflow runs these checks for agent configuration changes once
-a PR is ready for review. It audits committed files before installation so restoring
-a missing file cannot hide a broken commit, then verifies that a frozen install
-changes no tracked files and creates no untracked agent files, and audits again.
-Automated PR workflows may require a maintainer to approve them to run.
+The `Verify agent context is in sync` job in `.github/workflows/pr.yml` runs
+`verify-agent-context` on ready-for-review PRs when manifests or agent-context files
+change. Run `apm audit --ci --no-policy` and `apm install --frozen --target copilot`
+locally whenever you change `apm.yml`, `apm.lock.yaml`, or deployed agent files.
 
 ## Update APM packages
 
@@ -72,15 +71,6 @@ change to its source repository. Repository-owned `custom-*` skills remain under
 
 [Fusion Greenkeeper](https://github.com/equinor/fusion-poc-greenkeeper) proposes APM
 updates for Framework through its central weekday dependency maintenance workflow.
-Framework's `agent-context.yml` still audits and validates those changes in PR CI,
-the same way it does for maintainer-authored updates.
-
-## CI access to Fusion Skills
-
-`equinor/fusion-skills` is an internal repository, so the automatic job token of this
-public repository cannot clone it. The `agent-context.yml` workflow
-passes the repository secret `APM_FUSION_SKILLS_TOKEN` to APM as
-`GITHUB_APM_PAT_EQUINOR`. The token needs read access to `equinor/fusion-skills` contents
-only. Without the secret the workflow falls back to the job token and fails with an
-authentication error during `apm audit` or `apm install`. Pull requests
-from forks never receive the secret, so those checks fail there by design.
+Framework's `Verify agent context is in sync` job in `pr.yml` validates workspace
+agent context files on those PRs, while APM lockfile integrity is maintained by
+Greenkeeper and local `apm audit` runs.
