@@ -67,7 +67,7 @@ jobs:
             actions_lock=true
           fi
 
-          if grep -Eq '^(CODEMAP\.md|AGENTS\.md|package\.json|\.github/copilot-instructions\.md|\.github/instructions/|\.github/scripts/verify-agent-context\.mjs|\.github/workflows/pr\.yml|packages/.+/package\.json|cookbooks/[^/]+/package\.json)$' <<< "$files"; then
+          if grep -Eq '^(CODEMAP\.md|AGENTS\.md|package\.json|apm\.yml|apm\.lock\.yaml|\.vscode/mcp\.json|\.github/copilot-instructions\.md|\.github/instructions/|\.github/agents/|\.agents/skills/|\.github/scripts/verify-agent-context\.mjs|\.github/workflows/pr\.yml|packages/.+/package\.json|cookbooks/[^/]+/package\.json)$' <<< "$files"; then
             agent_context=true
           fi
 
