@@ -7,7 +7,7 @@ one service and imports the OpenAPI schema used to fake its responses. The same 
 local development, Playwright, or an embedded server.
 
 > [!TIP]
-> Fusion application developers should install
+> **For newcomers:** Fusion application developers should install
 > `@equinor/fusion-framework-cli-plugin-mock-server`, run `ffc mock-server`, and connect with
 > `ffc app dev` or `ffc app dev --mock`. The programmatic APIs below are for test harnesses and
 > hosts that need to own the HTTP server lifecycle directly.
@@ -77,6 +77,10 @@ await server.close();
 
 Call `use()` before `start()` or the first `requestListener` request. `start()` rejects when the
 host or port cannot be bound; `close()` is safe to call repeatedly and clears `server.url`.
+
+> [!IMPORTANT]
+> Register every preset and mock source with `use()` before starting the server or handling its
+> first request.
 
 Either way, this exposes a service-discovery response at
 `http://localhost:4010/@fusion-mock/discovery` that any Fusion framework module can resolve
@@ -203,6 +207,10 @@ does not register. A server reset runs the `reset` hooks of both layers. Startup
 local or preset definition exists. The standalone mock server never fetches upstream service
 discovery.
 
+> [!NOTE]
+> **For experts:** In a `merge` layer, middleware routes run before the earlier service's
+> middleware; unmatched routes continue to that earlier layer.
+
 ## Choose an override mechanism
 
 Use the narrowest mechanism that expresses the behavior you need:
@@ -268,8 +276,13 @@ ffc app dev --mock http://localhost:4010
 This rewrites the app's service-discovery URL to the mock server's `/@fusion-mock/discovery`
 endpoint, so every framework module that resolves a service by key transparently gets the mock's
 origin instead of the real one. The CLI also enables mock authentication with `Test User`; see
-[Generate a mock user and update `.env`](../../../vite-plugins/spa/README.md#generate-a-mock-user-and-update-env)
+[Configure local mock authentication and `.env` values](../../../vite-plugins/spa/README.md#common-tasks)
 to customize identity claims and token scopes.
+
+> [!CAUTION]
+> Mock authentication issues unsigned tokens for local testing; keep mock-mode requests on local
+> mock services and never use real credentials with this server.
+
 [`@equinor/fusion-framework-cli-plugin-mock-server`](../../../cli-plugins/mock-server/README.md)
 wraps the same server as `ffc mock-server`, so you don't need a separate binary installed either.
 

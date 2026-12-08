@@ -2,7 +2,15 @@
 
 The `/interop` entry point re-exports symbols from `react-router` that are not part of the standard Fusion router surface area. These exports exist as an interop bridge for teams mid-migration and **will be removed in a future major version**.
 
-> **Do not use these in new code.** They are only here to avoid breaking existing consumers during migration.
+> [!WARNING]
+> **Do not use these in new code.** The `/interop` exports are a migration bridge and will be removed in a future major version.
+
+```mermaid
+flowchart LR
+    Legacy["Legacy React Router API"] --> Interop["Router /interop entry point"]
+    Interop --> Migration["Incremental migration"]
+    Migration --> Main["Fusion router public entry point"]
+```
 
 ## What is exported
 

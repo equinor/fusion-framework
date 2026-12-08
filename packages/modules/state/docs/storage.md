@@ -32,13 +32,13 @@ const remoteStorage = new PouchDbStorage('http://localhost:5984/my-app-state');
 
 // Memory adapter (for testing or temporary storage)
 // Note: Requires installing pouchdb-adapter-memory
-// npm install pouchdb-adapter-memory
+// pnpm add pouchdb-adapter-memory
 const memoryStorage = new PouchDbStorage(
   PouchDbStorage.CreateDb('my-app-state', { adapter: 'memory' })
 );
 
 // For legacy browser support (requires pouchdb-adapter-localstorage)
-// npm install pouchdb-adapter-localstorage
+// pnpm add pouchdb-adapter-localstorage
 const legacyStorage = new PouchDbStorage(
   PouchDbStorage.CreateDb('my-app-state', { adapter: 'localstorage' })
 );
@@ -98,6 +98,10 @@ and approximately 1 MB of serialized payload. This bounds only these local calls
 replication forms separate HTTP batches that can include revision metadata, so this does not
 guarantee that replicated requests stay below a remote proxy's payload limit.
 
+> [!WARNING]
+> Deletes tombstone known revisions, not later stale offline edits; replication
+> can make a stale edit reappear.
+
 As with other PouchDB bulk operations, individual document revisions can fail independently;
 bulk removal results report per-document failures.
 
@@ -130,6 +134,10 @@ const storage = new PouchDbSyncStorage({
 - **`'visible-interval'`**: the same as `'interval'`, except the timer tick is skipped entirely
   while the tab is hidden (via the Page Visibility API) - a backgrounded tab has no user
   waiting on fresh data, so there's no reason to hold a connection open or make a request for it.
+
+> [!NOTE]
+> **For experts:** Scheduled pulls trade immediate remote freshness for fewer idle
+> connections; `refreshOnFocus` catches up when a tab becomes visible again.
 
 A scheduled pull dispatches an `onStateSync.poll` event (with `{ trigger, skipped }`) each time
 it runs or is skipped because a previous pull is still in flight - see

@@ -49,6 +49,9 @@ setting the current app to any other key falls through to whatever the parent's
 real `app` module would do (a real service-discovery-resolved request, or
 nothing if `serviceDiscovery` was never pointed anywhere):
 
+> [!WARNING]
+> Only `env.manifest.appKey` resolves locally. Other app keys and unsupported tag requests delegate to the parent's real client and can reach the network.
+
 ```ts
 import type { Fusion } from '@equinor/fusion-framework';
 import type { AppModule } from '@equinor/fusion-framework-module-app';

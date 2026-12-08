@@ -4,6 +4,22 @@ Framework module for loading, configuring, and managing Fusion applications at r
 
 Primarily used by **portal hosts** and other framework initiators that need to discover, load, and switch between applications dynamically. The module handles manifest fetching, build resolution, configuration loading, per-user app settings, and script import of application bundles.
 
+```mermaid
+flowchart LR
+  key["App key"] --> manifest["Resolve manifest"]
+  manifest --> config["Load config and settings"]
+  manifest --> bundle["Import app bundle"]
+  config --> initialize["Initialize app modules"]
+  bundle --> initialize
+  initialize --> current["AppModuleProvider.current$"]
+```
+
+## Installation
+
+```sh
+pnpm add @equinor/fusion-framework-module-app
+```
+
 ## When to Use
 
 - You are building a portal or shell that hosts multiple Fusion applications.
@@ -42,6 +58,9 @@ appProvider.current$.subscribe((app) => {
   }
 });
 ```
+
+> [!TIP]
+> **For newcomers:** Enable the module once in the portal, then call `setCurrentApp(appKey)` to load an app and observe `current$`.
 
 ## Core Concepts
 
@@ -119,58 +138,15 @@ Each error includes a `type` property (`'not_found'`, `'unauthorized'`, `'delete
 
 ## Operational telemetry
 
-The provider implements `TelemetryConnectable` and obtains its shared handle through
-`telemetry.scope('app')`, with a lazy factory fallback for older custom providers.
-Each app owns a child scope; stage observers stay local,
-while timing, safe identity and disposal use the shared telemetry implementation.
-
-When the host registers telemetry, every app reports one `fusion.app.<stage>.duration`
-outcome per attempted stage: `load-manifest`, `load-config`, `load-settings`,
-`update-settings`, `import`, `load`, and `unload` when the app is replaced or cleared.
-`load` is the outcome of each `initialize()` subscription: its result, its error, or
-`cancelled` when the caller unsubscribes first. Outcomes are `success`, `failure` (plus
-one sanitized `.failure` exception; stage failures carry a static reason such as
-`not-found`) or `cancelled` (reason `superseded`, `unloaded`, or `disposed` when the app
-module is disposed). A teardown that throws records a failed `unload`. Records carry only
-the validated `appKey` and `appVersion`; manifests, configuration, settings, URLs and
-error messages are never exported. A replaced app stops load reporting immediately,
-even while asynchronous module teardown is pending; its separately owned `unload`
-measurement finishes when teardown settles. Queued stage outcomes stay correlated with
-the request that produced them, not a newer request for the same stage.
-
-Telemetry is connected after initialization and is never awaited, so loading results,
-errors and cancellation are unchanged. Exclude these records with a telemetry adapter
-or relay filter on `diagnostic.module === 'app'`. See [Operational telemetry](../telemetry/docs/operational-telemetry.md).
+When the host registers telemetry, app loading stages report bounded outcomes without
+exporting manifests, configuration, settings, URLs, or error messages. See
+[App lifecycle telemetry](./docs/telemetry.md) for measured stages and cancellation behavior.
 
 ## Testing
 
-Import from `@equinor/fusion-framework-module-app/mock` to serve one app's manifest
-and config locally instead of contacting the app service. The real `AppClient`
-still backs every other request — other app keys, tagged requests, builds,
-settings — so pointing `setClient` at a different http client or service
-discovery registry keeps working unchanged.
-
-```ts
-import { MockAppClient } from '@equinor/fusion-framework-module-app/mock';
-
-enableAppModule(configurator, (builder) => {
-  builder.setClient(async ({ requireInstance }) => {
-    const http = await requireInstance('http');
-    return new MockAppClient(http.createClient('apps'), manifest, config);
-  });
-});
-```
-
-`getAppManifest` only resolves locally for `manifest.appKey` with no `tag` at
-all. `getAppConfig` resolves for `manifest.appKey` when `tag` is either absent
-or equal to the manifest's own `build.version` — the same tag `App` requests
-when loading config for the manifest it already resolved. Any other app key,
-tag, or the wrong request falls through to the real client.
-
-> [!NOTE]
-> `@equinor/fusion-framework-app/mock`'s `mockAppModules` builds on top of this
-> class and is usually the simpler entry point for testing an application —
-> see its [Testing](../../app/docs/testing.md) guide.
+The `/mock` subpath provides `MockAppClient` for focused app-service tests. See
+[App module testing](./docs/testing.md) for its matching rules and the higher-level
+`@equinor/fusion-framework-app/mock` alternative.
 
 ## Main Exports
 
@@ -184,3 +160,34 @@ tag, or the wrong request falls through to the real client.
 | `App` / `IApp`       | Application instance with reactive state          |
 | `AppModule`          | Module definition for the framework               |
 | `MockAppClient`      | Test double serving one app's manifest and config locally (`/mock`) |
+
+> [!NOTE]
+> **For experts:** `AppModuleProvider` owns one current app. Replacing or clearing it disposes that app instance; use the widget module for concurrent hosted instances.
+
+## FAQ
+
+### Can this module host multiple apps at once?
+
+No. It maintains one active app through `currentApp` and `current$`. Use the widget module when multiple independent instances are required.
+
+### Is application loading synchronous?
+
+No. Manifest, configuration, settings, bundle import, and module initialization are asynchronous. Subscribe to the relevant observable or await the documented async operation.
+
+### What happens when `setCurrentApp` changes the app?
+
+The current app is replaced; the previous app's module graph is unloaded and disposed as part of the lifecycle.
+
+### Where do app manifests and configuration come from?
+
+The default `AppClient` uses the Fusion Apps service. `AppConfigurator.setClient` can provide a custom client.
+
+### How do I avoid real app-service requests in tests?
+
+Use the `/mock` subpath to substitute a single app's manifest and config while retaining the real provider lifecycle.
+
+## Further reading
+
+- [App module testing](./docs/testing.md)
+- [App lifecycle telemetry](./docs/telemetry.md)
+- [App service patterns](../../app/docs/testing.md)

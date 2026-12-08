@@ -51,7 +51,7 @@ type AcquireTokenOptions = {
 
 ## `IMsalProvider`
 
-The authentication provider interface available at `framework.auth`:
+The authentication provider interface is available as `modules.auth` on the initialized module map (or `framework.modules.auth` in a framework host):
 
 ```typescript
 interface IMsalProvider {

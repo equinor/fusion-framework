@@ -8,8 +8,21 @@ adapter or inherit an available parent.
 The contract was approved in [#5802](https://github.com/equinor/fusion-framework/issues/5802#issuecomment-6284993442)
 and implemented for [#5803](https://github.com/equinor/fusion-framework/issues/5803).
 
+> [!TIP]
+> **For newcomers:** Hosts capture bounded lifecycle outcomes automatically, but
+> you still need an adapter or parent provider to choose where records go.
+
 For local diagnosis without an app-owned exporter, start with the
 [Aspire troubleshooting cookbook](../../../../cookbooks/app-react-dev-server-telemetry/README.md).
+
+```mermaid
+flowchart LR
+  A["Host lifecycle"] --> B["Module operational handle"]
+  C["Module operation"] --> B
+  B --> D["Validated bounded record"]
+  D --> E["Configured telemetry provider"]
+  E --> F["Adapter or parent provider"]
+```
 
 ## Coverage and record ownership
 
@@ -27,7 +40,7 @@ suffix. Each failed measured boundary adds one matching `.failure` exception.
 | `widget` | `widget.load-manifest`, `load-config`, `import`, `load` | Widget stages, not renders; disposal cancels pending work, without a separate semantic unload duration. Validated widget identity only where available. |
 | `context` | `context.select`, `context.resolve` | Selection and resolution are separate boundaries, including cached resolution; no context IDs or values. |
 | `bookmark` | `bookmark.get`, `list`, `apply`, `create`, `update`, `delete`, `favourite-add`, `favourite-remove`, `payload-resolve` | Request and mutation outcomes, not bookmark contents or IDs. |
-| `state` | `state.get`, `list`, `store`, `remove`, `clear`; `state.sync-status`, `sync-error`, `sync-activity` notifications | Sync notifications aggregate in one-minute windows; no per-document export or stored state. See the [state contract](../../state/README.md#operational-telemetry). |
+| `state` | `state.get`, `list`, `store`, `remove`, `clear`; `state.sync-status`, `sync-error`, `sync-activity` notifications | Sync notifications aggregate in one-minute windows; no per-document export or stored state. See the [state contract](../../state/docs/operational-telemetry.md). |
 | `feature-flag` | `feature-flag.toggle` | One outcome per toggle with requested/applied summary, not flag names or values. |
 | `auth` / MSAL | `msal.acquire-token`, `login`, `logout`, `handle-redirect`, `exchange-auth-code`; `silent-login-fallback` notification | Provider label is `msal`, not the module registry key `auth`; no accounts, scopes, codes or tokens. |
 | MSAL Node / Azure Identity | `msal-node.acquire-token`, `login`, `logout`; `azure-identity.acquire-token`, `login`, `logout` | Actual provider operations; no identity or credential values. |
@@ -133,6 +146,10 @@ retains the existing metadata and scope contract. Consumers of custom telemetry 
 responsible for its privacy. The event bus is not a blanket export source, and usage
 analytics is not duplicated into operational telemetry.
 
+> [!CAUTION]
+> Built-in records are privacy-bounded, but custom telemetry and metadata are not
+> sanitized; include only approved fields, never secrets or personal data.
+
 ### Read exported OTLP fields
 
 Fusion metrics are **OTLP log records**, not native OpenTelemetry metrics. A successful
@@ -193,6 +210,10 @@ never join unrelated records solely because they share `hostId`.
 | Child sets `setParent(undefined)` or rejects a relay filter | Do not forward to the parent. |
 | No adapters or parent | Do not invent an exporter. A pre-provider host startup failure has a controlled local warning. |
 
+> [!WARNING]
+> A child-owned exporter does not fall back to the parent if it fails or filters a
+> record; configure a recovery path if delivery matters.
+
 Multiple configured destinations are intentional, not deduplicated by delivery
 acknowledgement. Ownership propagates across nested widgets, apps and framework hosts.
 Async adapter factories that fail retain explicit ownership. Before a callback-based
@@ -223,6 +244,10 @@ Telemetry is itself a module, so it cannot observe the startup it is part of. Ea
 creates a `StartupCapture` as soon as it is configured, before any user code runs, and
 attaches its records to the telemetry configurator. The configurator itself only records
 configuration; it does not own capture.
+
+> [!IMPORTANT]
+> Create `StartupCapture` before user configuration in a custom host; telemetry
+> initialized later cannot reconstruct earlier startup failures.
 
 ```ts
 import {

@@ -1,291 +1,125 @@
-# AG Grid Module for Fusion Framework
+# `@equinor/fusion-framework-module-ag-grid`
 
-`@equinor/fusion-framework-module-ag-grid` provides a Fusion module that wraps [AG Grid](https://www.ag-grid.com/) with centralised license-key management, theming, and module registration.
-It ensures every Fusion portal and application uses a consistent AG Grid setup.
+Fusion Framework module for AG Grid configuration, license management, theme inheritance, and feature-module registration. It provides consistent grid setup across portal and application module graphs.
 
-## When to use this package
+Use it when a Fusion host or app renders AG Grid. This package is not the React component binding; React consumers should also use `@equinor/fusion-framework-react-ag-grid`.
 
-- **Portal hosts** — configure the AG Grid license key and default theme once so all child applications inherit them.
-- **Applications** — register the specific AG Grid feature modules (row models, toolpanels, export, etc.) needed by each app to keep bundles small via tree-shaking.
+```mermaid
+flowchart LR
+  host["Portal or application"] --> enable["enableAgGrid"]
+  enable --> config["License, theme, AG Grid modules"]
+  config --> provider["AgGridProvider"]
+  provider --> grid["AG Grid instances"]
+  host --> parent["Parent module scope"]
+  parent -->|"inherit and clone theme/license"| provider
+```
 
-> [!TIP]
-> This is the **base** package. Both `ag-grid-community` and `ag-grid-enterprise` are required peer dependencies.
-> For React-specific hooks and components see [`@equinor/fusion-framework-react-ag-grid`](https://www.npmjs.com/package/@equinor/fusion-framework-react-ag-grid).
-
-## Installation
+## Install
 
 ```sh
 pnpm add @equinor/fusion-framework-module-ag-grid
 ```
 
-> [!WARNING]
-> Fusion will try to keep the semantic major and minor versions in sync with AG Grid, but there might be cases where this is not possible. So `@equinor/fusion-framework-module-ag-grid` and `ag-grid` might have different __patch__ versions.
-
-> [!IMPORTANT]
-> **v35 Breaking Change**: AG Charts has been moved to a separate package `@equinor/fusion-framework-react-ag-charts`. If you need integrated charting, install both packages and use `IntegratedChartsModule.with(AgChartsEnterpriseModule)`.
->
-> Before upgrading to AG Grid 33, remove all previous references to `@equinor/fusion-react-ag-grid-styles`, `@ag-grid-community/*` and `@ag-grid-enterprise/*` from your project dependencies.
+The package requires peer dependencies `ag-grid-community` and `ag-grid-enterprise`. The telemetry peer is optional.
 
 ## Quick start
-
-Register the module in your portal or application configurator with `enableAgGrid`:
-
-```ts
-import { type FrameworkConfigurator } from '@equinor/fusion-framework';
-import { enableAgGrid } from '@equinor/fusion-framework-module-ag-grid';
-
-export async function configure(config: FrameworkConfigurator) {
-    enableAgGrid(config, (builder) => {
-        builder.setLicenseKey('your-license-key');
-    });
-}
-```
-
-The `enableAgGrid` helper accepts an optional callback that receives an `IAgGridConfigurator` builder. Use it to set the license key, theme, and feature modules.
-
-## Theming
-
-This module uses the `alpine` theme as the base [theme for AG Grid](https://www.ag-grid.com/react-data-grid/theming/). 
-The theme can be customized by providing a custom theme in the application.
-
-> [!TIP]
-> AG Grid has a [theme builder](https://www.ag-grid.com/theme-builder/) that can be used to preview and generate a custom theme.
-
-### Light and dark mode
-
-The default `fusionTheme` uses EDS CSS custom properties (`var(--eds-color-…)`):
-the grid uses the neutral surface, while menus use the floating background.
-It also sets `browserColorScheme: 'inherit'`.
-The grid therefore follows the active EDS colour scheme instead of always rendering light.
-
-> [!IMPORTANT]
-> The host page must load the EDS variables stylesheet; the theme has no literal fallbacks.
->
-> ```ts
-> import '@equinor/eds-tokens/css/variables';
-> ```
->
-> Set `data-color-scheme="light"` or `data-color-scheme="dark"` on the root `<html>`
-> element to choose the scheme explicitly and keep native controls in sync. Without an
-> explicit scheme, the EDS palette follows the system preference, but native controls
-> stay light.
->
-> Under a light root, a nested `data-color-scheme="dark"` switches native controls to dark
-> but leaves the grid's semantic colours light. The stylesheet changes the palette in
-> that scope but does not redeclare the semantic aliases the grid uses.
-
-Prefer EDS CSS custom properties over hard-coded colours or the deprecated `tokens` object
-from `@equinor/eds-tokens` when you customise the theme, so overrides follow the colour scheme too.
-Keep `browserColorScheme` as `inherit` so native scrollbars and inputs in the grid match
-the host page's colour scheme.
-
-```ts
-enableAgGrid(configurator, (builder) => {
-    builder.setTheme((theme) => {
-        return theme.withParams({
-            chromeBackgroundColor: {
-                ref: "foregroundColor",
-                mix: 0.07,
-                onto: "backgroundColor"
-            },
-            headerTextColor: "var(--eds-color-text-accent-strong)",
-            headerFontSize: 14
-        });
-    });
-});
-```
-
-> [!IMPORTANT]
-> Themes are by default inherited from parent scopes (aka portals).
-> This means that the theme set in the portal will be inherited by the application.
->
-> __NOTE:__ Configured themes are global and will affect all instances of AG Grid in the application.
-
-### Customizing a grid instance
-
-The module provides a hook to customize a grid instance.
-
-```tsx
-import { useTheme } from '@equinor/fusion-framework-react-ag-grid';
-
-const MyComponent = () => {
-    const baseTheme = useTheme();
-    const [hasError, setHasError] = useState(false);
-    const theme = useMemo(() => baseTheme.withParams({
-        // add red text color if error
-        cellTextColor: hasError ? "var(--eds-color-text-danger-subtle)" : baseTheme.cellTextColor,
-    }), [baseTheme, hasError]);
-
-    return (
-        <AgGridReact
-            theme={theme}
-            ...
-        />
-    );
-};
-```
-
-## Registering AG Grid feature modules
-
-Since AG Grid 33, feature modules must be explicitly registered so tree-shaking can remove unused code.
-Use `builder.addModule()` or `builder.setModules()` inside the `enableAgGrid` callback:
 
 ```ts
 import { enableAgGrid } from '@equinor/fusion-framework-module-ag-grid';
 import { ClientSideRowModelModule } from 'ag-grid-community';
-import {
-    ClipboardModule,
-    ColumnsToolPanelModule,
-    ExcelExportModule,
-    FiltersToolPanelModule,
-    MenuModule,
-} from 'ag-grid-enterprise';
 
-export const configure: AppModuleInitiator = (configurator, { env }) => {
-    enableAgGrid(configurator, (builder) => {
-        builder.setModules([
-            ClientSideRowModelModule,
-            ClipboardModule,
-            ColumnsToolPanelModule,
-            ExcelExportModule,
-            FiltersToolPanelModule,
-            MenuModule,
-        ]);
-    });
+export const configure = (configurator) => {
+  enableAgGrid(configurator, (builder) => {
+    builder.setLicenseKey('your-license-key');
+    builder.setModules([ClientSideRowModelModule]);
+  });
 };
 ```
 
-> [!IMPORTANT]
-> Modules **must** be registered in configuration to enable proper tree-shaking. Only import what you need.
+Register enterprise feature modules from `ag-grid-enterprise` in the same `setModules` list when your grid uses them.
 
-## Key exports
+> [!TIP]
+> **For newcomers:** Register the module once with `enableAgGrid`, then add only the AG Grid feature modules your application uses.
 
-| Export | Purpose |
+## Main exports
+
+| Export | Import path | Purpose |
+|---|---|---|
+| `enableAgGrid` | Package root | Register the module and configure it with a builder callback. |
+| `AgGridConfigurator` | Package root | Configuration builder for license key, theme, and modules. |
+| `AgGridProvider`, `IAgGridProvider` | Package root | Runtime provider and provider interface. |
+| `AgGridModule`, `AgGridBuilderCallback` | Package root | Module and callback types. |
+| `fusionTheme`, `createThemeFromTheme`, `createTheme`, `Theme` | `/themes` | Default theme, theme cloning, and AG Grid theme factory/type. |
+| `suppressAgGridLicenseBanner` | `/testing` | Filter the expected enterprise license banner in tests. |
+
+`AgGridConfigurator` supports `setLicenseKey`, `setTheme`, `setModules`, `addModule`, and `removeModule`. See [Configuration and theming](./docs/configuration.md) for defaults, color-scheme requirements, and inheritance.
+
+| Setting | Default or behavior |
 |---|---|
-| `enableAgGrid` | Register the AG Grid module with a Fusion configurator |
-| `AgGridConfigurator` | Configuration builder (license key, theme, modules) |
-| `AgGridProvider` | Runtime provider exposing the resolved config |
-| `fusionTheme` | Default Equinor-branded AG Grid theme (from `./themes`) |
-| `createThemeFromTheme` | Clone a theme to avoid cross-context `instanceof` issues (from `./themes`) |
+| License key | Inherited from parent when available; otherwise unset. |
+| Theme | Inherited and cloned from parent; otherwise `fusionTheme`. |
+| Feature modules | Built-in defaults plus explicit additions or replacement through the builder. |
 
-## API reference
+Use `setTheme((theme) => theme.withParams(...))` to derive a theme without replacing its existing parameters. Use the `/themes` subpath for the Fusion default or `createThemeFromTheme` when a theme crosses a module-federation boundary.
 
-### `enableAgGrid(configurator, callback?)`
+## Host requirements
 
-Registers the AG Grid module. The optional callback receives an `IAgGridConfigurator`:
+The host page must load `@equinor/eds-tokens/css/variables` before using `fusionTheme`; its EDS color references have no literal fallback. Set `data-color-scheme="light"` or `"dark"` on the root `<html>` element when the application must explicitly control the palette.
 
-- `setLicenseKey(key)` — set the enterprise license key
-- `setTheme(theme | callback | null)` — set, customise, or clear the global theme
-- `setModules(modules)` — replace all registered AG Grid modules
-- `addModule(module)` — append a single module
-- `removeModule(module | name)` — remove a module by reference or name
+AG Grid Enterprise displays its license warning when no valid key is configured. Configure the key at the portal scope when child applications should inherit it. Feature modules remain explicitly registered in the scope that uses them.
 
-### Theme inheritance
+## Version compatibility
 
-Themes configured in a parent scope (portal) are automatically inherited by child scopes (applications). The module clones inherited themes via `createThemeFromTheme` to avoid `instanceof` mismatches across module-federation boundaries.
+The package's peer dependencies accept `ag-grid-community` and `ag-grid-enterprise` version 36 or later. Fusion aims to keep its semantic major/minor aligned with AG Grid, but patch versions may differ. Check the [migration guide](./docs/migration.md) and official AG Grid upgrade notes before changing major versions.
 
-### Legacy `add()` compatibility telemetry
+## Portal and application responsibilities
 
-`IAgGridProvider` extends `TelemetryConnectable`. The provider obtains its shared handle
-through `telemetry.scope('ag-grid')`, with a lazy factory fallback for older custom providers,
-for the existing notification, and disconnects
-it on teardown. The shim and its one-notification observation budget are unchanged.
+| Host | Typical responsibility |
+|---|---|
+| Portal | Set the shared license key and default theme. |
+| Application | Register only the AG Grid feature modules it uses. |
+| React grid component | Apply an instance-specific theme when needed. |
 
-The provider patches a legacy `Set`-style `add()` onto AG Grid's shared `Map`-shaped
-`agStyleInjectionState.grids` when it is missing, so bundles built for older AG Grid keep
-working. When the host has the telemetry module, the first call to that patched `add()` in
-each host lifecycle emits one `fusion.ag-grid.legacy-add` event at `Warning` level, with the
-standard operational `diagnostic` envelope. Installing the patch alone records nothing.
-
-The event contains no grid keys, DOM references or theme data, and the patched `add()` keeps
-its behavior: it sets the key to `true` and returns the map, even if telemetry fails. Without
-telemetry, or after the module is disposed, nothing is recorded. Use the event to find hosts
-that still rely on the legacy shape before the shim is removed. A page whose patch was
-installed by an older Fusion AG Grid version cannot be observed.
+This boundary keeps licensing and visual defaults consistent without forcing every app to bundle every AG Grid feature.
 
 ## Testing
 
-Without a license key, AG Grid Enterprise logs a "License Key Not Found" banner through `console.error` on every grid mount, which is expected in tests but buries real assertion failures in the reporter output.
-Call `suppressAgGridLicenseBanner` once from your test setup file to filter just that banner:
+Use `suppressAgGridLicenseBanner` from `/testing` in test setup if no license key is configured. It suppresses only the known license banner; configure a real key for a running application. See [Testing and compatibility telemetry](./docs/testing-and-telemetry.md).
 
-```ts
-// src/test/setupTests.ts
-import { suppressAgGridLicenseBanner } from '@equinor/fusion-framework-module-ag-grid/testing';
+> [!NOTE]
+> **For experts:** The parent scope's theme and license are inherited by child module graphs. Feature modules are per scope and must be explicitly registered for tree-shaking.
 
-suppressAgGridLicenseBanner();
-```
+## Related packages
 
-> [!TIP]
-> This only hides the banner in tests. To remove it from a running application, configure a real license key via `enableAgGrid`/`setLicenseKey` instead.
+`@equinor/fusion-framework-react-ag-grid` supplies React bindings and the `useTheme` hook. `@equinor/fusion-framework-react-ag-charts` supplies chart integration, which is not included in this module. The HTTP, auth, and framework module dependencies are managed by the host rather than configured as AG Grid subpaths.
 
-## Migration from AG Grid 32 to 33
+Use module-level `setTheme` for a host-wide default that child scopes inherit. For a state-dependent theme on one React grid, derive a theme with `useTheme` and pass it to that grid instead. This package itself does not render a grid or import `AgGridReact`.
 
-AG Grid 33 consolidated all feature modules into single `ag-grid-community` and `ag-grid-enterprise` packages. Key changes:
+## FAQ
 
-- Remove all `@ag-grid-community/*` and `@ag-grid-enterprise/*` dependencies
-- Remove `@equinor/fusion-react-ag-grid-styles` — styles are bundled in v33+
-- Register feature modules explicitly via `builder.setModules()` for correct tree-shaking
+### Does this package include the React grid component?
 
-> [!IMPORTANT]
-> Read the [AG Grid v33 changelog](https://www.ag-grid.com/changelog/) before upgrading.
-> Additionally, developers should also refer to the official AG Grid upgrade guide available at [Upgrading to AG Grid 33](https://www.ag-grid.com/react-data-grid/upgrading-to-ag-grid-33/) for comprehensive details and best practices.
+No. It configures AG Grid at the Fusion module level. Use `@equinor/fusion-framework-react-ag-grid` for React integration.
 
-### Imports
-__Remove the following imports:__
+### Which AG Grid modules should I register?
 
-- `@ag-grid-community/*`
-- `@ag-grid-enterprise/*`
+Register only the feature modules used by the app. AG Grid 33 and later require explicit registration; use `builder.setModules` or `builder.addModule`.
 
-__Replace with:__
+### Does the default theme work without EDS tokens?
 
-- `@equinor/fusion-framework-module-ag-grid`
+No. The host must load `@equinor/eds-tokens/css/variables`; the theme references EDS CSS custom properties and has no literal color fallback.
 
-### Modules
+### Are themes shared across portal and app scopes?
 
-Since AG Grid 33, all modules have been aggregated into a single package, which means the modules need to be defined in the application configuration.
+Yes. The child provider inherits and clones the parent theme to avoid cross-context `instanceof` mismatches. A child can configure its own theme.
 
-Move all `ModuleRegistry.registerModules` to `builder.setModules` in the application configuration.
+### Where are upgrade and migration notes?
 
-```diff
-// my-app/src/app.ts
-- import { ClientSideRowModelModule } from '@ag-grid-community/client-side-row-model';
-- import { ColumnsToolPanelModule } from '@ag-grid-enterprise/column-tool-panel';
-- import { FiltersToolPanelModule } from '@ag-grid-enterprise/filter-tool-panel';
-- import { MenuModule } from '@ag-grid-enterprise/menu';
-- import { ExcelExportModule } from '@ag-grid-enterprise/excel-export';
-- import { ClipboardModule } from '@ag-grid-enterprise/clipboard';
-- import { RangeSelectionModule } from '@ag-grid-enterprise/range-selection';
+See [AG Grid upgrade notes](./docs/migration.md), including the valid module import paths and the AG Grid 33 migration.
 
-- ModuleRegistry.registerModules([
--     ClientSideRowModelModule,
--     ColumnsToolPanelModule,
--     FiltersToolPanelModule,
--     MenuModule,
--     ExcelExportModule,
--     RangeSelectionModule,
--     ClipboardModule,
-- ]);
-// config.ts
-+ import { enableAgGrid } from '@equinor/fusion-framework-module-ag-grid';
-+ import { ClientSideRowModelModule } from '@equinor/fusion-framework-module-ag-grid/community';
-+ import {
-+     ClipboardModule,
-+     ColumnsToolPanelModule,
-+     ExcelExportModule,
-+     FiltersToolPanelModule,
-+     MenuModule,
-+ } from '@equinor/fusion-framework-module-ag-grid/enterprise';
-  
-  export const configure: AppModuleInitiator = (configurator, { env }) => {
-+    enableAgGrid(configurator, (builder) => {
-+        builder.addModules([
-+            ClientSideRowModelModule,
-+            ClipboardModule,
-+            ColumnsToolPanelModule,
-+            ExcelExportModule,
-+            FiltersToolPanelModule,
-+            MenuModule,
-+        ]);
-+    });
-  };
-```
+## Further reading
+
+- [Configuration and theming](./docs/configuration.md)
+- [Testing and compatibility telemetry](./docs/testing-and-telemetry.md)
+- [Migration notes](./docs/migration.md)
+- [React AG Grid bindings](../../react/ag-grid/README.md)

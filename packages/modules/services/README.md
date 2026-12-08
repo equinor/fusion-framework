@@ -1,140 +1,122 @@
-# @equinor/fusion-framework-module-services
+# `@equinor/fusion-framework-module-services`
 
-Typed API service clients for the Fusion Framework. Provides factory-based access to platform backend services (app state, bookmarks, context, notification, people) with versioned endpoints, automatic HTTP client resolution, and response validation.
+`@equinor/fusion-framework-module-services` creates typed clients for Fusion platform APIs, including app state, bookmarks, context, notifications, and people. Use it when a Fusion app needs the package's versioned endpoint methods and response handling; use `@equinor/fusion-services` directly when a framework module provider is not needed.
 
-## Features
+## Client creation and request flow
 
-- **Domain-specific API clients** — `AppStateApiClient`, `BookmarksApiClient`, `ContextApiClient`, `NotificationApiClient`, `PeopleApiClient`
-- **Versioned endpoints** — each service exposes version-aware methods (e.g. `v1`, `v2`, `v4`) with type-safe request/response shapes
-- **Dual consumption patterns** — every endpoint supports both `Promise` (`json`) and observable (`json$`) return types
-- **Automatic HTTP client resolution** — resolves named clients through the HTTP module, falling back to service-discovery
-- **Response validation** — built-in response handler validates HTTP status codes and throws structured `ApiProviderError` on failure
-- **Zod schema selectors** — `schemaSelector` utility for runtime response parsing with Zod schemas
-- **Bookmark Zod schemas** — pre-built Zod schemas (`ApiBookmarkSchema`, `ApiBookmarkPayload`) for bookmark entities
+```mermaid
+flowchart LR
+  A["Application"] --> B["services module"]
+  B --> C{"Named HTTP client?"}
+  C -->|yes| D["HTTP provider"]
+  C -->|no| E["Service discovery"]
+  D --> F["Typed API client"]
+  E --> F
+  F --> G["Versioned endpoint"]
+  G --> H["json Promise or json$ Observable"]
+```
 
-## Installation
+## Install
 
 ```sh
 pnpm add @equinor/fusion-framework-module-services
 ```
 
-## Usage
+## Enable and create a People client
 
-### Enable the module
-
-Register the services module during app configuration:
+The HTTP module must be available and configured. Service discovery is optional when named HTTP clients have already been registered.
 
 ```ts
 import { enableServices } from '@equinor/fusion-framework-module-services';
 
-export const configure = (configurator) => {
-  enableServices(configurator);
-};
+enableServices(configurator);
+
+// The host has configured the HTTP module and any required named clients.
+const modules = await configurator.initialize();
+const services = modules.services;
+const people = await services.createPeopleClient();
+const person = await people.get('v4', 'json', {
+  azureId: 'person-azure-id',
+});
 ```
 
-### Custom client factory
+The `get` call selects the People API version, request method, and version-specific argument shape. Other client factories are `createBookmarksClient('json' | 'json$')`, `createContextClient('json' | 'json$')`, `createNotificationClient('json' | 'json$')`, and `createAppStateClient('json' | 'json$')`.
 
-Override HTTP client resolution with `configureServices`:
+> [!TIP]
+> **For newcomers:** Enable the module after HTTP is configured. Create the API client you need from `modules.services`, then choose the API version and `json` or `json$` response mode.
+
+## Promise and observable methods
+
+For the clients that accept a method argument, `json` resolves to a promise and `json$` returns an observable stream. Choose the observable form when composing requests with RxJS; choose the promise form for ordinary `async`/`await`.
 
 ```ts
-import { configureServices } from '@equinor/fusion-framework-module-services';
-
-export const configure = (configurator) => {
-  configurator.addConfig(
-    configureServices((cfg) => {
-      cfg.createClient = async (name) => myHttpClientFactory(name);
-    }),
-  );
-};
+const peopleClient = await services.createPeopleClient();
+const person$ = peopleClient.get('v4', 'json$', {
+  azureId: 'person-azure-id',
+});
 ```
 
-### Create and use API clients
+Each domain client exposes its own versioned operations and argument types. Import client classes and domain types from the matching public subpath rather than reaching into package source.
 
-Access the services provider at runtime to create domain clients:
+## Public entry points
 
-```ts
-// App State
-const appState = await provider.services.createAppStateClient('json');
-const apps = await appState.listMyApps('v1');
-await appState.wipeMyAppState('v1', { appKey: 'my-app' });
+The endpoint subpaths expose tree-shakeable functions and their versioned request/response types. Import them from the exact published path shown below.
 
-// Bookmarks
-const bookmarks = await provider.services.createBookmarksClient('json');
-const allBookmarks = await bookmarks.query('v1');
-const single = await bookmarks.get('v1', { bookmarkId: 'abc-123' });
-
-// Context
-const context = await provider.services.createContextClient('json');
-const ctx = await context.get('v1', { id: 'context-id' });
-const results = await context.query('v1', { query: 'my search' });
-
-// Notifications
-const notifications = await provider.services.createNotificationClient('json');
-const all = await notifications.getAll('v1');
-await notifications.setSeenByUser('v1', { notificationId: 'notif-id' });
-
-// People
-const people = await provider.services.createPeopleClient();
-const person = await people.get('v4', 'json', { azureId: 'azure-unique-id' });
-const photo = await people.photo('v2', 'blob', { azureId: 'azure-unique-id' });
-```
-
-## API Reference
-
-### Module setup
-
-| Export | Description |
+| Import path | Domain |
 |---|---|
-| `enableServices` | Register the services module with the framework configurator |
-| `configureServices` | Create a module config object with a custom configuration callback |
-| `module` | The raw module definition |
+| `@equinor/fusion-framework-module-services` | `enableServices`, `configureServices`, module setup and provider types |
+| `@equinor/fusion-framework-module-services/provider` | `ApiProvider`, `IApiProvider`, `ApiProviderError` |
+| `@equinor/fusion-framework-module-services/bookmarks` | Bookmarks client and models |
+| `@equinor/fusion-framework-module-services/context` | Context client and models |
+| `@equinor/fusion-framework-module-services/context/get`, `/context/query`, `/context/related` | Individual context endpoint functions and types |
+| `@equinor/fusion-framework-module-services/notification` | Notification client |
+| `@equinor/fusion-framework-module-services/people` | People client and models |
+| `@equinor/fusion-framework-module-services/people/get`, `/people/query`, `/people/suggest`, `/people/resolve`, `/people/photo` | Individual People endpoint functions and types |
+| `@equinor/fusion-framework-module-services/people/utils` | People API utilities |
+| `@equinor/fusion-framework-module-services/app-state` | App state client |
+| `@equinor/fusion-framework-module-services/errors` | `UnsupportedApiVersion` |
 
-### Provider
+### Client factory summary
 
-| Export | Description |
-|---|---|
-| `ApiProvider` / `IApiProvider` | Services provider with factory methods for creating domain clients |
-| `ApiConfigurator` / `IApiConfigurator` | Configuration interface (set `createClient` to override HTTP client resolution) |
-| `ApiProviderError` | Structured error thrown on non-OK HTTP responses |
-
-### Domain clients
-
-| Client | Import path | Services |
+| Provider method | Domain client | Method argument |
 |---|---|---|
-| `AppStateApiClient` | `@equinor/fusion-framework-module-services/app-state` | Get/wipe own app state, admin get/wipe per-user or per-app state |
-| `BookmarksApiClient` | `@equinor/fusion-framework-module-services/bookmarks` | CRUD bookmarks, favourites |
-| `ContextApiClient` | `@equinor/fusion-framework-module-services/context` | Get, query, related contexts |
-| `NotificationApiClient` | `@equinor/fusion-framework-module-services/notification` | CRUD notifications, settings |
-| `PeopleApiClient` | `@equinor/fusion-framework-module-services/people` | Get, query, photo, suggest, resolve |
+| `createBookmarksClient(method)` | `BookmarksApiClient` | `'json'` or `'json$'` |
+| `createContextClient(method)` | `ContextApiClient` | `'json'` or `'json$'` |
+| `createNotificationClient(method)` | `NotificationApiClient` | `'json'` or `'json$'` |
+| `createAppStateClient(method)` | `AppStateApiClient` | `'json'` or `'json$'` |
+| `createPeopleClient()` | `PeopleApiClient` | Selected per endpoint call |
 
-### Types and utilities
+`ApiProvider` attaches response validation for supported domain requests and preserves structured failure data in `ApiProviderError`. Client creation is measured by `fusion.services.create-client.duration` when telemetry is configured; service names, URIs, and errors are not included in that record.
 
-| Export | Description |
-|---|---|
-| `ClientMethod` | Maps `json` / `json$` to `Promise` / `StreamResponse` |
-| `ClientDataMethod` | Maps `blob` / `blob$` for binary responses |
-| `ApiClientFactory` | Factory function type for creating named HTTP clients |
-| `FilterAllowedApiVersions` | Utility type for constraining API version unions |
-| `ExtractApiVersion` | Utility type for resolving a version key to its string value |
-| `UnsupportedApiVersion` | Error class for invalid API version strings |
-| `extractVersion` | Resolves a version key or value from an API-version enum |
-| `schemaSelector` | Creates a response selector that validates with a Zod schema |
-| `isApiPerson` | Type-guard factory for validating person entities by API version |
+Client version unions are endpoint-specific. Unsupported versions are rejected with `UnsupportedApiVersion` before transport is invoked. The package's endpoint response and request shapes are versioned; use a matching client method and version rather than casting a response to an unrelated API model.
+Service clients do not own a duplicate discovery cache: service resolution remains with `@equinor/fusion-framework-module-service-discovery`, and request transport remains with `@equinor/fusion-framework-module-http`.
+Domain clients expose typed methods backed by versioned API contracts; inspect the matching subpath when building a request or model-specific mock.
 
-## Operational telemetry
+> [!NOTE]
+> **For experts:** The module prefers explicitly registered HTTP clients and falls back to service discovery. `json` returns promises; `json$` returns observables. Unsupported API versions fail before a request is sent.
 
-When the telemetry module is available, `ApiProvider` records one
-`fusion.services.create-client.duration` metric per API client it creates, for named,
-service-discovery and custom factories alike, with one sanitized
-`fusion.services.create-client.failure` exception when no client can be created. Service
-names, URIs and errors are never recorded. Discovery resolution and HTTP attempts are reported
-by their own modules.
+## FAQ
 
-## Configuration
+### Does this module require service discovery?
 
-The services module depends on:
+No, if the HTTP module already has a named client for each service. Otherwise, the default factory uses the available service-discovery provider.
 
-- **`@equinor/fusion-framework-module-http`** — provides named HTTP clients
-- **`@equinor/fusion-framework-module-service-discovery`** (optional) — automatic client resolution via service discovery
+### What is the difference between `json` and `json$`?
 
-When neither a registered HTTP client nor service-discovery is available for a service name, the module throws an error during client creation.
+`json` exposes a promise result and `json$` an observable result. The `ClientMethod` type maps those choices to their respective return forms.
+
+### How are HTTP errors reported?
+
+The provider validates response status for supported clients and throws `ApiProviderError` for a non-OK response. Preserve the error details rather than treating an HTTP failure as an empty result.
+
+### How do I request a different API version?
+
+Pass a supported version key such as `'v1'` or `'v4'` to the domain method. Each method's TypeScript signature constrains the valid versions and argument shape.
+
+### How should endpoint calls be tested?
+
+Inject a `createClient` factory with `configureServices`, or use the repository's HTTP mocking tools to exercise the real domain client against controlled responses.
+
+## Further reading
+
+- [Client factories and custom transport](./docs/client-configuration.md)

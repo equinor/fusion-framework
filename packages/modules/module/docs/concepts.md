@@ -8,6 +8,10 @@ A **module** is a plain TypeScript object that owns one capability at runtime. I
 
 Modules are intentionally plain objects, not classes. This keeps them lightweight, easy to tree-shake, and straightforward to test. The framework drives the lifecycle; the module just declares what to do at each step.
 
+> [!TIP]
+> **For newcomers:** A module declares lifecycle behavior; its provider is the live
+> object consumers use after initialization.
+
 ## What Is a Provider?
 
 When `initialize()` runs, each module produces a **provider** — the live runtime object that the rest of the application interacts with. Providers are typically class instances (often extending `BaseModuleProvider`) that expose the module's public API: methods, observables, event streams, and so on.
@@ -144,6 +148,10 @@ Consumer configuration uses callbacks — `builder.setFoo(() => value)` rather t
 
 1. **Async support**: callbacks can be `async`, which lets you fetch a value or `await requireInstance` inside the callback. The resolution happens at initialize time when async operations are safe.
 2. **Last-write-wins**: the framework queues all callbacks for a given key and runs the last one. This means a higher-level configurator can override a lower-level default simply by calling the same setter after the module was registered.
+
+> [!NOTE]
+> **For experts:** Setters register deferred callbacks, so their values are
+> resolved during initialization—not when the consumer registers the module.
 
 ```typescript
 // Callback that fetches config at initialize time:

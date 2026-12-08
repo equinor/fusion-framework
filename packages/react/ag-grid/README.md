@@ -1,24 +1,29 @@
 # @equinor/fusion-framework-react-ag-grid
 
-React integration for [AG Grid](https://www.ag-grid.com/) within **Fusion Framework** applications.
+`@equinor/fusion-framework-react-ag-grid` integrates AG Grid React with Fusion Framework. It
+re-exports AG Grid components and types and exposes `enableAgGrid`, Fusion's EDS-based `fusionTheme`,
+and theme utilities. Use it in a Fusion React host that needs tabular data; it is not a data-fetching
+package.
 
-This package provides a pre-configured AG Grid setup with the Equinor Design System theme, license management, and module registration — so every grid in the application shares consistent styling and configuration out of the box.
+```mermaid
+flowchart TD
+    Config["Fusion application configurator"] --> Enable["enableAgGrid"]
+    Enable --> Module["AG Grid module and shared theme"]
+    Rows["Application row data"] --> Grid["AgGridReact"]
+    Theme["fusionTheme or custom Theme"] --> Grid
+    Module --> Grid
+```
 
-## Who Should Use This
-
-Any Fusion Framework React application that needs a data grid with sorting, filtering, grouping, inline editing, or Excel export. If you are building a standalone app outside Fusion Framework, use `ag-grid-react` directly instead.
-
-## Quick Start
-
-### Install
+## Install and configure
 
 ```sh
 pnpm add @equinor/fusion-framework-react-ag-grid
 ```
 
-### Enable the Module
+React and React DOM 18 or 19 are peer dependencies. The package also declares
+`@equinor/fusion-framework-react-module` as a peer dependency.
 
-Register the AG Grid module during application configuration:
+Enable the module in the host's configurator:
 
 ```ts
 import { enableAgGrid } from '@equinor/fusion-framework-react-ag-grid';
@@ -28,178 +33,92 @@ export const configure = (configurator) => {
 };
 ```
 
-### Render a Grid
+> [!TIP]
+> **For newcomers:** Use the root entry point for `AgGridReact` and `enableAgGrid`, and
+> `/community` for types such as `ColDef`.
+
+## Render a grid
+
+Pass AG Grid `rowData` and `columnDefs` to `AgGridReact`. The application owns any asynchronous row
+loading and error state; those are not `AgGridReact` props supplied by this package.
 
 ```tsx
-import { AgGridReact } from '@equinor/fusion-framework-react-ag-grid';
-import { useTheme } from '@equinor/fusion-framework-react-ag-grid';
+import { AgGridReact, fusionTheme } from '@equinor/fusion-framework-react-ag-grid';
 import type { ColDef } from '@equinor/fusion-framework-react-ag-grid/community';
 
-const columns: ColDef[] = [
+type Person = { name: string; age: number };
+type PeopleGridProps = { rows?: Person[]; loading: boolean; error?: Error };
+
+const columns: ColDef<Person>[] = [
   { field: 'name' },
   { field: 'age', filter: 'agNumberColumnFilter' },
 ];
 
-const MyGrid = ({ rows }) => {
-  const theme = useTheme();
-  return <AgGridReact theme={theme} rowData={rows} columnDefs={columns} />;
-};
+export function PeopleGrid({ rows, loading, error }: PeopleGridProps) {
+  if (loading) return <p>Loading people…</p>;
+  if (error) return <p role="alert">Could not load people: {error.message}</p>;
+  if (!rows?.length) return <p>No people found.</p>;
+  return <AgGridReact<Person> theme={fusionTheme} rowData={rows} columnDefs={columns} />;
+}
 ```
 
-> [!IMPORTANT]
-> Since AG Grid types are re-exported from this package, TypeScript may have
-> trouble resolving them. Set `"moduleResolution": "bundler"` in your
-> `tsconfig.json` to fix type-resolution issues.
+Keep `columnDefs`, callbacks, and derived themes stable with module-level constants or
+`useMemo`/`useCallback` when their values depend on component state.
 
-## Key Concepts
+## Exports and entry points
 
-| Concept | Description |
+| Import | Main exports |
 | --- | --- |
-| **`enableAgGrid`** | Registers the AG Grid Fusion module. Accepts an optional builder callback for theme, license, and module customization. |
-| **`useTheme`** | React hook that returns the active AG Grid `Theme` from the module system. |
-| **`fusionTheme`** | Default theme applying Equinor fonts and EDS accent colors on top of AG Grid Alpine. |
-| **`createTheme`** | Creates a new blank AG Grid theme for fully custom styling. |
+| `@equinor/fusion-framework-react-ag-grid` | `AgGridReact`, `AgGridReactProps`, `enableAgGrid`, `IAgGridProvider`, `fusionTheme`, `createTheme`, and `Theme`. |
+| `@equinor/fusion-framework-react-ag-grid/community` | All `ag-grid-community` exports, including `ColDef` and community modules. |
+| `@equinor/fusion-framework-react-ag-grid/enterprise` | All `ag-grid-enterprise` exports, including enterprise modules. Enterprise features require a license. |
+| `@equinor/fusion-framework-react-ag-grid/react` | All `ag-grid-react` exports. |
+| `@equinor/fusion-framework-react-ag-grid/themes` | `fusionTheme`, `createTheme`, `createThemeFromTheme`, and `Theme`. |
+| `@equinor/fusion-framework-react-ag-grid/testing` | `suppressAgGridLicenseBanner` for filtering the expected test banner. |
 
-## API Surface
+## Theme and module patterns
 
-### Main Entry Point (`@equinor/fusion-framework-react-ag-grid`)
+`fusionTheme` applies Fusion's EDS-oriented styling. The host must load
+`@equinor/eds-tokens/css/variables` for its CSS variables. When customizing the shared theme, use
+the `setTheme` callback on the module builder and EDS variables for colors.
 
-| Export | Kind | Description |
-| --- | --- | --- |
-| `AgGridReact` | Component | React wrapper for rendering an AG Grid instance. |
-| `AgGridReactProps` | Type | Props accepted by `AgGridReact`. |
-| `enableAgGrid` | Function | Registers the AG Grid module on a Fusion configurator. |
-| `IAgGridProvider` | Interface | Read-only provider exposing resolved license key and theme. |
-| `fusionTheme` | Constant | Pre-built EDS-based AG Grid theme. |
-| `createTheme` | Function | Creates a blank AG Grid theme. |
-| `Theme` | Type | AG Grid theme type. |
+For integrated charts, install `@equinor/fusion-framework-react-ag-charts` separately and combine
+`IntegratedChartsModule.with(AgChartsEnterpriseModule)`. See [theme, modules, and charts](./docs/themes-and-modules.md).
 
-### Community Entry Point (`@equinor/fusion-framework-react-ag-grid/community`)
+Use `/themes` when cloning a theme across package/module boundaries. `createThemeFromTheme` creates
+a copy with theme parts re-instantiated in the current AG Grid module context; this matters when a
+theme crosses host/application boundaries.
 
-Re-exports everything from `ag-grid-community` — column definitions, cell renderers, row models, events, and utilities.
-
-### Enterprise Entry Point (`@equinor/fusion-framework-react-ag-grid/enterprise`)
-
-Re-exports everything from `ag-grid-enterprise` — row grouping, tree data, server-side row model, Excel export, integrated charts, and more. Requires a valid license key.
-
-### React Entry Point (`@equinor/fusion-framework-react-ag-grid/react`)
-
-Re-exports everything from `ag-grid-react` — components, props, hooks, and utilities.
-
-### Themes Entry Point (`@equinor/fusion-framework-react-ag-grid/themes`)
-
-| Export | Kind | Description |
-| --- | --- | --- |
-| `fusionTheme` | Constant | Default Fusion/EDS AG Grid theme. |
-| `createTheme` | Function | Creates a blank theme. |
-| `createThemeFromTheme` | Function | Clones a theme across module boundaries (necessary due to AG Grid `instanceof` checks). |
-| `Theme` | Type | AG Grid theme type. |
-
-## Common Patterns
-
-### Customize the Global Theme
-
-Override theme parameters during module configuration:
-
-```ts
-enableAgGrid(configurator, (builder) => {
-  builder.setTheme((theme) => {
-    return theme.withParams({
-      headerTextColor: 'var(--eds-color-text-accent-strong)',
-      headerFontSize: 14,
-    });
-  });
-});
-```
-
-The default Fusion theme uses EDS CSS custom properties and inherits the page's
-colour scheme, so it follows EDS light and dark mode. The host must load
-`@equinor/eds-tokens/css/variables`. Use `var(--eds-color-…)` values in overrides
-rather than hard-coded colours or the deprecated `tokens` object, and keep
-`browserColorScheme` as `inherit`.
-
-> [!TIP]
-> AG Grid has a [theme builder](https://www.ag-grid.com/theme-builder/) for
-> previewing and generating custom theme parameters.
-
-### Override Theme per Grid Instance
-
-Use `useTheme` to get the base theme, then customize it for a specific grid:
-
-```tsx
-import { useTheme } from '@equinor/fusion-framework-react-ag-grid';
-import { AgGridReact } from '@equinor/fusion-framework-react-ag-grid';
-import { useMemo, useState } from 'react';
-
-const MyComponent = () => {
-  const baseTheme = useTheme();
-  const [hasError, setHasError] = useState(false);
-
-  const theme = useMemo(
-    () => baseTheme.withParams({ cellTextColor: hasError ? 'var(--eds-color-text-danger-subtle)' : undefined }),
-    [baseTheme, hasError],
-  );
-
-  return <AgGridReact theme={theme} /* ...other props */ />;
-};
-```
-
-### Use AG Grid Integrated Charts
-
-Install the separate charts package and register `IntegratedChartsModule`:
-
-```sh
-pnpm add @equinor/fusion-framework-react-ag-charts
-```
-
-```ts
-import { IntegratedChartsModule } from '@equinor/fusion-framework-react-ag-grid/enterprise';
-import { AgChartsEnterpriseModule } from '@equinor/fusion-framework-react-ag-charts/enterprise';
-
-enableAgGrid(configurator, (builder) => {
-  builder.addModule(IntegratedChartsModule.with(AgChartsEnterpriseModule));
-});
-```
+The test-only `/testing` helper returns a restore function. Keep that global `console.error` patch
+inside test setup and restore it during test teardown so other tests retain normal error reporting.
 
 > [!NOTE]
-> AG Charts is a standalone package since v35. See
-> [@equinor/fusion-framework-react-ag-charts](../ag-charts/README.md)
-> for standalone chart usage.
+> **For experts:** The package manages a shared AG Grid version and the Fusion module integration.
+> Do not import a second AG Grid copy directly into the same application.
 
-## Testing
+## FAQ
 
-Without a license key, AG Grid Enterprise logs a "License Key Not Found" banner through `console.error` on every grid mount. Call `suppressAgGridLicenseBanner` once from your test setup file to filter just that banner:
+### Does `useTheme` come from this package?
 
-```ts
-// src/test/setupTests.ts
-import { suppressAgGridLicenseBanner } from '@equinor/fusion-framework-react-ag-grid/testing';
+No. `useTheme` is not a public export of this package. Pass `fusionTheme` from the root export or
+provide a `Theme` using the documented module configuration.
 
-suppressAgGridLicenseBanner();
-```
+### Where do loading and error states belong?
 
-## Upgrade Guides
+In the component that fetches or receives rows. This package supplies the grid, not a query hook.
 
-### Upgrading to v35
+### Why should column definitions stay stable?
 
-**AG Charts separated**: Chart functionality moved to `@equinor/fusion-framework-react-ag-charts`.
+AG Grid reacts to prop identity changes. Keep definitions and callbacks stable unless you intend to
+update the grid configuration.
 
-```ts
-// Before (v34)
-import { AgChartsEnterpriseModule } from '@equinor/fusion-framework-react-ag-grid/enterprise';
+### How do tests suppress the missing-license banner?
 
-// After (v35)
-import { IntegratedChartsModule } from '@equinor/fusion-framework-react-ag-grid/enterprise';
-import { AgChartsEnterpriseModule } from '@equinor/fusion-framework-react-ag-charts/enterprise';
+Import and call `suppressAgGridLicenseBanner` once from
+`@equinor/fusion-framework-react-ag-grid/testing` in test setup.
 
-enableAgGrid(configurator, (builder) => {
-  builder.addModule(IntegratedChartsModule.with(AgChartsEnterpriseModule));
-});
-```
+## Further reading
 
-**Peer dependencies**: Update to `ag-grid-community` and `ag-grid-enterprise` >= 35.1.0.
-
-### Upgrading from v32 to v33
-
-Remove all previous references to `@equinor/fusion-react-ag-grid-styles`,
-`@ag-grid-community/*`, and `@ag-grid-enterprise/*` from your project
-dependencies. Only `@equinor/fusion-framework-react-ag-grid` should be installed.
+- [Themes, modules, integrated charts, and test setup](./docs/themes-and-modules.md)
+- [AG Grid integration upgrade notes](./docs/upgrading.md)
+- [AG Grid React documentation](https://www.ag-grid.com/react-data-grid/)

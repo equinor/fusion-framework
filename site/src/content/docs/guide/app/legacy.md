@@ -1,117 +1,78 @@
 ---
-title: Legacy
+title: Legacy integrations
+description: Understand the boundary between older Fusion applications and current framework apps.
 category: Guide
 tag:
-  - guide
   - legacy
+  - migration
   - routing
 ---
 
-:::danger Legacy packages
-__@eqiunor/fusion-api__ and __@eqiunor/fusion-components__ do not work well with __@equinor/fusion-framework__, since they are tightly couple with the __Project Portal__.
-When using the __@equinor/fusion-framework-cli__, these packages will not work at all!
-:::
+# Legacy Fusion app integrations
+
+Older applications may depend on `@equinor/fusion` APIs or the Project Portal runtime.
+Those assumptions do not automatically carry over to the Fusion Framework CLI, standalone
+hosts, or current framework module APIs. Treat compatibility adapters as migration
+boundaries, not as the recommended architecture for new applications.
 
 ```mermaid
 flowchart LR
-  Legacy[Project Portal<br/>@equinor/fusion] --> Bridge[createLegacyApp Bridge]
-  Bridge --> Modules[Fusion Framework Modules]
-  Modules --> Modern[Standalone App<br/>@equinor/fusion-framework-cli]
+  Legacy["Legacy Project Portal app"] --> Adapter["Deprecated app adapter"]
+  Adapter --> Modules["Fusion Framework app modules"]
+  Modules --> Modern["Current React app contract"]
+  Modern --> Host["Portal or development host"]
 ```
 
-:::warning Legacy Support
-During a grace period and for easing into the framework, applications (only works in __Project Portal__) can provide a render method to access the framework
+> [!WARNING]
+> **Legacy compatibility:** `createLegacyApp` is deprecated. Legacy APIs that are tightly
+> coupled to the Project Portal may not work in standalone CLI-hosted apps.
 
-```ts
-import { registerApp as registerLegacy } from '@equinor/fusion';
-import { createLegacyApp } from '@equinor/fusion-framework-react-app';
+## When to keep a legacy integration
 
-const AppComponent: React.ComponentType = () => { ... }
+Keep an adapter only while a migration is underway and the app still has a specific
+dependency on the older host. Before keeping it, identify which parts depend on:
 
-registerLegacy(
-  'my-app', 
-  {
-    /** note when providing render, application must handle routing */
-    render: createComponent(AppComponent, (configurator) => {...}),
-    AppComponent,
-  }
-);
-```
-:::
+- `@equinor/fusion` registration or history context;
+- a legacy React Router version;
+- portal-only services or rendering behavior.
 
+The current `@equinor/fusion-framework-react-app` package still lists `createLegacyApp` as a
+deprecated compatibility export. New apps should use its app render contract and the
+current `@equinor/fusion-framework-react-router` package instead.
 
-## React Router 5
+<ModuleBadge module="react/app" package="@equinor/fusion-framework-react-app" />
+<ModuleBadge module="modules/navigation" package="@equinor/fusion-framework-module-navigation" />
 
-For some apps, replacing `react-router` is a daunting task. 
-With this method the app will initialize modules and consume the framework.
+## Migration path
 
-- <ModuleBadge module="react/app" />
-- <ModuleBadge module="modules/navigation" />
+1. Replace portal-specific registration with the app render contract.
+2. Move framework capability setup into the app's configuration callback.
+3. Replace legacy router integration with the current router package, or retain manual
+   `RouteObject[]` routing with the documented router API.
+4. Validate app loading, navigation, authentication inheritance, and error states in the
+   development portal.
 
-### Legacy router
-```jsx
-import { createBrowserHistory } from 'history';
-import { useObservableSubscription } from '@equinor/fusion-observable/react';
-import { type NavigationModule } from '@equinor/fusion-framework-module-navigation';
+For manual route object patterns, see the [Legacy Router cookbook](/cookbooks/react-app-router-legacy/).
+For a current app scaffold, see [Getting started](/guide/app/getting-started/).
 
-/** this is only needed if your code uses `useHistory` from '@equinor/fusion'  */
-import { HistoryContext } from '@equinor/fusion';
+> [!NOTE]
+> **For experts:** Keep compatibility code at the application boundary and remove it once
+> the last legacy consumer is migrated. Do not spread deprecated provider or history
+> assumptions through new modules.
 
-/**
- * Create a legacy history object and connect to framework navigation 
- */ 
-const useLegacyHistory = () => {
-    const navigation = useAppModule<NavigationModule>('navigation');
-    const history = useMemo(() => {
-            return createBrowserHistory({basename: navigation.navigator.basename});
-        }, 
-        [createBrowserHistory, navigation]
-    );
+## FAQ
 
-    /** observe changes of framework navigation */
-    useObservableSubscription(navigation, useCallback((next) => {
-            /** stringify path, don't trust path`s are compatible */
-            history.replace([
-                next.path.pathname, 
-                next.path.hash, 
-                next.path.search
-            ].join(''));
-        }, [history])
-    );
+### Can I use `@equinor/fusion` packages with the current CLI?
 
-    return history;
-}
-export const LegacyRouter = (props: {children: React.ReactNode}) => {
-    const history = useLegacyHistory();
-    return (
-      <HistoryContext.Provider value={{ history }}>
-          <BrowserRouter>
-              <Router history={history}>
-                  {props.children}
-              </Router>
-          </BrowserRouter>
-      </HistoryContext.Provider>
-    );
-} 
-```
+Not reliably. Some older packages are coupled to Project Portal. Verify each dependency
+before using it in a standalone CLI-hosted app.
 
-### Register app
-```jsx
-import { registerApp } from '@equinor/fusion';
-import { createComponent } from '@equinor/fusion-framework-react-app';
-import { enableNavigation } from '@equinor/fusion-framework-module-navigation';
+### Is manual `RouteObject[]` routing itself deprecated?
 
-import { App } from './App';
-import { LegacyRouter } from './LegacyRouter';
+No. The legacy cookbook refers to the manual route-object approach as an alternative to the
+route DSL; it is separate from the deprecated `createLegacyApp` adapter.
 
-export const renderApp = createComponent(
-  <LegacyRouter>
-    <App />
-  </LegacyRouter>, 
-  (configurator, { env }) => {
-    enableNavigation(configurator, env.basename);
-  }
-);
+### What should a new application use?
 
-registerApp('my-app', { App, render });
-```
+Use `@equinor/fusion-framework-react-app` for a portal-loaded app and the current router
+package when client-side routing is needed.

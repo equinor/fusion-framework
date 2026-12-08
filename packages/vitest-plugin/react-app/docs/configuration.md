@@ -26,6 +26,10 @@ The default project registers `appTestVitePlugin()` and configures:
   Vitest's own mobile-sized default
 - Vite warmup for `src/**/*.{ts,tsx}` to discover lazy imports before tests run
 
+> [!TIP]
+> **For newcomers:** Start with `defineProject()` without options; it wires Browser Mode, the
+> Playwright provider, default test-file matching, and source warmup.
+
 ## Merge ordinary Vitest options
 
 Pass an object to deep-merge it with the defaults through Vite's `mergeConfig`:
@@ -48,8 +52,12 @@ for runner behavior rather than looking for Fusion-specific equivalents.
 
 ## Replace defaults deliberately
 
-Pass a function only when a deep merge cannot express the change. The function's return value
-replaces the defaults outright, so preserve every default the project still needs:
+Pass a function only when a deep merge cannot express the change.
+
+> [!WARNING]
+> A function passed to `defineProject` replaces the defaults outright. Spread the existing
+> `defaults` and `defaults.test` values when changing one option, or Browser Mode, provider, and
+> source warmup settings can be omitted unintentionally.
 
 ```ts
 import { defineProject } from '@equinor/fusion-framework-vitest-plugin-react-app/config';
@@ -108,5 +116,5 @@ Use `/test` when the app's own files should resolve automatically. Use `renderAp
 `configure`, or a parent `fusion` instance explicitly.
 
 - [`test` and app rendering](getting-started.md)
-- [Detailed rendering and fixture APIs](../README.md#renderapphook)
+- [Detailed rendering and fixture APIs](advanced.md#choose-a-rendering-api)
 - [Troubleshooting configuration](troubleshooting.md)

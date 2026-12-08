@@ -95,13 +95,43 @@ describe('preprocessMarkdown', () => {
     });
 
     expect(result).toContain('<aside class="callout callout-tip">');
-    expect(result).toContain('<p class="callout-title">Pro tip</p>');
+    expect(result).toContain('<span>Pro tip</span></p>');
     expect(result).toContain('(/fusion-framework/modules/http/docs/testing/)');
     expect(result).toContain('<aside class="callout callout-warning">');
     expect(result).toContain('data-tab-group="pkg"');
     expect(result).toContain('class="code-tab-btn is-active"');
     expect(result).toContain('<pre class="mermaid">graph TD; A--&gt;B;</pre>');
     expect(result).toContain('::: tip Inside fence should not transform');
+  });
+
+  it('promotes newcomer/expert GitHub alerts into stacked audience callouts and strips redundant prefixes', () => {
+    const repoRoot = createTempRepo();
+    const input = [
+      '> [!TIP]',
+      '> **For newcomers:** Start with a single plugin.',
+      '',
+      '> [!NOTE]',
+      '> **For experts:** Plugin order controls override precedence.',
+    ].join('\n');
+
+    const result = preprocessMarkdown(input, {
+      repoRoot,
+      base: '/fusion-framework/',
+      currentRoute: '/modules/feature-flag/module/',
+      currentFilePath: path.join(repoRoot, 'packages/modules/feature-flag/README.md'),
+      sourceRepoPath: 'packages/modules/feature-flag/README.md',
+      routeMaps,
+    });
+
+    expect(result).not.toContain('callout-pair');
+    expect(result).toContain('<aside class="callout callout-newcomer">');
+    expect(result).toContain('<span>For newcomers</span></p>');
+    expect(result).toContain('Start with a single plugin.');
+    expect(result).not.toContain('**For newcomers:**');
+    expect(result).toContain('<aside class="callout callout-expert">');
+    expect(result).toContain('<span>For experts</span></p>');
+    expect(result).toContain('Plugin order controls override precedence.');
+    expect(result).not.toContain('**For experts:**');
   });
 
   it('expands @[code] imports and <AgGridVersion /> from repository files', () => {

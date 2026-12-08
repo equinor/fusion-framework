@@ -1,131 +1,111 @@
 ---
-title: Intro
+title: Modules
+description: Learn how Fusion Framework modules compose host and application capabilities.
 category: Module
 tag:
   - core
+  - modules
+  - architecture
 ---
 
-## Concept
+# Fusion Framework modules
+
+Modules are the units of capability in Fusion Framework. A host configures and initializes
+the modules it needs, then exposes their typed providers to applications and React hooks.
+Core module behavior is framework-agnostic; React packages add context and hooks where
+appropriate.
 
 ```mermaid
 flowchart LR
-  subgraph Host["Host"]
-    App["App"]
-    Portal["Portal"]
-    App -. "AppComponent" .-> Portal
-  end
-
-  subgraph Runtime["Adapters"]
-    AppReact["framework-react-app"]
-    AppCore["framework-app"]
-    FWReact["framework-react"]
-    App --> AppReact --> AppCore
-    Portal --> FWReact
-    AppReact -. "ref" .-> FWReact
-  end
-
-  FW["fusion-framework<br/>(Configurator & Lifecycle)"]
-  FWReact -- "init" --> FW
-  AppCore -- "defaults" --> FW
-
-  subgraph Modules["Composable Modules"]
-    Ctx["context"]
-    Http["http"]
-    Auth["msal"]
-    AppMod["app"]
-    Event["event"]
-    Http -. "req" .-> Auth
-    AppMod -. "req" .-> Http
-  end
-
-  ReactMods["react-module-*<br/>(hooks & providers)"]
-
-  FW -- "configure / init" --> Modules
-  Modules -. "ref" .-> FW
-  AppReact --> ReactMods --> Modules
+  Host["Portal or app host"] --> Framework["@equinor/fusion-framework"]
+  Framework --> Configurator["ModulesConfigurator"]
+  Configurator --> Core["Framework modules"]
+  Core --> Providers["Initialized module providers"]
+  Providers --> React["@equinor/fusion-framework-react"]
+  React --> UI["React components and hooks"]
 ```
 
-### Framework (Fusion)
+## Framework host
 
 <ModuleBadge module="framework" package="@equinor/fusion-framework" />
 
-The provider initiates the framework, which means it configures and initializes the framework.
-When initializing sub modules (app) the framework is provided as an reference.
+The root framework creates and initializes the shared module graph. Portals and standalone
+hosts configure it; applications loaded by a portal generally use the host instance rather
+than bootstrapping another root.
 
-  - [module-event](event/)
-  - [module-http](http/)
-  - [module-msal](auth/msal/)
-  - [module-service-discovery](service-discovery/)
-  - [module-telemetry](telemetry/)
+Common host modules include:
 
-### App
+- [Authentication](./auth/) — browser MSAL and Node.js auth provider choices.
+- [HTTP clients](./http/) — named clients and request configuration.
+- [Service discovery](./service-discovery/) — runtime service endpoint resolution.
+- [Telemetry](./telemetry/) — diagnostics and telemetry integrations.
 
-<ModuleBadge module="app" />
+> [!TIP]
+> **For newcomers:** Configure the smallest module set that supports the feature you are
+> building. A module is enabled before it can be consumed through its provider or hook.
 
-An app can configure the default modules, but also add and configure additional modules.
+## Application host
 
-  - [module-app](app/)
-  - [module-event](event/)
-  - [module-http](http/)
-  - [module-msal](auth/msal/)
-  - [module-service-discovery](service-discovery/)
+<ModuleBadge module="react/app" package="@equinor/fusion-framework-react-app" />
 
-### Modules
-<ModuleBadge module="modules/module" package="@equinor/fusion-framework-module"/>
+An application has its own app-scoped modules while inheriting capabilities from the portal
+where available. See the [app module guide](./app/) and
+[app development guide](../guide/app/).
 
+## Module lifecycle
+
+<ModuleBadge module="modules/module" package="@equinor/fusion-framework-module" />
+
+`@equinor/fusion-framework-module` defines the module and provider contracts and
+`ModulesConfigurator` lifecycle orchestration:
 
 ```mermaid
 sequenceDiagram
-  title: Module Lifecycle
-  note right of initiator: Portal, App or a consumer of modules
-  initiator->>+initializer: initializeModules(modules, configCallback, ref?)
-  initializer->>+module: configure(ref?)
-  module->>-initializer: Configurator
-  note over initiator,initializer: When all modules provided have done the initial config,<br> provided callback is called for future configuration
-  initializer-->>initiator: configCallback(configurator, ref?)
-  opt
-    initializer-->>initiator: post-config
-  end
-  opt
-    initializer-->>module: post-config
-  end
-  initializer-->>+module: initialize({config, ref, awaitModule})
-  module->>-initializer: ModuleProvider
-  opt
-    initializer-->>initiator: post-initialize({instance, modules, ref})
-  end
-  opt
-    initializer-->>module: post-initialize({instance, modules, ref})
-  end
-  initializer->>-initiator: {Modules, dispose}
+  participant Host as "Portal, app, or consumer"
+  participant Configurator as "ModulesConfigurator"
+  participant Module as "Module"
+  participant Provider as "Module provider"
+  Host->>Configurator: Register modules and configuration
+  Configurator->>Module: configure
+  Module-->>Configurator: Configurator
+  Host->>Configurator: Apply host configuration
+  Configurator->>Module: initialize
+  Module-->>Configurator: Provider instance
+  Configurator-->>Host: Initialized module map
 ```
 
-#### Configure
+Configuration defines how each module will initialize. Initialization returns provider
+instances; dependent modules can request other providers through the module lifecycle
+contract. Disposal releases the resources owned by the initialized graph.
 
-When adding a module for initialization, the module could (most cases) create a configurator.
-A configurator is an instance of preset configuration that exposes interface which that initiator can configure.
+## React adapters
 
-#### Initialize
+<ModuleBadge module="react/framework" package="@equinor/fusion-framework-react" />
 
-When all configuration is done, the `initializer` will initialize provided modules.
-When the module has initialized it will return a provider interface for that module.
+<ModuleBadge module="react/app" package="@equinor/fusion-framework-react-app" />
 
-> if a module requires another module, the `initializer` will provide an async hook which the module
-> can await, this might throw a `ModuleNotProvidedError` or `TimeOutError`.
+React packages expose providers and hooks for consuming framework or app modules. Since
+initialization is asynchronous, use the documented loading and error boundaries rather than
+assuming every provider is immediately available.
 
+> [!NOTE]
+> **For experts:** Keep domain behavior in framework-agnostic modules. React adapters should
+> provide hooks and UI integration, not duplicate the module's runtime logic.
 
-### React
+## FAQ
 
-<ModuleBadge module="react/framework" package="@equinor/fusion-framework-react"/>
-<br>
-<ModuleBadge module="react/app" package="@equinor/fusion-framework-react-app"/>
+### Is a module the same as a plugin?
 
-> Since the framework is async, these modules requires [Suspense](https://reactjs.org/docs/react-api.html#reactsuspense).
-> Only React 17 or higher works with these modules
+No. Modules provide runtime capabilities and providers. Plugins add focused optional
+behavior to a host or module; see [Plugins](../plugins/).
 
-Modules have thin inter-opt modules for making it easier for developers to get started with React.
+### Should a React component register its own module?
 
-::: tip You never know what your boss gonna ask for tomorrow
-The framework is built on plain JavaScript (TypeScript), with the ideology that libraries are just flavours of the day.
-No core logic should exist in 3rd party libraries
-:::
+Usually no. Register modules in the host or app configuration callback, then consume their
+provider through the relevant React hooks.
+
+### Where should I find a module's exact API?
+
+Use the module's package README and API reference. This documentation site also includes
+focused guides for [auth](./auth/), [app loading](./app/), [context](./context/),
+[service discovery](./service-discovery/), and [widgets](./widget/).

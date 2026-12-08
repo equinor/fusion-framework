@@ -1,183 +1,60 @@
 ---
-title: Module Services
+title: Services module
+description: Create typed clients for Fusion platform APIs using the services module.
 category: Module
 tag:
-    - services
-    - http
-    - api
+  - services
+  - API
+  - HTTP
 ---
 
-<ModuleBadge module="modules/services" />
+<ModuleBadge module="modules/services" package="@equinor/fusion-framework-module-services" />
 
-## Configuration
+`@equinor/fusion-framework-module-services` provides typed clients for Fusion platform
+services. It uses the HTTP module for requests and can resolve named clients through
+service discovery.
 
-by default this module does not require any configuration if the Service discovery module is configured for the portal or the application.
-
-::: code-tabs
-@tab:active Basic
-
-```ts
-import { enableServices } from '@equinor/fusion-framework-module-services';
-export default (configurator: IAppConfigurator) => {
-    enableServices(configurator);
-};
+```mermaid
+flowchart LR
+  App["Application"] --> Services["@equinor/fusion-framework-module-services"]
+  Services --> Http["@equinor/fusion-framework-module-http"]
+  Http --> Discovery["Optional service discovery"]
+  Http --> Api["Fusion service endpoint"]
+  Services --> Types["Typed versioned API methods"]
 ```
 
-@tab Custom
+## Services module reference
 
-```ts
-import { configureServices } from '@equinor/fusion-framework-module-services';
-export default (configurator: IAppConfigurator) => {
-  configurator.addConfig(
-    configureServices(config => {
-      config.createClient(...);
-    })
-  )
-}
-```
+<!-- @include: @repo/packages/modules/services/README.md -->
 
-:::
+> [!TIP]
+> **For newcomers:** Create the service-specific API client from the services provider,
+> then call its typed methods. You normally do not construct raw endpoint URLs yourself.
 
-### HttpClient
+## Focused service guides
 
-::: warning createClient
-Only works if not `createClient` on the config object is overridden
-:::
+- [Bookmarks service API](./bookmarks.md) — bookmark metadata, payloads, and favourites.
+- [Context service API](./context.md) — retrieve and query context records.
 
-By default the module will first try to load a named client from the [HttpProvider](../http#configure).
+> [!NOTE]
+> **For experts:** The module's client resolution and service discovery are separate
+> concerns. The package README documents precedence, versions, response validation, and
+> error behavior.
 
-If no client is defined, the [Service Discovery Module](../service-discovery) will try to resolve the service.
+## FAQ
 
-## Usage
+### Do I need to enable service discovery?
 
-### Create client
+Not if the host already supplies a matching named HTTP client. Service discovery is an
+optional fallback for resolving services by name.
 
-```ts
-type createContextClient<TMethod extends keyof ClientMethod> = (
-  /** execution method, defaults to `json` */
-  method: TMethod
-): Promise<ApiServices<IHttpClient, TMethod>[TService]>
+### Does the module return promises or observables?
 
-type ClientMethod<T = unknown> = {
-    fetch: Promise<FetchResponse<T>>;
-    json: Promise<T>;
-    fetch$: StreamResponse<FetchResponse<T>>;
-    json$: StreamResponse<T>;
-};
-```
+The client method determines the result shape. The package supports promise-based methods
+such as `json` and observable methods such as `json$`; see the included reference for
+specific factory signatures.
 
-::: code-tabs#flow
+### Where are endpoint versions documented?
 
-@tab:active Async
-
-```ts
-const apiClient = await serviceProvider.createContextClient('json');
-const apiClient = await serviceProvider.createContextClient('fetch');
-```
-
-@tab Observable
-
-```ts
-const apiClient = await serviceProvider.createContextClient('json$');
-const apiClient = await serviceProvider.createContextClient('fetch$');
-```
-
-:::
-
-::: warning Fetch
-when using the fetch method on api client, you need to parse the response and set request headers for json
-:::
-
-### Execute api request
-
-```ts
-type ApiMethod<
-  TVersion extends string = keyof typeof ApiVersion,
-  /** defaults to type map provided version */
-  TResult = ApiFunctionResponse<TVersion>
->(
-    version: TVersion,
-    /** parameters for call function */
-    ...args: Parameters<ApiFunction<TVersion, TMethod, TClient, TResult>>
-): ApiFunctionResult<TVersion, TMethod, TResult>
-
-/**
- * @see context/get-context/client
- * @note data type if only for illustrting what the api client resolves the return type to be
- */
-const data_v1: ApiContextEntity_v1 = await apiClient.x.get('v1', { id: 'eee' });
-const data_v2: ApiContextEntity_v2 = await apiClient.x.get('v2', { id: 'eee' });
-
-/**
- * custom selector
- * @note the api method will resolve the return type from the selector
- */
-const data_v2: MyApiContextEntity_v3_beta = await apiClient.x.get(
-  'v2_beta',
-  { id: 'eee' },
-  selector: (x: FetchResponse<ApiContextEntity_v2>) => new MyApiContextEntity_v3_beta(x)
-);
-```
-
-## Advanced
-
-### client
-
-For service endpoints exposed, there is a client method for executing the request
-
-```ts
-/**
- * create a reusable function for api calls
- *
- * @template TVersion - version of the endpoint
- * @template TMethod - call method of the http client, defaults to json
- * @template TClient - IHttpClient which will execute the request
- */
-type Query =
-  <
-    TVersion extends string = keyof typeof ApiVersion,
-    TMethod extends keyof ClientMethod = keyof ClientMethod,
-    TClient extends IHttpClient = IHttpClient
-  >(
-    client: TClient,
-    version: TVersion,
-    method: TMethod = 'json' as TMethod
-  ) =>
-    /**
-     * @template T - return type from execution to the endpoint
-     */
-    <T = QueryContextResponse<TVersion>>(
-      args: QueryArgs<TVersion>,
-      init?: ClientRequestInit<TClient, T>
-    ): QueryResult<TVersion, TMethod, T>
-```
-
-#### example
-
-```ts
-import { getContext } from '@equinor/fusion-framework-module/service/context/get';
-const fn = await getContext(client, 'v1');
-const result = fn({ id: '123' });
-```
-
-### generate parameters
-
-Method for generating endpoint and arguments for service.
-
-```ts
-import { generateParameters } from '@equinor/fusion-framework-module/service/context/get';
-
-/** IHttpClient */
-const response = client.fetch(...generateParameters('v1', { id: '123' }));
-```
-
-### generate endpoint
-
-Method for generating endpoint for service
-
-```ts
-import { generateEndpoint } from '@equinor/fusion-framework-module/service/context/get';
-
-const endpoint = generateEndpoint('v1', { id: '123' });
-const response = await fetch(endpoint);
-```
+The canonical package README and service-specific API references describe available
+versions and typed request/response shapes.

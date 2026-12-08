@@ -44,6 +44,10 @@ tags: [onboarding]
 Article content in markdown.
 ```
 
+> [!TIP]
+> **For newcomers:** `slug` is the identifier passed to `openArticle(slug)`; keep it stable
+> when article links or tests depend on it.
+
 | Frontmatter | Required | Use |
 | --- | --- | --- |
 | `slug` | Yes | Identifier passed to `openArticle(slug)` |
@@ -104,6 +108,10 @@ whether they are configured or detected; configured help docs then log a warning
 served. A `help.mock.ts` with `serviceDiscovery: 'merge'` instead layers onto the help docs, for
 example to add middleware routes.
 
+> [!NOTE]
+> **For experts:** Use `serviceDiscovery: 'merge'` to add middleware routes without replacing
+> the help-doc-backed service; a normal `help.mock.ts` takes precedence over those docs.
+
 ## Set or turn off the docs folder
 
 Set the folder in `dev-server.config.ts`, next to the other mock-server settings. Relative paths
@@ -130,6 +138,10 @@ ffc mock-server --no-help-docs
 Precedence is `--help-docs` / `--no-help-docs`, then `mockServer.helpDocs`, then
 `mockServerPlugin({ helpDocs })`, then auto-detection. A configured folder must exist — the mock
 server fails at startup otherwise — but may start empty.
+
+> [!WARNING]
+> A configured but missing help-docs folder stops mock-server startup; auto-detection is the
+> best-effort option when the directory is not guaranteed to exist.
 
 On startup the mock server logs where articles come from:
 

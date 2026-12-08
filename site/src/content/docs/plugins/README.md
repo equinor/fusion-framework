@@ -1,5 +1,6 @@
 ---
 title: Plugins
+description: Use framework plugins to add focused optional behavior to a Fusion host.
 category: Plugin
 tag:
   - plugins
@@ -8,6 +9,14 @@ tag:
 ---
 
 Plugins extend an existing Fusion Framework host with behavior that is optional, targeted, and intent-driven.
+
+```mermaid
+flowchart LR
+  Host["Configured host"] --> Modules["Initialized framework modules"]
+  Host --> Plugin["Optional host plugin"]
+  Plugin --> Modules
+  Plugin --> Behavior["Focused integration behavior"]
+```
 
 Use this section when you need to answer questions like:
 
@@ -41,6 +50,10 @@ Plugins are useful because they:
 - Encapsulate one integration pattern behind a small enable/configure surface
 - Let portal authors express intent directly: enable this behavior, for this host, with these rules
 
+> [!TIP]
+> **For newcomers:** Use a plugin when a host should optionally add one focused behavior
+> on top of existing modules. Use a module when the framework needs a new core capability.
+
 ## Plugin Intent vs Module Intent
 
 Modules and plugins can both affect runtime behavior, but they communicate different intent.
@@ -69,3 +82,23 @@ keep the browser URL synchronized with the active app context.
 It does not replace the context module or navigation module. It composes them. The plugin observes app and context state, chooses the right URL adapter, and applies URL updates consistently for the portal host.
 
 That is a strong plugin fit because the intent is host-level behavior built on top of existing modules rather than a new foundational capability.
+
+> [!NOTE]
+> **For experts:** Keep plugin effects scoped and disposable. The plugin should compose with
+> existing module providers rather than duplicate their state or lifecycle.
+
+## FAQ
+
+### Should I add a module or a plugin?
+
+Add a module when consumers need a reusable provider-backed capability. Add a plugin when a
+host wants an optional workflow that composes existing capabilities.
+
+### Do plugins replace modules?
+
+No. Plugins typically depend on initialized modules and coordinate behavior across them.
+
+### Which plugin is included in this repository?
+
+The current plugin is `@equinor/fusion-framework-plugin-context-navigation`. See the
+[Context Navigation package](./context-navigation/) for its configuration and behavior.

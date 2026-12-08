@@ -1,66 +1,81 @@
 ---
 title: People components
+description: Display and select people in a Fusion Framework React application.
 category: Guide
 tag:
-    - how to
-    - basic
-    - app
-    - cookbooks
-    - people
+  - people
+  - React
+  - components
 ---
 
-There are a set of people components: avatar, card, list item and selector.
+# People components in a Fusion app
 
-## Installation
+The `@equinor/fusion-react-person` package provides React components for displaying and
+selecting people. The host portal supplies the person resolver, which lets components
+search for person records and retrieve profile photos without embedding service details in
+each app component.
+
+```mermaid
+flowchart LR
+  App["Fusion app"] --> Components["@equinor/fusion-react-person"]
+  Components --> Provider["Host PersonProvider"]
+  Provider --> People["People service"]
+  Provider --> Photos["Profile photos"]
+```
+
+## Install the package
 
 ```sh
-npm install @equinor/fusion-react-person
+pnpm add @equinor/fusion-react-person
 ```
 
-## Person Provider
+> [!TIP]
+> **For newcomers:** Start with `PersonAvatar` for display or `PersonSelect` for search and
+> selection. The host must provide the resolver used by these components.
 
-In order to use these components you need to have **PersonProvider** wrapper.
+## Browse the component examples
 
-```html
-<fwc-person-provider .resolver={resolver}>
-  <!-- will do default search -->
-  <fwc-person-search></fwc-person-search>
-  <fwc-person-provider .resolver={customResolver}>
-    <!-- only display person with title 'foobar', but images are resolved from parent provider -->
-    <fwc-person-search></fwc-person-search>
-  </fwc-person-provider>
-</fwc-person-provider>
-```
-```ts
-const controller: MainController;
-const resolver: PersonResolver = {
-  search: (args) => controller.search(args),
-  getPhoto: (args) => controller.getPhoto(args)
-}
-const customResolver: PersonResolver = {
-  search: (args) => controller.search(args).filter(x => x.title === 'foobar'),
-}
-```
+The people cookbook contains runnable examples for the avatar, card, list-item, and
+selector components:
 
-## Links
+- [People cookbook](/cookbooks/react-app-people/)
+- [Fusion React Components Storybook](https://equinor.github.io/fusion-react-components/?path=/docs/data-person)
+- [Fusion React Components source](https://github.com/equinor/fusion-react-components/tree/main/packages/person)
 
-- [Cookbook](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react-people)
-- [Storybook](https://equinor.github.io/fusion-react-components/?path=/docs/data-person)
-- [Fusion React Components People](https://github.com/equinor/fusion-react-components/tree/main/packages/person)
-- [Fusion Web Components People](https://github.com/equinor/fusion-web-components/tree/main/packages/person)
+### Avatar
 
-## Example code
-
-::: code-tabs
-@tab Avatar
 @[code](@cookbooks/app-react-people/src/pages/AvatarPage.tsx)
 
-@tab Card
+### Card
+
 @[code](@cookbooks/app-react-people/src/pages/CardPage.tsx)
 
-@tab ListItem
+### List item
+
 @[code](@cookbooks/app-react-people/src/pages/ListItemPage.tsx)
 
-@tab Selector
+### Selector
+
 @[code](@cookbooks/app-react-people/src/pages/SelectorPage.tsx)
-:::
+
+> [!NOTE]
+> **For experts:** The app component package does not own the people API client. Resolution
+> is an integration boundary supplied by the host; avoid constructing a second people
+> service client inside each widget.
+
+## FAQ
+
+### Where does person data come from?
+
+The portal host configures the `PersonProvider` resolver. The components request person
+data through that provider.
+
+### Can I use a person component in a standalone React app?
+
+Yes, if the app host supplies the provider and its resolver. Without that integration the
+components do not know how to query people or load photos.
+
+### Which identifier should I pass?
+
+Use the identifier supported by the component and the backing provider, such as an Azure ID
+or UPN. See the cookbook examples for how each component accepts person data.

@@ -2,6 +2,14 @@
 
 Make authenticated HTTP calls from your Fusion app using the framework-managed HTTP client.
 
+```mermaid
+flowchart TD
+    Config["Configure named HTTP client"] --> Module["Framework HTTP module"]
+    Module --> Hook["useHttpClient"]
+    Hook --> Request["Promise or observable request"]
+    Request --> UI["Loading, data, and error state"]
+```
+
 **Import:**
 
 ```ts
@@ -34,6 +42,9 @@ export const configure: AppModuleInitiator = (configurator) => {
   });
 };
 ```
+
+> [!IMPORTANT]
+> Configure each named client before rendering components that call `useHttpClient`; the hook resolves an existing client and throws when its key is missing.
 
 ## useHttpClient
 
@@ -77,6 +88,9 @@ const ItemList = () => {
   );
 };
 ```
+
+> [!WARNING]
+> This abbreviated example omits loading, error, and stale-response handling. Add those states before using a request like this in production UI.
 
 ### POST Data
 

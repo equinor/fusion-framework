@@ -6,6 +6,10 @@ Every `ModulesConfigurator` emits structured lifecycle events on its `event$` ob
 
 `configurator.event$` is an `Observable<ModuleEvent>`. It is backed by a `ReplaySubject` that buffers the last 100 events. This means a subscriber that attaches _after_ `initialize()` has already started will still receive all previously emitted events — useful for telemetry systems that connect late.
 
+> [!TIP]
+> **For newcomers:** Subscribe before `initialize()` to capture the full run; late
+> subscribers can replay only the most recent 100 events.
+
 ```typescript
 import { ModulesConfigurator } from '@equinor/fusion-framework-module';
 
@@ -95,6 +99,10 @@ configurator.event$.pipe(
 | `ModuleConfigurator.modules.disposed` | `debug` | Module dispose hooks have settled |
 
 The framework emits many `debug`-level events during normal operation. Filter to `info` and `error` in production telemetry to keep volume manageable.
+
+> [!NOTE]
+> **For experts:** The replay buffer is bounded, so it is useful for late attachment
+> but is not a durable lifecycle event store.
 
 ---
 

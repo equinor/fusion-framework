@@ -18,7 +18,8 @@ The main configuration APIs are:
 | One-off call to a specific base URL | `createClient({ baseUri })` | Useful for inline or temporary configuration |
 | One-off call to an absolute URL | `createClient('https://api.example.com')` | Useful when the URL itself is the configuration |
 
-> **Fusion app developers:** Higher-level frameworks like `@equinor/fusion-framework-app` can auto-register named clients from other sources (e.g. application config endpoints or service discovery) before your code runs. See the [`@equinor/fusion-framework-app` README](../../app/README.md) for details on how clients are registered at the app level and which source takes priority.
+> [!TIP]
+> **For newcomers:** `@equinor/fusion-framework-app` can register named clients from app config or service discovery; see its [README](../../app/README.md) for precedence rules.
 
 ## Quick Start
 
@@ -90,9 +91,8 @@ exposes the requested `scopes` (`error.scopes`) so callers do not need to parse 
 message. Token acquisition errors propagate unchanged. Import the exception from
 `@equinor/fusion-framework-module-http` or its `/errors` entry point.
 
-Migration: handle the rejection instead of relying on an anonymous request after failed
-authentication. For intentionally anonymous endpoints, use a client without `defaultScopes`
-and omit request scopes. Unscoped requests retain caller-supplied authorization headers.
+> [!WARNING]
+> Scoped requests reject when token acquisition fails; they do not fall back to anonymous requests. For intentionally anonymous endpoints, use a client without `defaultScopes` and omit request scopes.
 
 ## Direct Module Integration
 

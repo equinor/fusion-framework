@@ -11,8 +11,6 @@ This guide will help you get set up, understand the most important commands, and
 
 ```sh
 pnpm add -D @equinor/fusion-framework-cli
-# or
-npm install --save-dev @equinor/fusion-framework-cli
 ```
 
 ### Scaffold a New App (if supported)
@@ -85,9 +83,7 @@ export default defineAppConfig((env, args) => ({
 ### Start the Development Server
 
 ```sh
-pnpm fusion-framework-cli dev
-# or using the short alias
-ffc app dev
+pnpm exec ffc app dev
 ```
 
 ### Authentication
@@ -101,20 +97,18 @@ ffc app dev
 
 ```sh
 # Local development — launches interactive browser login
-pnpm fusion-framework-cli auth login
+pnpm exec ffc auth login
 ```
 
 ### 6. Build, Publish, and Upload Config
 
 ```sh
 # Publish and upload config in one command
-pnpm fusion-framework-cli publish --env <environment> --config
-# or using the short alias
-ffc app publish --env <environment> --config
+pnpm exec ffc app publish --env <environment> --config
 
 # Or separately
-pnpm fusion-framework-cli publish --env <environment>
-pnpm fusion-framework-cli app config --publish --env <environment>
+pnpm exec ffc app publish --env <environment>
+pnpm exec ffc app config --publish --env <environment>
 ```
 
 > **Tip:** For CI/CD and automation, prefer Azure OIDC with `azure/login`; `FUSION_TOKEN` remains an optional explicit override. See [Authentication](auth.md) for details.
@@ -125,7 +119,7 @@ pnpm fusion-framework-cli app config --publish --env <environment>
 
 ### For Development
 - **Node.js** (LTS recommended)
-- **pnpm** (or npm/yarn)
+- **pnpm**
 - A Fusion Framework app template or an existing project
 
 ### For Deployment
@@ -137,7 +131,7 @@ pnpm fusion-framework-cli app config --publish --env <environment>
 ## Troubleshooting & FAQ
 
 - **Node.js version error:** Ensure you are using a supported Node.js version (LTS recommended).
-- **Authentication issues:** Make sure you are logged in and have the correct permissions for publishing. Use `pnpm fusion-framework-cli auth login`.
+- **Authentication issues:** Make sure you are logged in and have the correct permissions for publishing. Use `pnpm exec ffc auth login`.
 - **Missing manifest/config:** Ensure `app.manifest.ts` and `app.config.ts` exist in your project root.
 - **Environment variables:** Use `.env` files or your CI/CD system to inject secrets and config values.
 - **Command help:** Run any command with `--help` for detailed usage and options.
@@ -307,7 +301,7 @@ jobs:
 ```
 
 > [!TIP]
-> see [setting-the-fusion-token-in-github](auth.md#setting-the-fusion-token-in-github) for adding `FUSION_TOKEN` to your environment
+> see [Authentication in GitHub Actions](auth.md#authentication-in-github-actions) for adding `FUSION_TOKEN` to your environment
 
 
 ### Example: Using Environment Variables in App Config
@@ -481,7 +475,7 @@ ffc app serve --mock
 > command does not own or start that process. Both `app dev` and `app serve` resolve the `local`
 > environment; pass explicit `--manifest` or `--config` paths when another file is needed. Mock
 > authentication signs in as `Test User` by default; see
-> [Generate a mock user and update `.env`](../../vite-plugins/spa/README.md#generate-a-mock-user-and-update-env)
+> [Configure mock authentication](../../vite-plugins/spa/docs/configuration.md#mock-authentication)
 > to customize identity claims and token scopes.
 
 ### Publish
@@ -674,9 +668,12 @@ ffc app pack
 pnpm fusion-framework-cli pack app.manifest.dev.ts --archive my-app.zip --output ./dist
 ```
 
-> [!NOTE] The `pack` command will also build your application before bundling. It bundles your application and all necessary files into an archive for deployment. If no manifest is provided, it will search for a default `app.manifest.[ts|js|json]` in the current directory.
+> [!NOTE]
+> **For experts:** The `pack` command builds your application before bundling it and searches for
+> `app.manifest.[ts|js|json]` in the current directory when no manifest is provided.
 >
-> Additionally, the `pack` command generates a `metadata.json` file alongside the archive. This file records the app name and version of the build, which can be useful for tracking and deployment automation.
+> It also generates a `metadata.json` file alongside the archive with the app name and build
+> version for tracking and deployment automation.
 
 ### Upload
 
@@ -744,7 +741,9 @@ pnpm fusion-framework-cli app tag preview --env prod --manifest app.manifest.pro
 pnpm fusion-framework-cli app tag latest --package my-app@1.2.3
 ```
 
-> [!TIP] You can roll back a release by tagging a previous build as `latest`. Simply run the tag command with the desired version to make it the active release for deployment.
+> [!TIP]
+> **For newcomers:** To roll back a release, tag a previously published build as `latest` to make
+> that version active for deployment.
 
 > [!NOTE]
 > - The `tag` command requires a published application version. You can specify the package name and version using `--package`, or let the CLI resolve them from your manifest file.

@@ -1,41 +1,65 @@
 ---
-title: Tips and Tricks
+title: App development tips
+description: Practical maintenance and quality checks for Fusion Framework applications.
 category: Guide
 tag:
-  - how to
-  - basic
   - app
+  - maintenance
+  - tooling
 ---
 
-## Keep packages up to-date
-Fusion Framework is a mono repo, which means all packages are built in relation. Normally this would not cause issue, but good practice is to have all framework packages on the same build.
+# App development tips
 
-![npm](https://img.shields.io/npm/v/npm-check-updates?label=npm-check-updates&style=for-the-badge)
+Keep a Fusion application easy to upgrade by making package versions, configuration, and
+module ownership explicit.
 
-install npm-check-updates globally
+## Keep Fusion Framework packages aligned
+
+Framework packages are released independently, but related packages in one application
+should be upgraded deliberately and validated together. Check available updates before
+changing dependency ranges:
+
 ```sh
-npm install -g npm-check-updates
+pnpm outdated
+pnpm update @equinor/fusion-framework-react-app
 ```
 
-update all packages related to Fusion Framework
-```sh
-ncu -i -f /fusion-framework/ -t latest
-```
+For another package, replace the package name with the exact dependency from your
+`package.json`. Review the release notes and run the app's tests after an update; do not
+blindly move every dependency to its latest version.
 
-## Linting code
+> [!TIP]
+> **For newcomers:** If a capability is already available in the portal, consume it from
+> the app instead of registering another host-level instance.
 
-- ![npm](https://img.shields.io/npm/v/eslint?label=eslint&style=for-the-badge)
-- ![npm](https://img.shields.io/npm/v/prettier?label=prettier&style=for-the-badge)
-- ![npm](https://img.shields.io/npm/v/typescript?label=typescript&style=for-the-badge)
+## Lint and format consistently
 
-::: tabs
+Use the repository's configured linter and formatter rather than mixing unrelated tool
+chains. See [Linting](/guide/linting/) for Biome and Fusion Lint setup.
 
-@tab React
+## Separate host and app responsibilities
 
-![npm](https://img.shields.io/npm/v/@equinor/eslint-config-fusion-react?label=@equinor/eslint-config-fusion-react&style=for-the-badge)
+- Put root framework and authentication setup in the portal host.
+- Keep app-specific modules in the app configuration callback.
+- Prefer a focused cookbook over copying an entire unrelated app.
+- Preserve explicit loading and error states when rendering asynchronous framework data.
 
-@tab POJ
+> [!NOTE]
+> **For experts:** Package alignment does not mean every dependency must use an identical
+> version. Follow each package's peer ranges and test the actual supported combination.
 
-![npm](https://img.shields.io/npm/v/@equinor/eslint-config-fusion?label=@equinor/eslint-config-fusion&style=for-the-badge)
+## FAQ
 
-:::
+### How do I check for package updates?
+
+Run `pnpm outdated`, review each candidate, then update the specific package with
+`pnpm update <package-name>`.
+
+### Should all Fusion packages always use the same version?
+
+No. Keep related framework packages compatible with their peer-dependency ranges and
+validate upgrades as a set; do not force version equality without a package contract.
+
+### Where are repository lint rules documented?
+
+See [Linting](/guide/linting/) and the generated app configuration.

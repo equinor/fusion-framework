@@ -48,6 +48,79 @@ const alertTitles: Readonly<Record<string, { kind: string; title: string }>> = {
   CAUTION: { kind: 'danger', title: 'Caution' },
 };
 
+const calloutIcons: Readonly<Record<string, string>> = {
+  newcomer:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><polygon points="10.8 5.2 9.2 9.2 5.2 10.8 6.8 6.8 10.8 5.2"/></svg>',
+  expert:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.75 1.75 5 8 8.25 14.25 5 8 1.75Z"/><path d="M1.75 8 8 11.25 14.25 8"/><path d="M1.75 11 8 14.25 14.25 11"/></svg>',
+  tip: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.75a4.25 4.25 0 0 0-2.5 7.68c.45.34.75.87.75 1.44v.38h3.5v-.38c0-.57.3-1.1.75-1.44A4.25 4.25 0 0 0 8 1.75Z"/><path d="M6.25 13.75h3.5"/></svg>',
+  info: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.5"/><circle cx="8" cy="4.75" r=".5" fill="currentColor" stroke="none"/></svg>',
+  important:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.75 1.75 3.5 9h4.25l-.5 5.25L12.5 7H8.25l.5-5.25Z"/></svg>',
+  warning:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.13 2.5a1 1 0 0 1 1.74 0l5.5 9.75a1 1 0 0 1-.87 1.5h-11a1 1 0 0 1-.87-1.5l5.5-9.75Z"/><path d="M8 6v3"/><circle cx="8" cy="11.25" r=".5" fill="currentColor" stroke="none"/></svg>',
+  danger:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5.25 1.75 10.75 1.75 14.25 5.25 14.25 10.75 10.75 14.25 5.25 14.25 1.75 10.75 1.75 5.25 5.25 1.75"/><path d="M8 5.25v3.25"/><circle cx="8" cy="10.75" r=".5" fill="currentColor" stroke="none"/></svg>',
+};
+
+const audienceCalloutPatterns: ReadonlyArray<{
+  pattern: RegExp;
+  kind: 'newcomer' | 'expert';
+  title: string;
+}> = [
+  { pattern: /^(\s*)\*\*For newcomers:\*\*\s*/i, kind: 'newcomer', title: 'For newcomers' },
+  { pattern: /^(\s*)\*\*For experts:\*\*\s*/i, kind: 'expert', title: 'For experts' },
+];
+
+/**
+ * Renders a styled callout block, promoting `**For newcomers:**` and `**For experts:**`
+ * GitHub alerts into dedicated audience callout cards without changing npm/GitHub Markdown.
+ * @param kind - Base callout variant (`tip`, `info`, `important`, `warning`, `danger`).
+ * @param title - Base callout heading text.
+ * @param rawBody - Raw Markdown body inside the callout.
+ * @param options - Current preprocessing context.
+ * @returns Rendered HTML block and resolved variant kind.
+ */
+const renderCalloutHtml = (
+  kind: string,
+  title: string,
+  rawBody: string,
+  options: PreprocessOptions,
+): { html: string; kind: string } => {
+  let resolvedKind = kind;
+  let resolvedTitle = title;
+  let body = rawBody;
+
+  for (const audience of audienceCalloutPatterns) {
+    if (audience.pattern.test(body)) {
+      resolvedKind = audience.kind;
+      resolvedTitle = audience.title;
+      body = body.replace(audience.pattern, '$1');
+      // Capitalize plain leading sentence word after stripping `**For newcomers:**` / `**For experts:**`.
+      body = body.replace(
+        /^(\s*)([a-z])/,
+        (_m, lead: string, ch: string) => `${lead}${ch.toUpperCase()}`,
+      );
+      break;
+    }
+  }
+
+  const processedBody = preprocessMarkdown(body, options);
+  const icon = calloutIcons[resolvedKind] ?? calloutIcons.info;
+  const html = [
+    `<aside class="callout callout-${resolvedKind}">`,
+    `<p class="callout-title"><span class="callout-icon" aria-hidden="true">${icon}</span><span>${escapeHtml(resolvedTitle)}</span></p>`,
+    '<div class="callout-body">',
+    '',
+    processedBody,
+    '',
+    '</div>',
+    '</aside>',
+  ].join('\n');
+
+  return { html, kind: resolvedKind };
+};
+
 /**
  * Escapes HTML special characters for safe embedding inside raw HTML blocks.
  * @param text - Plain text to escape.
@@ -408,10 +481,8 @@ export const preprocessMarkdown = (markdown: string, options: PreprocessOptions)
         output.push(renderTabsBlock(processedInner, groupId));
       } else {
         const title = customTitle || kind.charAt(0).toUpperCase() + kind.slice(1);
-        const processedBody = preprocessMarkdown(innerLines.join('\n'), options);
-        output.push(
-          `<aside class="callout callout-${kind}">\n<p class="callout-title">${escapeHtml(title)}</p>\n\n${processedBody}\n\n</aside>`,
-        );
+        const callout = renderCalloutHtml(kind, title, innerLines.join('\n'), options);
+        output.push(callout.html);
       }
       continue;
     }
@@ -425,10 +496,13 @@ export const preprocessMarkdown = (markdown: string, options: PreprocessOptions)
         i += 1;
         alertLines.push(rawLines[i].replace(/^>\s?/, ''));
       }
-      const processedBody = preprocessMarkdown(alertLines.join('\n'), options);
-      output.push(
-        `<aside class="callout callout-${alertInfo.kind}">\n<p class="callout-title">${escapeHtml(alertInfo.title)}</p>\n\n${processedBody}\n\n</aside>`,
+      const callout = renderCalloutHtml(
+        alertInfo.kind,
+        alertInfo.title,
+        alertLines.join('\n'),
+        options,
       );
+      output.push(callout.html);
       continue;
     }
 

@@ -1,155 +1,79 @@
 ---
-title: App
+title: App module
+description: Load and manage Fusion applications from a portal or other framework host.
 category: Module
 tag:
   - application
   - manifest
-  - application config
-  - application loading
-  - application module instance
+  - app loading
 ---
 
-<ModuleBadge module="modules/app" />
+<ModuleBadge module="modules/app" package="@equinor/fusion-framework-module-app" />
 
-This module purpose is:
-- [x] load application manifest.
-- [x] load application configuration.
-- [x] load application javascript bundle.
-- [x] keep track of current selected application
-
-> This module is mainly developed for helping portal for keeping track of selected application and loading of application.
-
-## Application instance
+`@equinor/fusion-framework-module-app` is the host-side module for discovering and loading
+Fusion applications. It resolves app manifests and configuration, imports the application
+script, tracks the active application, and coordinates its initialized modules.
 
 ```mermaid
-  sequenceDiagram
-  participant L as App Loader
-  participant P as App Provider
-  participant A as App Container
-  participant S as App Service
-  participant M as App
-  L->>+P: setCurrentApp(appKey)
-  P->>+A: createApp(appKey)
-  A->>-P: Application instance
-
-  Note over L,A: onCurrentAppChange
-  L->>+A: initialize()
-  par
-  A-->>+P: getManifest(appKey)
-  P->>+S: fetch manifest
-  S-->>-P: manifest
-  P->>-A: set current manifest
-  and
-    A-->>+P: getConfig(appKey)
-    A-->>+P: getConfig(appKey)
-    P->>+S: fetch config
-    S-->>-P: config
-    P->>-A: set current config
-  end
-  Note over A: loads javascript as soon as first manifest loaded
-  A-->>+P: getAppModule(manifest.entry)
-  P->>+S: import(entrypoint)
-  S-->>-P: javascript module
-  P->>-A: set current javascript module
-
-  Note over A: Emits as soon as manifest, config and script loaded
-  A-->>-L: Application ready
-
-  L->>+M: jsm.render(el, manifest, config)
-  M-->M: initialize modules
-  M-->+A: emit(onAppModulesLoaded)
-  A->-A: setAppModuleInstance(modules)
-  M-->-L: done
+sequenceDiagram
+  participant Host as "Portal host"
+  participant AppModule as "AppModuleProvider"
+  participant Service as "Fusion app service"
+  participant App as "Loaded application"
+  Host->>AppModule: setCurrentApp(appKey)
+  AppModule->>Service: Resolve manifest and config
+  Service-->>AppModule: Manifest and config
+  AppModule->>AppModule: Import app script
+  AppModule-->>Host: Initialize app
+  Host->>App: Mount app render function
 ```
 
-::: warning Initialize
-when calling `initialize`, it might emit multiple time, since manifest and config has cache.
+## App module reference
 
-__How to only use settle values__
-```ts
-// Observable
-app.initialize().pipe(last());
-// Async
-await lastValueFrom(app.initialize());
-```
-:::
+The canonical package README below describes `enableAppModule`, `AppModuleProvider`, the
+`App` lifecycle, configuration, typed failures, and testing. It is the source of truth for
+the current API.
 
-### Manifest
+<!-- @include: @repo/packages/modules/app/README.md -->
 
-Meta data description of application, loaded from the Fusion Application Store
+> [!TIP]
+> **For newcomers:** The portal enables this module to switch between applications. An
+> application loaded by the portal normally does not enable its own app loader.
 
-### Config
-Configuration for the application
+## Lifecycle and event sources
 
+The source-backed examples below show the framework and app event definitions and the
+development portal's app loader:
 
-### Script Modules
-
-imported javascript script modules
-
-### Instance
-
-Collection of initialized modules of the application
-
-## Configuration
-
-::: code-tabs
-
-@tab simple
-
-```ts
-export const configure = (configurator) => {
-  enableAppModule(configurator);
-}
-```
-
-@tab custom
-
-```ts
-
-const manifestMapper = (value: any): AppManifest => {
-  const { appKey, name, entry, version } = value;
-  return { appKey, name, entry, version };
-}
-
-export const configure = (configurator) => {
-  enableAppModule(configurator, async(builder) => {
-    const httpProvider = await builder.requireInstance('http');
-    const appClient = httpProvider.createClient('app-api-client');
-
-    builder.setAppClient(() => {
-      /** callback for fetching an applications */
-      getAppManifest: ({ appKey: string }) => appClient.json$(
-        `/api/app/${appKey}`,
-        { selector: async(x) => manifestMapper(await res.json()) }
-      ),
-
-      /** callback for fetching all applications */
-      getAppManifests: () => appClient.json$(
-        `/api/apps`,
-        { selector: async(x) => (await res.json()).map(manifestMapper) }
-      ),
-
-      /** callback for fetching application config */
-      getAppConfig:  ({ appKey: string }) => appClient.json$(
-        `/api/app/${appKey}/config`,
-      ),
-    });
-  });
-}
-```
-:::
-
-## Events
+### Framework app events
 
 @[code](@packages/modules/app/src/events.ts)
 
-### App
+### App instance events
 
 @[code](@packages/modules/app/src/app/events.ts)
 
-## Examples
-
-### Apploader
+### Development portal loader
 
 @[code](@packages/dev-portal/src/AppLoader.tsx)
 
+> [!NOTE]
+> **For experts:** The module is designed around one active application at a time. Use the
+> widget module for independently loaded UI that must coexist with the active app.
+
+## FAQ
+
+### Does this module render React components?
+
+No. It loads an app script and coordinates its lifecycle. The loaded app owns its render
+function; see [App development](../../guide/app/).
+
+### Can multiple apps be active at once?
+
+The module manages one current app. Use the widget module when multiple independently
+rendered UI units need to coexist.
+
+### Which package should app code import?
+
+App code uses `@equinor/fusion-framework-react-app`. The host uses
+`@equinor/fusion-framework-module-app` to load and manage apps.

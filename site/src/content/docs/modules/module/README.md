@@ -14,7 +14,7 @@ Core module system for Fusion Framework. This package defines the contracts, bas
 A Fusion application is assembled from **modules**. Each module owns a slice of runtime capability — an HTTP client, an auth provider, a context selector — and exposes it through a typed **provider** instance. The **`ModulesConfigurator`** drives the lifecycle that wires modules together: configure → initialize → plugin → dispose.
 
 ```mermaid
-graph TD
+flowchart TD
     Consumer["Application / Framework"]
     Configurator["ModulesConfigurator"]
     ModA["Module A - e.g. http"]
@@ -37,6 +37,10 @@ graph TD
 ```sh
 pnpm add @equinor/fusion-framework-module
 ```
+
+> [!TIP]
+> **For newcomers:** A module describes how a capability is configured and initialized; a
+> provider is the live instance that consumers use after initialization.
 
 ## Quick Start
 
@@ -101,7 +105,7 @@ console.log(modules.greeter.greet('World')); // Hello, World!
 | Export | Kind | Description |
 |---|---|---|
 | `Module` | type | Interface describing a module's structure and lifecycle hooks |
-| `AnyModule` | type | `Module<any, any, any, any>` — used for generic constraints |
+| `AnyModule` | type | Generic module constraint used where a module's concrete types are not yet known |
 | `ModulesConfigurator` | class | Orchestrates configure → initialize → plugin → dispose for a set of modules |
 | `IModulesConfigurator` | interface | Public contract for the modules configurator |
 | `IModuleConfigurator` | interface | Descriptor for registering a single module with lifecycle hooks |
@@ -140,3 +144,31 @@ console.log(modules.greeter.greet('World')); // Hello, World!
 | `FrameworkPluginRegistration` | type | Plugin return type: teardown or `undefined` |
 | `FrameworkPlugin` | interface | Named plugin callback returned by `createPlugin` |
 | `FrameworkPluginInitializer` | type | Developer-facing callback signature used by `createPlugin` |
+
+> [!NOTE]
+> **For experts:** `ModulesConfigurator` owns orchestration and dependency resolution. Keep
+> module configuration declarative and defer provider access until the initialization
+> lifecycle makes dependencies available.
+
+## FAQ
+
+### When should I create a new module?
+
+Create one when a reusable runtime capability needs a typed configuration/provider
+boundary. Host-specific optional behavior may fit better as a plugin.
+
+### When can a module require another provider?
+
+During the supported initialization phases, use the lifecycle's dependency-resolution
+callbacks such as `requireInstance`. Do not capture another provider before the module
+graph has initialized.
+
+### How is a provider cleaned up?
+
+The configurator owns module disposal. Implement module/provider teardown for subscriptions
+and resources the module itself created.
+
+### Where are advanced lifecycle details documented?
+
+See the linked concepts, lifecycle, authoring, configuration, dependency, plugin, events,
+and common-mistakes guides above.

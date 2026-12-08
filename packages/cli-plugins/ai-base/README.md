@@ -1,158 +1,131 @@
 # @equinor/fusion-framework-cli-plugin-ai-base
 
-> [!CAUTION]
-> **Internal base package** — not intended for direct consumption.
-> Use the higher-level AI CLI plugins (`ai-chat`, `ai-index`) instead.
+`@equinor/fusion-framework-cli-plugin-ai-base` provides shared options,
+configuration loading, and Fusion AI framework initialization for Fusion CLI
+AI plugins. It is intended for plugin authors; app developers should install
+the higher-level `ai-chat` or `ai-index` plugin.
 
-Shared utilities, option definitions, and framework bootstrapping for the
-Fusion Framework AI CLI plugins. Every AI sub-command in the Fusion CLI
-inherits its Commander options, Zod validation, and framework initialisation
-logic from this package.
+## AI command lifecycle
 
-## Who should use this
-
-Authors of **new Fusion CLI AI plugins** that need the same Fusion service
-discovery options and framework setup that the existing plugins share. If you
-are building a Fusion application, use the published CLI plugins directly.
-
-## Quick start
-
-### 1. Add the dependency
-
-```jsonc
-// package.json (monorepo)
-{
-  "dependencies": {
-    "@equinor/fusion-framework-cli-plugin-ai-base": "workspace:*"
-  }
-}
+```mermaid
+flowchart LR
+  CLI["Fusion CLI"] --> Plugin["AI plugin command"]
+  Plugin --> Options["Shared options and validation"]
+  Options --> Bootstrap["setupFramework"]
+  Bootstrap --> Identity["Azure Identity or explicit token"]
+  Bootstrap --> Discovery["Fusion service discovery"]
+  Discovery --> AI["Fusion AI module"]
+  AI --> Handler["Plugin command action"]
 ```
 
-### 2. Create a sub-command with AI options
+## Install
+
+Plugin authors can add the package as a development dependency while building
+a CLI extension:
+
+```sh
+pnpm add -D @equinor/fusion-framework-cli-plugin-ai-base
+```
+
+It has a peer dependency on `@equinor/fusion-framework-cli`.
+
+## Quick start for plugin authors
 
 ```ts
 import { createCommand } from 'commander';
 import {
-  withOptions,
-  type AiOptions,
-} from '@equinor/fusion-framework-cli-plugin-ai-base/command-options';
-import {
   registerAiPlugin,
   setupFramework,
 } from '@equinor/fusion-framework-cli-plugin-ai-base';
+import {
+  withOptions,
+  type AiOptions,
+} from '@equinor/fusion-framework-cli-plugin-ai-base/command-options';
 
-const myCommand = createCommand('my-task')
-  .description('Run my custom AI task');
+const command = withOptions(createCommand('inspect'), { includeChat: true });
 
-// Attach core auth + chat + embedding options and pre-action validation
-withOptions(myCommand, { includeChat: true, includeEmbedding: true });
-
-myCommand.action(async (options: AiOptions) => {
+command.action(async (options: AiOptions) => {
   const framework = await setupFramework(options);
-  // use framework.ai …
+  if (!options.chatModel) {
+    throw new Error('Chat model is required for this command.');
+  }
+  const model = framework.ai.useModel(options.chatModel);
+  // Use the Fusion AI model in the command's task.
 });
 
-// Register under `fusion-cli ai my-task`
-export const register = (program: Command) =>
-  registerAiPlugin(program, myCommand);
+export const register = (program: import('commander').Command): void => {
+  registerAiPlugin(program, command);
+};
 ```
 
-### 3. Load a configuration file (optional)
+The shared registration helper places the command under the CLI's `ai`
+command group. `withOptions` always adds environment, token, identity, and
+debug options. Set `includeChat`, `includeEmbedding`, or `includeSearch` to
+add and validate `--chat-model`, `--embed-model`, or `--index-name`.
 
-```ts
-import { loadFusionAIConfig } from '@equinor/fusion-framework-cli-plugin-ai-base';
+> [!TIP]
+> **For newcomers:** install the AI command plugin you need. This base package
+> is a building block, not a standalone CLI command.
 
-// fusion-ai.config.ts — export a default configuration object
-export default { includes: ['./src/**/*.ts'] };
+## Options and defaults
 
-// at runtime
-const config = await loadFusionAIConfig('fusion-ai.config', {
-  baseDir: process.cwd(),
-});
-```
+| Option | Environment variable | Default | When present |
+| --- | --- | --- | --- |
+| `--env <env>` | `FUSION_ENV` | `ci` | Always |
+| `--token <token>` | `FUSION_TOKEN` | Not set | Always |
+| `--tenant-id <id>` | `FUSION_TENANT_ID` | Fusion tenant | Always |
+| `--client-id <id>` | `FUSION_CLIENT_ID` | Fusion CLI client | Always |
+| `-d, --debug` | `RUNNER_DEBUG` | `false` | Always |
+| `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-5.1-chat` | `includeChat` |
+| `--embed-model <name>` | `FUSION_AI_EMBED_MODEL` | `text-embedding-3-large` | `includeEmbedding` |
+| `--index-name <name>` | `FUSION_AI_INDEX_NAME` | Not set | `includeSearch` |
 
-## Export map
+With no explicit token, `setupFramework` uses Azure Identity's
+`DefaultAzureCredential`. Configure the relevant Azure Identity credential
+provider in CI; `--token` and `FUSION_TOKEN` supply an explicit bearer token.
 
-The package exposes two entry points:
+## Public entry points
 
-| Entry point | Import path | Purpose |
-|---|---|---|
-| Main | `@equinor/fusion-framework-cli-plugin-ai-base` | Framework setup, plugin registration, config loading |
-| Command options | `@equinor/fusion-framework-cli-plugin-ai-base/command-options` | Commander option definitions, Zod schema, types |
+| Import path | Exports |
+| --- | --- |
+| `@equinor/fusion-framework-cli-plugin-ai-base` | `setupFramework`, `registerAiPlugin`, `loadFusionAIConfig`, `configureFusionAI`, `FrameworkInstance`, `FusionAIConfig`, `LoadFusionAIConfigOptions` |
+| `@equinor/fusion-framework-cli-plugin-ai-base/command-options` | `withOptions`, `options`, `AiOptionsSchema`, `AiOptionsType`, `AiOptions` |
 
-### Main entry point (`.`)
+`loadFusionAIConfig` tries `.ts`, `.mjs`, `.js`, and `.json` extensions by
+default. It accepts a configuration object or a synchronous/asynchronous
+factory. `configureFusionAI` types the factory for a plugin's configuration.
 
-| Export | Kind | Description |
-|---|---|---|
-| `setupFramework` | function | Initialise the Fusion Framework with AI module, MSAL auth, and service discovery |
-| `registerAiPlugin` | function | Register a Commander sub-command under the shared `ai` command group |
-| `loadFusionAIConfig` | function | Locate and import a `fusion-ai.config.{ts,mjs,js,json}` file |
-| `configureFusionAI` | function | Type-safe factory for writing configuration files |
-| `FrameworkInstance` | type | Initialised framework with the AI module |
-| `FusionAIConfig` | interface | Base configuration shape (extend for custom fields) |
-| `LoadFusionAIConfigOptions` | interface | Options for `loadFusionAIConfig` (base dir, extensions) |
+> [!NOTE]
+> **For experts:** `withOptions` adds common Commander options and conditional
+> model/index options; `setupFramework` initializes the AI module and resolves
+> the `ai` service through Fusion service discovery.
 
-### Command options entry point (`./command-options`)
+## FAQ
 
-| Export | Kind | Description |
-|---|---|---|
-| `withOptions` | function | Attach AI options and pre-action validation to a Commander command |
-| `options` | object | All Commander `Option` instances as a single record |
-| `AiOptionsSchema` | Zod schema | Runtime validation for the AI options object |
-| `AiOptionsType` | type | Inferred type from `AiOptionsSchema` |
-| `AiOptions` | interface | Hand-authored TypeScript interface for the options |
+### Should an application import this package?
 
-## Environment variables
+Usually not. Install the relevant AI CLI plugin; that plugin depends on this
+package and owns its command workflow.
 
-Every CLI flag has an environment-variable fallback, so plugins work in CI
-without explicit flags.
+### Which options does `withOptions` add?
 
-| Flag | Environment variable | Required | Default |
-|---|---|---|---|
-| `--env` | `FUSION_ENV` | No | `ci` |
-| `--token` | `FUSION_TOKEN` | No | — (MSAL interactive login) |
-| `--tenant-id` | `FUSION_TENANT_ID` | No | Equinor default |
-| `--client-id` | `FUSION_CLIENT_ID` | No | Fusion CLI default |
-| `--chat-model` | `FUSION_AI_CHAT_MODEL` | When chat is enabled | `gpt-5.1-chat` |
-| `--embed-model` | `FUSION_AI_EMBED_MODEL` | When embedding is enabled | `text-embedding-3-large` |
-| `--index-name` | `FUSION_AI_INDEX_NAME` | When search is enabled | — |
+It always adds `--env`, `--token`, `--tenant-id`, `--client-id`, and
+`-d, --debug`. Model and index options depend on the feature flags passed to
+`withOptions`.
 
-## Key concepts
+### How does authentication work in CI?
 
-### Selective option inclusion
+`setupFramework` uses Azure Identity's `DefaultAzureCredential` unless an
+explicit token is provided. Configure an ambient credential, such as the
+identity provided by the CI job.
 
-`withOptions` accepts an `args` object with three boolean flags — `includeChat`,
-`includeEmbedding`, and `includeSearch` — that control which options (and which
-pre-action validation rules) are attached. Only include what your command needs.
+### Where does configuration load from?
 
-### Pre-action validation
+`loadFusionAIConfig` resolves paths from `baseDir`, defaulting to the current
+working directory; `fusion-ai.config` is the usual default path.
 
-`withOptions` registers a Commander `preAction` hook that validates required
-options before the action handler runs. If a required option is missing or
-empty the hook throws `InvalidOptionArgumentError` with a descriptive message
-that includes the corresponding environment variable name.
+## Further reading
 
-### Framework bootstrap
-
-`setupFramework` creates a Fusion Framework instance with MSAL authentication,
-service discovery, and the AI module. It registers strategy-based model, embed,
-and index providers resolved through Fusion's AI service. The returned
-`FrameworkInstance` is ready for downstream use.
-
-## Consuming plugins
-
-Changes to this package affect every AI CLI plugin:
-
-- `@equinor/fusion-framework-cli-plugin-ai-chat`
-- `@equinor/fusion-framework-cli-plugin-ai-index`
-
-Coordinate updates carefully and create changesets for any consumer-visible
-change.
-
-## Development
-
-```sh
-pnpm build        # type-check (no bundling)
-pnpm test         # run Vitest suite
-```
-
+- [Shared options and framework bootstrap](./docs/options-and-bootstrap.md)
+- [AI chat plugin](../ai-chat/README.md)
+- [AI index plugin](../ai-index/README.md)

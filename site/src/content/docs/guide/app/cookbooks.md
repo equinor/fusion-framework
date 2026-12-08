@@ -1,74 +1,65 @@
 ---
-title: Cookbooks
+title: App cookbooks
+description: Choose and run focused Fusion Framework examples for application development.
 category: Guide
 tag:
-  - how to
-  - basic
   - app
   - cookbooks
+  - examples
 ---
+
+# App cookbooks
+
+Fusion Framework cookbooks are small, runnable examples for a specific feature or
+integration. They are useful for learning an API, checking how modules compose, and
+validating a pattern before adapting it to an application.
 
 ```mermaid
 flowchart LR
-  Clone[Clone Monorepo] --> Build["pnpm i + pnpm build:packages"]
-  Build --> Recipe["cd cookbooks/app-react"]
-  Recipe --> Dev["pnpm dev · Dev Portal"]
+  Feature["Choose a feature"] --> Cookbook["Open matching cookbook"]
+  Cookbook --> Source["Inspect config and source"]
+  Source --> Run["Run in the local dev portal"]
+  Run --> Adapt["Adapt the smallest relevant pattern"]
 ```
 
-As we develop features in Fusion Framework, we also develop Cookbooks to test and show examples of these new features. We believe that there are no __template to rule em all__, secondly it takes a lot of effort to
-maintain such templates (which the user scraps anyway). Therefor we try to show practical small example of usage in these cookbooks _(we encourage developers to submit cookbooks if they find use cases which we have not covered)_.
+> [!TIP]
+> **For newcomers:** Start with [Basic React App](/cookbooks/react-app-basic/), then pick one
+> feature cookbook. Avoid copying a whole example when only one integration is relevant.
 
-> a future dream would be to run these cookbooks in a code playground, so developers could interactively test out different scenarios
+## Run a cookbook from the repository
 
-
-::: code-tabs
-
-@tab https
+Clone the monorepo, build its workspace packages, then start the cookbook from its folder:
 
 ```sh
 git clone https://github.com/equinor/fusion-framework.git
-```
-@tab:active ssh
-
-```sh
-git clone git@github.com:equinor/fusion-framework.git
-```
-@tab GitHub CLI
-
-```sh
-gh repo clone equinor/fusion-framework
-```
-
-:::
-
-
-```sh
-# install and build fusion framework
-pnpm i
+cd fusion-framework
+pnpm install
 pnpm build:packages
 cd cookbooks/app-react
 pnpm dev
-# follow link to http://localhost:3000/apps/app-react
 ```
 
-:::
+Follow the development-server URL printed in the terminal. The
+[cookbook index](/cookbooks/) lists all README-backed examples and focused router test
+recipes.
 
-::: tabs
+> [!NOTE]
+> **For experts:** Cookbooks are tested, versioned examples, not normative API contracts.
+> Check the exported package API and release version when adapting them.
 
-@tab:active React
-- [a simple plain react app](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react)
-- [an application with react router 6](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react-router)
-- [an application with context](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react-context)
-- [an application with bookmark](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react-bookmark)
-- [an application with AG-grid](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react-ag-grid)
-- [an application with Context](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react-context)
-- [an application with Context error](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react-context-custom-error)
-- [an application with custom module](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react-custom-modules)
-- [an application with custom module](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react-feature-flag)
-- [an application with custom module](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react-msal)
-- [an application with custom module](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react-people)
+## FAQ
 
-@tab Vanilla
-- [a plain application](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-vanilla)
-:::
+### Should I use a cookbook as a starter template?
 
+Only if its scope matches your app. Cookbooks intentionally demonstrate one pattern; use
+the CLI template for a general application scaffold.
+
+### Do I need the monorepo clone to run an example?
+
+The repository instructions above assume a clone so workspace dependencies are available.
+For a new project, use the [CLI application workflow](/guide/app/getting-started/).
+
+### How do I find the source for an example?
+
+Each cookbook page links to a README-backed route; the source lives in its corresponding
+`cookbooks/<name>/` directory.

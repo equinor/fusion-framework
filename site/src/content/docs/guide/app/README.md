@@ -1,31 +1,61 @@
 ---
-title: Introduction
+title: App development
+description: Understand how Fusion applications are configured, hosted, and composed from framework modules.
+category: Guide
+tag:
+  - app
+  - React
+  - modules
 ---
+
+# App development
+
+Fusion Framework applications are independently built features loaded by a portal host.
+The host provides shared framework services such as authentication and service discovery;
+the application registers only the modules and behavior it needs.
 
 ```mermaid
 flowchart LR
-  Host[Portal Host / Dev Server] --> Config[config.ts · AppModuleInitiator]
-  Config --> Modules[Opt-in Modules<br/>HTTP · Context · Navigation · Roles]
-  Modules --> App[App.tsx · React Hooks]
+  Host["Portal or development host"] --> AppAdapter["@equinor/fusion-framework-react-app"]
+  AppAdapter --> Config["Application config callback"]
+  Config --> Modules["Opt-in framework modules"]
+  AppAdapter --> ReactApp["React application"]
+  ReactApp --> Hooks["App-scoped hooks"]
 ```
 
-Fusion Framework is a collection of libraries for helping developers create applications for the Fusion eco-system.
+> [!TIP]
+> **For newcomers:** Start with [Getting started](./getting-started.md), then use the
+> [cookbooks](./cookbooks.md) to find a focused working example.
 
-:::tip develop once, run anywhere
-Our vision is to provide an framework which is the foundation for all applications and portals within the eco system.
-:::
+## Choose a guide
 
-Our philosophy is to create small stand-alone modules which the developers can use in portals and application. [read more about modules](../../modules/)
+- [Getting started](./getting-started.md) — scaffold and run a minimal application.
+- [Cookbooks](./cookbooks.md) — runnable examples organized by feature.
+- [Feature flags](./feature-flag.md) — configure and consume app-level flags.
+- [People components](./people.md) — use person search and display components.
+- [Widgets](./widget.md) — load a widget into an app or host.
+- [Legacy integrations](./legacy.md) — understand migration boundaries.
 
-## Diagnose failures and slow operations
+> [!NOTE]
+> **For experts:** The portal owns the root `@equinor/fusion-framework` instance.
+> `@equinor/fusion-framework-react-app` initializes an app-scoped module graph and reuses
+> host capabilities where available; do not treat an app as a second portal.
 
-Use the [Aspire troubleshooting cookbook](../../cookbooks/react-app-dev-server-telemetry.md)
-to inspect safe operational logs, duration records and available browser request traces
-without configuring an app-owned exporter. The standalone dashboard is optional;
-ordinary app development does not require Docker or Aspire.
+## FAQ
 
-See the [operational telemetry reference](../../modules/telemetry/operational-telemetry.md)
-for module coverage, filtering, privacy and known correlation limits.
+### Does every app configure authentication?
+
+No. An app hosted by Fusion normally inherits the portal's `auth` module. See
+[Authentication](../../modules/auth/README.md) for standalone hosts and provider choices.
+
+### Which package bootstraps a React app?
+
+Use `@equinor/fusion-framework-react-app` for a micro-frontend app loaded by a portal. Use
+`@equinor/fusion-framework-react` when building the React host itself.
+
+### Where do modules fit?
+
+Modules provide capabilities such as HTTP, context, navigation, and feature flags. The app
+configuration callback registers the app-specific modules before rendering.
 
 <!-- @include: @repo/packages/react/app/README.md -->
- 

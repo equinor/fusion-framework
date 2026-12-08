@@ -2,10 +2,17 @@
 
 Apply the Fusion-managed AG Grid theme to your `<AgGridReact>` instance.
 
+```mermaid
+flowchart TD
+    Config["App configurator enables AG Grid"] --> Module["App AG Grid module"]
+    Module --> Hook["useTheme from app theme entry point"]
+    Hook --> Grid["AgGridReact with Fusion theme"]
+```
+
 **Import:**
 
 ```ts
-import { useTheme } from '@equinor/fusion-framework-react-ag-grid';
+import { useTheme } from '@equinor/fusion-framework-react-app/ag-grid/theme';
 ```
 
 ## Overview
@@ -46,8 +53,8 @@ export const configure = (configurator) => {
 ### Apply Theme to AgGridReact
 
 ```tsx
-import { useTheme } from '@equinor/fusion-framework-react-ag-grid';
-import { AgGridReact } from '@equinor/fusion-framework-react-ag-grid';
+import { useTheme } from '@equinor/fusion-framework-react-app/ag-grid/theme';
+import { AgGridReact } from '@equinor/fusion-framework-react-app/ag-grid';
 
 const MyGrid = ({ rowData, columnDefs }) => {
   const theme = useTheme();

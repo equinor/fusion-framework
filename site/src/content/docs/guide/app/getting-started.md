@@ -1,277 +1,112 @@
 ---
-title: Getting started
+title: Get started with a Fusion app
+description: Scaffold, configure, and run a React application with Fusion Framework.
 category: Guide
 tag:
   - how to
   - basic
   - app
+  - React
 ---
 
-## Requirement
+# Get started with a Fusion app
 
-- [React 17+](https://reactjs.org/)
+A Fusion app is a React micro-frontend mounted by a portal or local development host.
+`@equinor/fusion-framework-react-app` provides the app render contract and app-scoped module
+hooks; the host supplies shared framework services.
 
-## Setup
+```mermaid
+flowchart LR
+  Scaffold["CLI scaffolds app"] --> Configure["config.ts registers app modules"]
+  Configure --> Render["renderApp creates render entry"]
+  Render --> Host["Portal or dev portal mounts app"]
+  Host --> Hooks["React components consume app modules"]
+```
 
-### CLI
+## Prerequisites
 
-<ModuleBadge module="cli" />
+- Node.js supported by the selected Fusion Framework CLI release.
+- [pnpm](https://pnpm.io/) enabled through Corepack or installed for your environment.
+- A React 18 or React 19 application workspace.
+
+## Scaffold and run
+
+Install the CLI in the workspace where you create the app, scaffold the React template, and
+start the generated dev server:
 
 ```sh
-npm i -D '@equinor/fusion-framework-cli'
+pnpm add -D @equinor/fusion-framework-cli
+pnpm fusion-framework-cli app create my-app --template react-app
+cd my-app
+pnpm install
+pnpm dev
 ```
 
-### Frameowork
+The local development server hosts the app in the Fusion development portal. To start from
+an existing app, install the app integration with `pnpm add
+@equinor/fusion-framework-react-app` and follow the same render/configuration contract.
 
-<ModuleBadge module="react/app" />
+> [!TIP]
+> **For newcomers:** The portal is the host. Your app exports a render function and a
+> configuration callback; start with the CLI scaffold rather than assembling the host
+> runtime yourself.
 
-```sh
-npm i -D '@equinor/fusion-framework-react-app'
-```
+## Understand the app entry point
 
-### Typescript
+The minimal structure has three responsibilities:
 
-::: code-tabs
-@tab tsconfig.json
-```json
-{
-  "compilerOptions": {
-    "rootDir": "src",
-    "jsx": "react-jsx",
-    "module": "ES2022",
-    "target": "ES6",
-    "moduleResolution": "node",
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
-    "lib": [
-      "esnext",
-      "dom",
-      "dom.iterable"
-    ],
-  }
-}
-``` 
-:::
+1. `src/index.ts` exports the render function created by `renderApp`.
+2. `src/config.ts` registers and configures app-level modules.
+3. `src/App.tsx` contains the React UI.
 
+The cookbook source below is kept as a live example so the imports and config stay aligned
+with a runnable app:
 
+### Entry point
 
-## Configuration
-
-[📚 Read more about configuration of modules](../../modules/README.md)
-
-```ts
-/** config.ts */
-import type { AppModuleInitiator } from '@equinor/fusion-framework-react-app';
-export const configure: AppModuleInitiator = async (configurator, { fusion, env }) => {
-  ...
-};
-```
-
-### Application Config
-
-When the application renders, the portal will load configuration from `app service`
-
-::: code-tabs
-
-@tab src/config.ts
-
-```ts
-import type { AppModuleInitiator } from '@equinor/fusion-framework-react-app';
-
-import { enableContext } from '@equinor/fusion-framework-module-context';
-
-export const configure: AppModuleInitiator = (configurator) => {
-  // enable context and set contextType
-    enableContext(configurator, async (builder) => {
-        builder.setContextType(['projectMaster']); 
-    });
-
-    // configure framework loglevel
-    configurator.logger.level = 0;
-};
-
-export default configure;
-```
-
-@tab app.config.ts
-
-```ts
-import { defineAppConfig } from '@equinor/fusion-framework-cli/app';
-export default defineAppConfig((_nev, { base }) =>
-    return {
-        environment: {
-           foo: 'foobar',
-        },
-        endpoints: {
-            api: {
-                url: 'https://foo.bars',
-                scopes: ['myscope/.default']
-            },
-        },
-    },
-);
-
-```
-
-:::
-
-#### Environment variables
-
-To access the environment variables in the application, use the hook `useAppEnvironmentVariables` from `@equinor/fusion-framework-react-app`.
-
-```ts
-import { useAppEnvironmentVariables } from '@equinor/fusion-framework-react-app';
-
-type AppEnvironmentVariables = {
-  API_URL: string;
-  API_SCOPE: string;
-}
-
-const MyComponent = () => {
-  const env = useAppEnvironmentVariables<AppEnvironmentVariables>();
-  console.log(env); // { API_URL: 'https://foo.bar', API_SCOPE: 'c5161f15-9930-4cfc-b233-e9dfc5f8ad82/.default' }
-}
-```
-
-> [!INFO]
-> The `useAppEnvironmentVariables` hook consumes asyncronous data from the app service.
-> In theory the value should always be available, since loaded during configuration.
->
-> There will be a future module which manages application state, where during the configuration the 
-> desired environment variables can be picked.
-
-## Creating Application
-
-### Main
 @[code](@cookbooks/app-react/src/index.ts)
 
+### Module configuration
 
-### Config
 @[code](@cookbooks/app-react/src/config.ts)
 
-### Component
+### React component
+
 @[code](@cookbooks/app-react/src/App.tsx)
 
+## Add framework capabilities
 
-## Basic features
+Configure only capabilities your app needs. For example, an app can add a context module,
+named HTTP client, navigation, or feature flags. Use the dedicated guides for current module
+contracts:
 
-### Use http client
+- [Module overview](/modules/)
+- [Context module](/modules/context/)
+- [Service discovery](/modules/service-discovery/)
+- [Feature flags](/guide/app/feature-flag/)
+- [Authentication](/modules/auth/)
 
-upload this config to the application admin under `configs`
-> in the future the `config.endpoint` attribute in app admin will support scopes
+The app's `useAppEnvironmentVariables` hook reads the environment configuration supplied by
+the app service. Consult the package API documentation included in the
+[React app reference](/guide/app/) for its asynchronous state shape.
 
-[read more about authentication](docs/msal.md)
+> [!NOTE]
+> **For experts:** `@equinor/fusion-framework-react-app` targets the app module scope.
+> Root framework configuration belongs to a host using `@equinor/fusion-framework`.
 
-```json
-// config.ENV.json
-{
-  "services": {
-    "myApi": {
-      "baseUri": "https://foo.bar",
-      "defaultScopes": "c5161f15-9930-4cfc-b233-e9dfc5f8ad82/.default"
-    }
-  }
-}
-```
+## FAQ
 
-configure application to create a http client based on dynamic config from app service
-```ts
-// config.ts
-export const configure: AppModuleInitiator = (configurator, { env }) => {
-  const endpointApi = env.config?.getEndpoint('myApi');
-  configurator.configureHttpClient('myApi', {
-      baseUri: endpointApi?.url,
-      defaultScopes: endpointApi?.scopes,
-  });
-  // ... other config setting
-```
+### Does the app call `init` on the framework?
 
-create a util hook for accessing custom http client
-```ts
-// useMyApi.ts
-import { useModule } from '@equinor/fusion-framework-react-app';
-import { useHttpClient } from '@equinor/fusion-framework-react-app/http';
-import type { IHttpClient } from '@equinor/fusion-framework-react-app/http';
+No. A portal host initializes the root framework. The app's exported render function uses
+the app adapter to initialize its own app-scoped modules.
 
-export const useFooClient = (): IHttpClient => {
-  const httpProvider = useModule('http');
-  return useHttpClient('useMyApi');
-}
-```
+### Should I add `@equinor/fusion-framework-react` to every app?
 
-### Use service discovery
+No. That package is for React hosts. A portal-loaded app generally depends on
+`@equinor/fusion-framework-react-app`.
 
-enable usage of service clients from service discovery
+### Where should authentication be configured?
 
-[see available services](../../modules/service-discovery/)
-
-[see http module](../../modules/http/)
-
-```ts
-export const configure = (configurator) => {
-  /** enable usage of fusion portal api service  */
-  await configurator.useFrameworkServiceClient('portal');
-}
-```
-
-### Enable routing
-Enable routing in application
-
-[read more about navigation](../../modules/navigation/README.md)
-
-```ts
-import { enableNavigation } from '@equinor/fusion-framework-module-navigation';
-export const configure = (configurator, { env: { basename } }) => {
-  enableNavigation(configurator, basename);
-}
-```
-
-### Enable context
-
-[read more about context](../../modules/context/README.md)
-
-::: code-tabs
-@tab simple
-```ts
-import { enableNavigation } from '@equinor/fusion-framework-module-context';
-export const configure = (configurator) => enableContext(configurator);
-```
-
-@tab advance
-```ts
-import { enableNavigation } from '@equinor/fusion-framework-module-context';
-export const configure = (configurator) => {
-   enableContext(configurator, (builder) => {
-        builder.setContextType(['project']);
-        builder.setContextFilter((items) => {
-            return items.filter(item => item.title.match(/a/));
-        });
-   });
-}
-```
-:::
-
-### Enable Ag Grid
-
-Enable license key when deployed to portal
-
-[read more about Ag Grid](../../modules/ag-grid/README.md)
-
-```ts
-import { enableAgGrid } from '@equinor/fusion-framework-module-navigation';
-export const configure = (configurator) => enableAgGrid(configurator);
-```
-
-### Using Bookmarks
-
-To enable bookmark for an application there are only one tinges needed. If the bookmark is enabled on in your portal. A function to capture the applications state is needed. The `currentBookmark` will be updated when ever the bookmark changes, and all navigation will be handled by parent application / portal.
-
-[read more about Bookmarks](../../modules/bookmark/README.md)
-
-```ts
-import { useCurrentBookmark } from '@equinor/fusion-framework-react-app/bookmark';
-
-const currentBookmark = useCurrentBookmark(
-    useCallback(() => someApplicationState, [someApplicationState])
-);
-```
+Configure it in the root host. Hosted apps normally reuse the host provider; see the
+[authentication guide](/modules/auth/).

@@ -1,140 +1,108 @@
 ---
 title: Cookbooks
+description: Runnable Fusion Framework examples for applications, modules, routing, testing, and portals.
+category: Guide
+tag:
+  - cookbooks
+  - examples
 ---
 
-# Cookbooks
+# Fusion Framework cookbooks
 
-Welcome to the Fusion Framework cookbooks! These example applications demonstrate how to use the framework and its modules in real-world scenarios.
+Cookbooks are runnable examples that demonstrate a single integration or workflow. Use them
+to understand the smallest working pattern, then adapt the relevant configuration and
+components to your application. Cookbook pages are generated from the README routes in
+`site/src/lib/docs-manifest.ts`.
 
-## What are Cookbooks?
+```mermaid
+flowchart LR
+  Task["Choose a feature"] --> Recipe["Open a focused cookbook"]
+  Recipe --> Read["Read the README and source"]
+  Read --> Adapt["Adapt config and components"]
+  Adapt --> Test["Run and validate in the dev portal"]
+```
 
-Cookbooks are **complete, working examples** that show you how to implement specific features or patterns with the Fusion Framework. They serve multiple purposes:
+## React application cookbooks
 
-- **Learning Resources** - Understand how to use framework features through working examples
-- **Reference Implementations** - See best practices for common use cases and patterns
-- **Starting Templates** - Use them as a foundation for your own applications
-- **Integration Tests** - Validate that framework components work together correctly
+| Cookbook | Focus |
+|---|---|
+| [Basic React App](/cookbooks/react-app-basic/) | App entry point and minimal configuration |
+| [MSAL Authentication](/cookbooks/react-app-msal/) | Browser authentication with MSAL |
+| [AG Grid](/cookbooks/react-app-ag-grid/) | Data tables and AG Grid integration |
+| [App Loader](/cookbooks/react-app-apploader/) | Loading another application |
+| [Static Assets](/cookbooks/react-app-assets/) | Managing and loading app assets |
+| [Bookmarks](/cookbooks/react-app-bookmark/) | Save and restore app state |
+| [Advanced Bookmarks](/cookbooks/react-app-bookmark-advanced/) | Bookmark state across routes |
+| [Charts](/cookbooks/react-app-charts/) | Chart integration |
+| [Context](/cookbooks/react-app-context/) | Selecting and consuming Fusion context |
+| [Custom Context Errors](/cookbooks/react-app-context-custom-error/) | Handling context resolution errors |
+| [Development Server Telemetry](/cookbooks/react-app-dev-server-telemetry/) | Inspecting local operational telemetry |
+| [Environment Variables](/cookbooks/react-app-environment-variables/) | App environment configuration |
+| [Feature Flags](/cookbooks/react-app-feature-flag/) | Defining and consuming flags |
+| [Mock Server with Playwright](/cookbooks/react-app-mock-playwright/) | End-to-end tests against `ffc mock-server` |
+| [Custom Modules](/cookbooks/react-app-module/) | Creating and registering a module |
+| [People Service](/cookbooks/react-app-people/) | People lookup and person components |
+| [Roles](/cookbooks/react-app-roles/) | Access checks and claimable roles |
+| [Router](/cookbooks/react-app-router/) | File-based routing and route tests |
+| [Legacy Router](/cookbooks/react-app-router-legacy/) | Manual `RouteObject[]` routing |
+| [Settings](/cookbooks/react-app-settings/) | Per-application settings |
+| [State](/cookbooks/react-app-state/) | Persistent and synchronized app state |
+| [Styling](/cookbooks/react-app-styling/) | Theme-based styling |
 
-::: tip Keep it simple
-Cookbooks follow the [KISS principle](https://en.wikipedia.org/wiki/KISS_principle) - they contain only the necessary code to demonstrate a specific scenario with clear, helpful comments.
-:::
+The router cookbook also has focused recipes for
+[creating route props](/cookbooks/react-app-router/create-route-props/),
+[testing with an API mock](/cookbooks/react-app-router/test-with-api-mock/), and
+[testing with a router](/cookbooks/react-app-router/test-with-router/).
 
-## Available Cookbooks
+> [!TIP]
+> **For newcomers:** Start with [Basic React App](/cookbooks/react-app-basic/), then choose
+> one feature-specific recipe. Each cookbook is an example, not a universal starter template.
 
-### React Applications
+## Portal and non-React cookbooks
 
-Our React cookbooks demonstrate how to build applications using the Fusion Framework with React:
+- [Vanilla JavaScript](/cookbooks/app-vanilla/) — use Fusion Framework without React.
+- [Portal](/cookbooks/app-portal/) — understand the portal render contract.
+- [POC Portal](/cookbooks/poc-portal/) — explore a portal with framework integration.
+- [Portal Analytics](/cookbooks/portal-analytics/) — add analytics to a portal.
 
-- **[Basic React App](react-app-basic.md)** - Foundation for React applications
-- **[MSAL Authentication](react-app-msal.md)** - Microsoft Authentication Library (MSAL v4) integration with Azure AD
-- **[AG Grid](react-app-ag-grid.md)** - Data tables and grids integration
-- **[App Loader](react-app-apploader.md)** - Application loading patterns and strategies
-- **[Assets](react-app-assets.md)** - Static asset management and loading
-- **[Bookmarks](react-app-bookmark.md)** - Bookmark functionality with persistence
-- **[Advanced Bookmarks](react-app-bookmark-advanced.md)** - Multi-page bookmark features with routing
-- **[Charts](react-app-charts.md)** - Data visualization and chart components
-- **[Context](react-app-context.md)** - Shared context usage patterns
-- **[Custom Error Handling](react-app-context-custom-error.md)** - Error boundaries and custom error contexts
-- **[Environment Variables](react-app-environment-variables.md)** - Configuration management with environment variables
-- **[Feature Flags](react-app-feature-flag.md)** - Feature toggle implementation
-- **[Custom Modules](react-app-module.md)** - Creating and integrating custom modules
-- **[Mock Server with Playwright](react-app-mock-playwright.md)** - End-to-end tests against `ffc mock-server`
-- **[People Service](react-app-people.md)** - People search and person component integration
-- **[Roles](react-app-roles.md)** - Required access checks, role assignment views, and claimable-role activation
-- **[Router](react-app-router.md)** - Client-side routing and navigation
-- **[Legacy Router](react-app-router-legacy.md)** - Manual `RouteObject[]` routing and route error boundaries
-- **[Settings](react-app-settings.md)** - Application settings management
-- **[State](react-app-state.md)** - Persistent, cross-component state with `useAppState`, including CouchDB replication
-- **[Styling](react-app-styling.md)** - Theme-based CSS-in-JS styling with `@equinor/fusion-react-styles`
+## Run a cookbook from the repository
 
-### Other Examples
+Cookbooks in this repository share workspace dependencies. From a clone of the
+`equinor/fusion-framework` repository:
 
-- **[Vanilla JavaScript](app-vanilla.md)** - Framework usage without React
-- **[Portal](app-portal.md)** - Portal framework demonstration
-- **[Portal analytics](portal-analytics.md)** - Portal framework with analytics module demonstration
-- **[PoC Portal](poc-portal.md)** - Portal proof of concept and development patterns
-
-## Getting Started
-
-To run any cookbook:
-
-```bash
-# From repository root run
-pnpm i
-
+```sh
+pnpm install
 pnpm build:packages
-
-# Navigate to the cookbook directory
-cd cookbooks/app-react-msal
-
-# Start the development server
+cd cookbooks/app-react
 pnpm dev
 ```
 
-Most cookbooks run on `http://localhost:3000` by default. Check the terminal output for the exact URL.
+The dev server prints the local URL. For a published app scaffold instead, start with the
+[CLI application guide](/cli/docs/application/) and the [app getting-started guide](../guide/app/getting-started.md).
 
-## Using Cookbooks in Your Projects
+> [!NOTE]
+> **For experts:** Treat examples as versioned integration evidence. Check each cookbook's
+> `package.json` and source before copying assumptions about framework versions or peer
+> dependencies.
 
-### As Learning Examples
+## FAQ
 
-Each cookbook focuses on a specific feature or pattern. Browse the code to understand how the framework is used:
+### Are cookbooks production-ready templates?
 
-1. Check the main `App.tsx` component
-2. Review the `config.ts` for framework configuration
-3. Examine the `package.json` for dependencies
-4. Read the cookbook-specific README for detailed explanations
+They are runnable reference examples, but each focuses on one problem. Review its
+assumptions and package versions before using it as a production starting point.
 
-### As Starting Templates
+### Why are some cookbook URLs not Markdown filenames?
 
-To start a new project from a cookbook:
+README-backed cookbook pages use the stable slugs declared in
+`site/src/lib/docs-manifest.ts`, for example `/cookbooks/react-app-basic/`.
 
-```bash
-# Copy an existing cookbook as your template
-cp -r cookbooks/app-react-my-feature cookbooks/my-new-app
+### Which router test should I use?
 
-# Update package.json with your app name
-# Update configuration files as needed
-```
+Use route props for a page that only needs loader data, a router fixture for components that
+use router hooks, and the API-mock fixture when the loader's HTTP behavior matters.
 
-### Finding the Right Cookbook
+### How do I add an example?
 
-- **New to Fusion Framework?** Start with the basic React app cookbook
-- **Need authentication?** Check the MSAL cookbook
-- **Building a data table?** Look at the AG Grid cookbook
-- **Adding routing?** See the Router cookbook
-
-## Cookbook Structure
-
-A typical cookbook follows this structure:
-
-```
-cookbooks/your-cookbook/
-├── src/
-│   ├── index.ts          # Application entry point
-│   ├── App.tsx           # Main React component
-│   ├── config.ts         # Framework configuration
-│   └── ...               # Feature-specific files
-├── package.json          # Package configuration
-├── tsconfig.json         # TypeScript configuration
-├── README.md             # Cookbook documentation
-└── app.config.ts         # App manifest (optional)
-```
-
-## Contributing Cookbooks
-
-Have an example that would help others? Check out our [Cookbook Contribution Guide](../contributing/cookbooks.md) for:
-
-- Best practices for creating cookbooks
-- Code quality standards
-- Documentation requirements
-- How to submit new cookbooks
-
-## Need Help?
-
-- **Questions?** Check existing issues or create a new discussion
-- **Bugs?** Open an issue with detailed reproduction steps
-- **Confused about a pattern?** Review the related module documentation
-
----
-
-Happy cooking! 🍳
+Follow the [cookbook contribution guide](/contributing/cookbooks/), then add its README
+route to the docs manifest.

@@ -5,6 +5,13 @@ The `@equinor/fusion-framework-react-app/routing` entry point re-exports the ful
 DSL, all React Router hooks, and types — so you can import everything from a single package without
 adding `@equinor/fusion-framework-react-router` as a direct dependency.
 
+```mermaid
+flowchart TD
+    Config["Enable Fusion navigation"] --> Routes["Route tree or file-route DSL"]
+    Routes --> Router["Fusion Router"]
+    Router --> Loaders["Loaders, actions, and route components"]
+```
+
 ## Installation
 
 `@equinor/fusion-framework-react-router` is an **optional peer dependency**. Install it alongside the app package:

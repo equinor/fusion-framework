@@ -14,8 +14,10 @@ ffc create app my-awesome-app --template basic
 That's it! We'll handle the rest and have you coding in no time. 🎉
 
 
-> [!NOTE]
-> You can also get started by using the [GitHub template](https://github.com/new?owner=equinor&template_name=fusion-app-template&template_owner=equinor) or see the [source code](https://github.com/equinor/fusion-app-template) directly.
+> [!TIP]
+> **For newcomers:** If you prefer starting in GitHub, use the
+> [Fusion app template](https://github.com/new?owner=equinor&template_name=fusion-app-template&template_owner=equinor)
+> or browse its [source code](https://github.com/equinor/fusion-app-template).
 
 
 ## 🎉 What You Get
@@ -130,6 +132,11 @@ Both templates are production-ready and come with all the Fusion Framework magic
 ### Common Issues
 
 **Directory Already Exists**
+
+> [!CAUTION]
+> `--clean` removes the existing target directory. Check the directory path and preserve any files
+> you need before using it.
+
 ```bash
 # Use --clean to remove existing directory
 ffc create app my-app --clean
