@@ -101,7 +101,7 @@
     "test": "vitest"
   },
   "dependencies": {
-    "@azure/monitor-opentelemetry-exporter": "1.0.0-beta.47",
+    "@azure/monitor-opentelemetry-exporter": "1.0.0-beta.48",
     "@equinor/fusion-framework-dev-portal": "workspace:*",
     "@equinor/fusion-framework-dev-server": "workspace:*",
     "@equinor/fusion-framework-module-azure-identity": "workspace:*",
