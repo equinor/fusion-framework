@@ -23,7 +23,8 @@ first column.
 | `ReactiveObservable` | Deprecated alias for `FlowSubject`; use `FlowSubject` in new code. |
 | `createReducer` | Build an Immer-backed reducer with the case-reducer builder. |
 | `ActionReducerMapBuilder` | Builder class used by `createReducer`. |
-| `createState` | Combine action definitions, a reducer, `FlowSubject`, and bound `dispatch` methods. |
+| `createSlice` | Define a pure, reusable state blueprint with namespaced actions, Immer reducer, `extraReducers`, `selectors`, and typed `flows` (`.on`, `.effect`, `.addFlow`). |
+| `createState` | Combine action definitions, a reducer, `FlowSubject`, and bound `dispatch` methods, or instantiate a `Slice` with bound observable `selectors` and teardown-managed flows. |
 | `createAction` | Create a typed action creator. |
 | `createAsyncAction` | Create request, success, and failure action creators. |
 | `actionMapper` | Bind action creators to a subject as dispatch functions. |
@@ -48,7 +49,7 @@ first column.
 | Observables | `Observable`, `ObservableInput`, `ObservableType`, `StatefulObservable`. |
 | Reducers | `Reducer`, `ReducerState`, `ReducerAction`, `ReducerWithInitialState`. |
 | Type helpers | `NestedKeys`, `NestedPropType`. |
-| Directly re-exported from the root | `ActionCalls`, `DynamicInputValue`, and `FlowState`. |
+| Directly re-exported from the root | `ActionCalls`, `DynamicInputValue`, `FlowState`, `SliceFlowState`, `CaseReducer`, `TypedActionCreator`, `Slice`, `CreateSliceOptions`, `SliceFlowBuilder`, `SliceFlowEntry`, `SliceEffect`, `SliceActions`, `SliceActionUnion`, `SliceCaseReducers`, `SliceCaseReducerMap`, `CaseReducerWithPrepare`, `ValidateSliceCaseReducers`, `SliceSelector`, `SliceSelectors`, and `BoundSliceSelectors`. |
 
 ## `actions` subpath
 

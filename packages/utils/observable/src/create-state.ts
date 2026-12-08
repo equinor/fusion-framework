@@ -1,11 +1,30 @@
-import { actionMapper } from './actions/action-mapper.js';
+import { Subscription } from 'rxjs';
+import { type ActionCalls, actionMapper } from './actions/action-mapper.js';
 import { type ActionReducerMapBuilder, createReducer } from './create-reducer.js';
+import type {
+  BoundSliceSelectors,
+  Slice,
+  SliceActionUnion,
+  SliceActions,
+  SliceCaseReducers,
+  SliceFlowEntry,
+  SliceSelectors,
+} from './create-slice.js';
 import { FlowSubject } from './FlowSubject.js';
-import type { ActionDefinitions, ActionTypes } from './actions/types.js';
+import type {
+  ActionDefinitions,
+  ActionType,
+  ActionTypes,
+  AnyAction,
+  ExtractAction,
+} from './actions/types.js';
+import type { Effect } from './types/flow.js';
 import type { ReducerWithInitialState } from './types/reducers.js';
+import type { NotFunction } from './types/ts-helpers.js';
 
 /**
- * Describes the output of {@link createState}: a `FlowSubject`, the original
+ * Describes the output of {@link createState} when called with action
+ * definitions and a reducer or builder: a `FlowSubject`, the original
  * action definitions, and pre-bound dispatch functions.
  *
  * @template TState - The managed state type.
@@ -19,6 +38,200 @@ export type FlowState<TState, TActions extends ActionDefinitions> = {
   /** Pre-bound dispatch functions mapped from the action definitions. */
   dispatch: ReturnType<typeof actionMapper<TActions>>;
 };
+
+/**
+ * Describes the output of {@link createState} when called with a {@link Slice}:
+ * a `FlowSubject`, generated actions, pre-bound dispatch functions, and
+ * selectors bound to `subject.select(...)`.
+ *
+ * @template TState - The managed state type.
+ * @template TActions - The generated slice actions record.
+ * @template TSelectors - The slice's pure selectors record.
+ */
+export type SliceFlowState<
+  TState,
+  TActions extends ActionDefinitions,
+  TSelectors extends SliceSelectors<TState>,
+> = {
+  /** The reactive state subject. */
+  subject: FlowSubject<TState, SliceActionUnion<TActions>>;
+  /** The generated slice action creators. */
+  actions: TActions;
+  /** Pre-bound dispatch functions mapped from the slice actions. */
+  dispatch: ActionCalls<TActions>;
+  /** Slice selectors bound to `subject.select(...)`, returning distinct `Observable` streams. */
+  selectors: BoundSliceSelectors<TState, TSelectors>;
+};
+
+/**
+ * Type guard identifying a {@link Slice} passed to the single-argument
+ * {@link createState} overload.
+ *
+ * @param value - Candidate argument passed to `createState`.
+ * @returns `true` when `value` has the structural shape of a `Slice`.
+ */
+function isSlice(
+  value: unknown,
+): value is Slice<
+  NotFunction,
+  SliceCaseReducers<NotFunction>,
+  string,
+  SliceSelectors<NotFunction>
+> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'reducer' in value &&
+    typeof value.reducer === 'function' &&
+    'actions' in value &&
+    'flows' in value &&
+    Array.isArray(value.flows)
+  );
+}
+
+/**
+ * Binds a slice's pure selectors to a {@link FlowSubject}'s `select()` method so
+ * each selector returns a distinct `Observable` stream.
+ *
+ * @template TState - The slice state type.
+ * @template TAction - The subject's action type.
+ * @template TSelectors - The slice's pure selectors map.
+ * @param subject - The live `FlowSubject` instance.
+ * @param selectors - Pure selector functions from the slice.
+ * @returns An object of bound selector factories returning `Observable` streams.
+ */
+function bindSliceSelectors<
+  TState,
+  TAction extends AnyAction,
+  TSelectors extends SliceSelectors<TState>,
+>(
+  subject: FlowSubject<TState, TAction>,
+  selectors: TSelectors,
+): BoundSliceSelectors<TState, TSelectors> {
+  const bound: Record<string, (...args: unknown[]) => unknown> = {};
+
+  // Wrap every pure selector so callers receive a distinct observable from subject.select
+  for (const [key, selector] of Object.entries(selectors)) {
+    bound[key] = (...args: unknown[]) => subject.select((state) => selector(state, ...args));
+  }
+
+  return bound as BoundSliceSelectors<TState, TSelectors>;
+}
+
+/**
+ * Instantiates a {@link Slice} into a live {@link SliceFlowState} with bound
+ * selectors and teardown-managed flow and effect subscriptions.
+ */
+function instantiateSlice<
+  TState extends NotFunction,
+  TActions extends ActionDefinitions,
+  TSelectors extends SliceSelectors<TState>,
+>(slice: {
+  readonly reducer: ReducerWithInitialState<TState, AnyAction>;
+  readonly actions: TActions;
+  readonly selectors: TSelectors;
+  readonly flows: ReadonlyArray<SliceFlowEntry<TState, SliceActionUnion<TActions>>>;
+}): SliceFlowState<TState, TActions, TSelectors> {
+  type TAction = SliceActionUnion<TActions>;
+  const subject = new FlowSubject<TState, TAction>(slice.reducer);
+  const dispatch = actionMapper(
+    slice.actions,
+    subject as { next: (action: ActionTypes<TActions>) => void },
+  );
+  const selectors = bindSliceSelectors(subject, slice.selectors);
+  const subscriptions = new Subscription();
+
+  // Attach all declared slice flows and effects; clean up earlier ones if any registration throws
+  try {
+    // Iterate over collected descriptors and delegate each to FlowSubject
+    for (const entry of slice.flows) {
+      // Flows register via addFlow; effects register via addEffect
+      if (entry.kind === 'flow') {
+        subscriptions.add(subject.addFlow(entry.flow));
+      } else {
+        subscriptions.add(
+          subject.addEffect(
+            entry.actionType as ActionType<TAction>,
+            entry.effect as Effect<ExtractAction<TAction>, TState>,
+          ),
+        );
+      }
+    }
+  } catch (error) {
+    subscriptions.unsubscribe();
+    throw error;
+  }
+
+  // Bind flow/effect teardown to both complete() and unsubscribe() so no subscriptions leak
+  if (slice.flows.length > 0) {
+    const originalComplete = subject.complete.bind(subject);
+    const originalUnsubscribe = subject.unsubscribe.bind(subject);
+
+    subject.complete = () => {
+      subscriptions.unsubscribe();
+      originalComplete();
+    };
+
+    subject.unsubscribe = () => {
+      subscriptions.unsubscribe();
+      originalUnsubscribe();
+    };
+  }
+
+  return {
+    actions: slice.actions,
+    dispatch,
+    selectors,
+    subject,
+  };
+}
+
+/**
+ * Instantiates a live reactive state container from a {@link Slice} blueprint.
+ *
+ * Creates a {@link FlowSubject} from `slice.reducer`, wires pre-bound `dispatch`
+ * functions, binds `slice.selectors` to `subject.select(...)`, attaches all
+ * declared slice flows and effects, and unsubscribes them automatically when
+ * `subject.complete()` or `subject.unsubscribe()` is called.
+ *
+ * @template TState - The slice state type.
+ * @template TReducers - The slice's case reducers map.
+ * @template TName - The slice name.
+ * @template TSelectors - The slice's pure selectors map.
+ * @param slice - A slice blueprint created by {@link createSlice}.
+ * @returns A {@link SliceFlowState} containing `{ subject, actions, dispatch, selectors }`.
+ *
+ * @example
+ * ```ts
+ * import { createSlice, createState, type PayloadAction } from '@equinor/fusion-observable';
+ *
+ * const counterSlice = createSlice({
+ *   name: 'counter',
+ *   initialState: { count: 0 },
+ *   reducers: {
+ *     add(state, action: PayloadAction<number>) {
+ *       state.count += action.payload;
+ *     },
+ *   },
+ *   selectors: {
+ *     count: (state) => state.count,
+ *   },
+ * });
+ *
+ * const { subject, dispatch, selectors } = createState(counterSlice);
+ * selectors.count().subscribe(console.log);
+ * dispatch.add(5);
+ * subject.complete();
+ * ```
+ */
+export function createState<
+  TState extends NotFunction,
+  TReducers extends SliceCaseReducers<TState>,
+  TName extends string,
+  TSelectors extends SliceSelectors<TState>,
+>(
+  slice: Slice<TState, TReducers, TName, TSelectors>,
+): SliceFlowState<TState, SliceActions<TReducers, TName>, TSelectors>;
 
 /**
  * Creates a complete reactive state container with a {@link FlowSubject}, action
@@ -62,19 +275,35 @@ export function createState<TState, TActions extends ActionDefinitions>(
         builder: (builder: ActionReducerMapBuilder<TState>, actions: TActions) => void;
         initial: TState | (() => TState);
       },
-): {
-  subject: FlowSubject<TState, ActionTypes<TActions>>;
-  actions: TActions;
-  dispatch: ReturnType<typeof actionMapper<TActions>>;
-} {
-  const reducer: ReducerWithInitialState<
-    TState,
-    ActionTypes<TActions>
-  > = typeof reducer_or_builder === 'function'
-    ? reducer_or_builder
-    : createReducer(reducer_or_builder.initial as TState, (builder) =>
-        reducer_or_builder.builder(builder, actions),
+): FlowState<TState, TActions>;
+
+/** @inheritdoc */
+export function createState(actionsOrSlice: object, reducer_or_builder?: unknown): unknown {
+  // Single-argument call instantiates a Slice blueprint with selectors and teardown-managed flows
+  if (reducer_or_builder === undefined) {
+    // Reject non-slice single arguments with a clear contextual error
+    if (!isSlice(actionsOrSlice)) {
+      throw new TypeError(
+        'createState(slice) requires a Slice created by createSlice, or a second reducer/builder argument',
       );
+    }
+
+    return instantiateSlice(actionsOrSlice);
+  }
+
+  const actions = actionsOrSlice as ActionDefinitions;
+  const reducerOrBuilder = reducer_or_builder as
+    | ReducerWithInitialState<unknown, AnyAction>
+    | {
+        builder: (builder: ActionReducerMapBuilder<unknown>, actions: ActionDefinitions) => void;
+        initial: unknown;
+      };
+  const reducer: ReducerWithInitialState<unknown, AnyAction> =
+    typeof reducerOrBuilder === 'function'
+      ? reducerOrBuilder
+      : createReducer(reducerOrBuilder.initial, (builder) =>
+          reducerOrBuilder.builder(builder, actions),
+        );
 
   const subject = new FlowSubject(reducer);
   const dispatch = actionMapper(actions, subject);

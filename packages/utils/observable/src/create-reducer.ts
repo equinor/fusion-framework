@@ -25,13 +25,13 @@ export type ActionMatcherDescription<S, A extends AnyAction> = {
 // biome-ignore lint/suspicious/noExplicitAny: This is a valid use case for any
 type ActionMatcherDescriptionCollection<S> = Array<ActionMatcherDescription<S, any>>;
 
-interface TypedActionCreator<Type extends string> {
+export interface TypedActionCreator<Type extends string> {
   // biome-ignore lint/suspicious/noExplicitAny: This is a valid use case for any
   (...args: any[]): Action<Type>;
   type: Type;
 }
 
-type CaseReducer<S = unknown, A extends Action = AnyAction> = (
+export type CaseReducer<S = unknown, A extends Action = AnyAction> = (
   state: Draft<S>,
   action: A,
   // biome-ignore lint/suspicious/noConfusingVoidType: This is a valid use case for void

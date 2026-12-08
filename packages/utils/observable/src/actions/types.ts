@@ -97,8 +97,9 @@ export type ActionInstanceMap<T> =
  * @param T - The object type to extract `ActionTypes` from.
  * @returns The union of all `ActionTypes` from the given object type `T`.
  */
-export type ActionTypes<T> =
-  T extends Record<string, ActionCreator>
+export type ActionTypes<T> = 0 extends 1 & T
+  ? AnyAction
+  : T extends Record<string, ActionCreator>
     ? ActionTypes<ActionInstanceMap<T>>
     : T extends Record<string, Action>
       ? T[keyof T]

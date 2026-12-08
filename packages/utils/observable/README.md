@@ -21,7 +21,8 @@ flowchart LR
 - **FlowSubject** — an observable state container that processes actions through a reducer, similar to Redux but fully reactive with RxJS.
 - **createReducer** — builds immutable reducers with Immer-powered draft mutations and a builder-pattern API (`addCase`, `addMatcher`, `addDefaultCase`).
 - **createAction / createAsyncAction** — type-safe action creator factories with optional payload preparation, including async request/success/failure patterns.
-- **createState** — convenience factory that wires a `FlowSubject`, action definitions, and dispatch functions in one call.
+- **createSlice** — defines a pure, reusable state blueprint with auto-generated namespaced actions, an Immer reducer, `extraReducers`, `selectors`, and a typed `flows` builder (`.on`, `.effect`, `.addFlow`).
+- **createState** — convenience factory that wires a `FlowSubject`, action definitions, and dispatch functions in one call, or instantiates a `createSlice` blueprint with bound observable selectors and teardown-managed flows.
 - **RxJS operators** — `filterAction`, `mapAction`, `switchMapAction`, `mapProp` for concise action-stream transformations.
 - **React hooks** — `useObservable`, `useObservableState`, `useObservableSelector`, `useObservableEffect`, `useObservableFlow`, `useDebounce`, and more.
 - **Utility functions** — `isObservableInput` and `toObservable` for normalising diverse input types into RxJS observables.
@@ -55,6 +56,51 @@ const counter = new FlowSubject(reducer);
 counter.subscribe((state) => console.log('Count:', state.count));
 counter.next(increment(1)); // Count: 1
 counter.next(increment(5)); // Count: 6
+```
+
+### Using `createSlice` and `createState(slice)`
+
+```ts
+import { createSlice, createState, type PayloadAction } from '@equinor/fusion-observable';
+import { of, switchMap } from 'rxjs';
+
+const counterSlice = createSlice({
+  name: 'counter',
+  initialState: { count: 0, lastLoaded: '' },
+  reducers: {
+    increment(state) {
+      state.count += 1;
+    },
+    add(state, action: PayloadAction<number>) {
+      state.count += action.payload;
+    },
+    load(state, _action: PayloadAction<string>) {
+      state.lastLoaded = '';
+    },
+    loaded(state, action: PayloadAction<string>) {
+      state.lastLoaded = action.payload;
+    },
+  },
+  selectors: {
+    count: (state) => state.count,
+    isAbove: (state, threshold: number) => state.count > threshold,
+  },
+  flows(builder, actions) {
+    builder
+      .on(actions.load, (action$) =>
+        action$.pipe(switchMap((action) => of(actions.loaded(action.payload.toUpperCase())))),
+      )
+      .effect(actions.loaded, (action) => {
+        console.log('Loaded:', action.payload);
+      });
+  },
+});
+
+const { subject, dispatch, selectors } = createState(counterSlice);
+selectors.count().subscribe(console.log);
+dispatch.add(5);
+dispatch.load('hello');
+subject.complete(); // automatically tears down attached slice flows and effects
 ```
 
 ### Using `createState` for quick setup
@@ -148,7 +194,7 @@ action$.pipe(switchMapAction('search', (a) => fetchResults(a.payload))).subscrib
 
 | Import path | Key exports |
 |---|---|
-| `@equinor/fusion-observable` | `FlowSubject`, `ReactiveObservable` (deprecated alias), `createState`, `createReducer`, `createAction`, `createAsyncAction`, `actionMapper`, `ActionError`, `isObservableInput`, `toObservable`, `castDraft`, and `enableMapSet`. |
+| `@equinor/fusion-observable` | `FlowSubject`, `ReactiveObservable` (deprecated alias), `createSlice`, `createState`, `createReducer`, `createAction`, `createAsyncAction`, `actionMapper`, `ActionError`, `isObservableInput`, `toObservable`, `castDraft`, and `enableMapSet`. |
 | `@equinor/fusion-observable/actions` | `ActionError`, action and payload types, `createAction`, `createAsyncAction`, `actionMapper`, `getBaseType`, and request/success/failure/complete predicates. |
 | `@equinor/fusion-observable/operators` | `filterAction`, `mapAction`, `switchMapAction`, and `mapProp`. |
 | `@equinor/fusion-observable/react` | `useObservable`, state/selector/effect/input/ref/subscription hooks, `useObservableFlow`, `useObservableEpic`, and `useDebounce`. |
