@@ -3713,7 +3713,7 @@ importers:
         version: 17.1.0
       path-to-regexp:
         specifier: ^9.0.0
-        version: 9.0.0
+        version: 9.0.1
       yaml:
         specifier: ^2.9.0
         version: 2.9.1
@@ -3778,7 +3778,7 @@ importers:
         version: 4.2.2(supports-color@10.2.2)
       path-to-regexp:
         specifier: ^9.0.0
-        version: 9.0.0
+        version: 9.0.1
     devDependencies:
       '@types/http-proxy':
         specifier: ^1.17.16
@@ -11124,8 +11124,8 @@ packages:
     resolution: {integrity: sha512-Y30dB6rab1A/nfEKsZxmr01nUotHX0c/ZiIAsCTatEe1CmS5Pm5He7fZ195bPT7RdquoaL8lLxFCMQi/bS7IJg==}
     engines: {node: '>= 0.8.0'}
 
-  path-to-regexp@9.0.0:
-    resolution: {integrity: sha512-kfo5HIFCfEH24bcHSWEFIfrwiCsm/DXR+j1fc0696VIdWkICdAcKH2LxRClvz5HQcG4iCQpb4qBZ7pttGPG/dA==}
+  path-to-regexp@9.0.1:
+    resolution: {integrity: sha512-chr6hUVY0v3a2i2VfLvSNuMYXG31fKOc/eTay7y1JqemLvtnHhCY7l6VoF83Q6OZOHajiEOD+P68nn5myU0R7g==}
 
   pathe@1.1.2:
     resolution: {integrity: sha512-whLdWMYL2TwI08hn8/ZqAbrVemu0LNaNNJZX73O6qaIdCTfXutsLhMkjdENX0qhsQ9uIimo4/aQOmXkoon2nDQ==}
@@ -20172,7 +20172,7 @@ snapshots:
 
   path-platform@0.11.15: {}
 
-  path-to-regexp@9.0.0: {}
+  path-to-regexp@9.0.1: {}
 
   pathe@1.1.2: {}
 
