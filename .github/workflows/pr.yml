@@ -40,6 +40,88 @@ env:
   TURBO_CACHE: local:rw
 
 jobs:
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      actions-lock: ${{ steps.filter.outputs.actions-lock }}
+      agent-context: ${{ steps.filter.outputs.agent-context }}
+    steps:
+      - name: Classify changed PR files
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          files=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files" --paginate --jq '.[].filename')
+
+          actions_lock=false
+          agent_context=false
+
+          if grep -Eq '^\.github/(workflows|actions)/' <<< "$files"; then
+            actions_lock=true
+          fi
+
+          if grep -Eq '^(CODEMAP\.md|AGENTS\.md|package\.json|apm\.yml|apm\.lock\.yaml|\.vscode/mcp\.json|\.github/copilot-instructions\.md|\.github/instructions/|\.github/agents/|\.agents/skills/|\.github/scripts/verify-agent-context\.mjs|\.github/workflows/pr\.yml|packages/.+/package\.json|cookbooks/[^/]+/package\.json)$' <<< "$files"; then
+            agent_context=true
+          fi
+
+          echo "actions-lock=${actions_lock}" >> "$GITHUB_OUTPUT"
+          echo "agent-context=${agent_context}" >> "$GITHUB_OUTPUT"
+
+  # Runs on draft PRs too so workflow/action edits catch lockfile drift immediately.
+  actions-lock:
+    name: Verify actions lockfile
+    needs: changes
+    if: needs.changes.outputs.actions-lock == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.head_sha || github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      # Pinned so a new extension release cannot change what this check accepts.
+      - name: Install gh-actions-lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh extension install github/gh-actions-lock --pin v0.5.0
+
+      # Strict, full-directory pass: catches stale entries and any `./` reference to an action that
+      # uses other actions. Run-only `./` helpers still pass, since they have nothing to lock.
+      - name: Verify lockfile matches workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh actions-lock --verify
+
+  # Verifies hand-maintained agent context files (CODEMAP.md, instruction frontmatter).
+  agent-context:
+    name: Verify agent context is in sync
+    needs: changes
+    if: needs.changes.outputs.agent-context == 'true' && (github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.head_sha || github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      # Reads manifests directly — no dependency install needed.
+      - name: Verify agent context
+        run: node .github/scripts/verify-agent-context.mjs
+
   code-quality:
     name: Code quality
     if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
@@ -176,6 +258,9 @@ jobs:
     name: Check Code
     if: always() && (github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft)
     needs:
+      - changes
+      - actions-lock
+      - agent-context
       - code-quality
       - build
       - unit-tests
@@ -185,7 +270,17 @@ jobs:
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
         run: |
-          failures=$(jq -r 'to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"' <<< "$JOB_RESULTS")
+          failures=$(jq -r '
+            to_entries[]
+            | select(
+                if (.key == "actions-lock" or .key == "agent-context") then
+                  (.value.result != "success" and .value.result != "skipped")
+                else
+                  .value.result != "success"
+                end
+              )
+            | "\(.key): \(.value.result)"
+          ' <<< "$JOB_RESULTS")
           if [[ -n "$failures" ]]; then
             echo "Required PR checks did not pass:"
             echo "$failures"

@@ -297,28 +297,18 @@ jobs:
         working-directory: packages/linting/vscode
         run: pnpm exec vsce publish --no-dependencies --azure-credential
 
-  # Production docs for stable releases; generate-docs.yml publishes a
-  # branch-scoped preview for pre-releases.
+  # Production docs and Azure AI Search indexing for stable releases;
+  # branch-scoped preview deployment (without indexing) for pre-releases.
   documentation:
     name: Update documentation
     permissions:
-      contents: read # Required to read repository contents
+      contents: write # Required to update the docs indexing tracking tag
       pages: write # Required to deploy to GitHub Pages
-      id-token: write # Required for OIDC token generation
-    needs: publish
-    if: needs.publish.outputs.published == 'true'
-    uses: ./.github/workflows/generate-docs.yml
-    secrets: inherit
-
-  # Index documentation on stable package releases
-  index-docs:
-    name: Index documentation
-    permissions:
-      contents: write
-      id-token: write
+      id-token: write # Required for GitHub Pages and Azure OIDC login
     needs: [select-mode, publish]
-    if: needs.select-mode.outputs.channel == 'stable' && needs.publish.outputs.published == 'true'
-    uses: ./.github/workflows/index-docs.yml
+    if: needs.publish.outputs.published == 'true'
+    uses: ./.github/workflows/docs.yml
     with:
-      environment: docs
+      deploy_docs: true
+      index_docs: ${{ needs.select-mode.outputs.channel == 'stable' }}
     secrets: inherit

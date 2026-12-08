@@ -1,26 +1,30 @@
-name: ⚡ Prime CI Caches
+name: ⚡ CI Caches
 
-# Saving the pnpm store cache used to happen inside every job that called
-# node-setup, so any push to main that triggered more than one workflow
-# raced to save the same cache key. Do it once, here, decoupled from CI.
+# Manages repository Actions caches in one place:
+# - Push to main: prime pnpm store, Turbo build, node_modules, and Playwright caches once,
+#   decoupled from CI jobs so concurrent workflows do not race to save the same cache key.
+# - Closed PR: purge PR-scoped caches immediately so they do not consume the 10GB quota.
 on:
   push:
     branches:
       - main
+  pull_request:
+    types:
+      - closed
 
 concurrency:
-  group: Prime CI caches-${{ github.ref }}
-  # Only the latest push's lockfile matters for the cache, so a superseded
-  # run for an older commit is wasted work — cancel it instead of queuing.
-  cancel-in-progress: true
+  group: ci-caches-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  # Only the latest push's lockfile matters for priming; closed-PR cleanups stay independent.
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 permissions:
-  actions: write # Required to delete stale pnpm-store caches
+  actions: write # Required to delete stale main caches and closed PR caches
   contents: read
 
 jobs:
   prime-playwright-cache:
     name: Save Playwright cache (${{ matrix.os }})
+    if: github.event_name == 'push'
     strategy:
       fail-fast: false
       matrix:
@@ -99,7 +103,7 @@ jobs:
 
   prime-cache:
     name: Save pnpm and Turbo caches
-    # runs-on: fusion-gh-runner-fusion-framework.borked
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -205,4 +209,28 @@ jobs:
           for id in $cacheIds; do
             echo "Deleting stale Turbo cache $id"
             gh cache delete "$id" --repo "${{ github.repository }}" || true
+          done
+
+  cleanup:
+    name: Delete caches for closed PR
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          echo "Fetching caches for $BRANCH"
+          cacheKeys=$(gh cache list --repo "$REPO" --ref "$BRANCH" --limit 100 --json id --jq '.[].id')
+
+          if [ -z "$cacheKeys" ]; then
+            echo "No caches found for $BRANCH"
+            exit 0
+          fi
+
+          for id in $cacheKeys; do
+            echo "Deleting cache $id"
+            gh cache delete "$id" --repo "$REPO" || true
           done

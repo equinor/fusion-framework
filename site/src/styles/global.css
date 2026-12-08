@@ -262,102 +262,6 @@ a:hover {
   color: var(--accent);
 }
 
-.releases-feed {
-  width: 100%;
-}
-
-.releases-status {
-  padding: 24px clamp(20px, 2.5vw, 32px);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  border-bottom: 1px solid var(--border);
-}
-
-.release-row {
-  display: block;
-  width: 100%;
-  border-bottom: 1px solid var(--border);
-  color: inherit;
-  transition: background 180ms var(--ease);
-}
-
-.release-row:hover,
-.release-row:focus-visible {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--accent) 4%, transparent) 0%,
-    color-mix(in srgb, var(--accent) 10%, transparent) 100%
-  );
-  color: inherit;
-}
-
-.release-row:hover .row-arrow,
-.release-row:focus-visible .row-arrow {
-  color: var(--accent);
-  transform: translate(2px, -2px);
-}
-
-.release-row-inner {
-  display: grid;
-  grid-template-columns: 160px minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 12px 24px;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 20px clamp(20px, 3vw, 40px);
-}
-
-.release-row-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--text-muted);
-}
-
-.release-num {
-  font-size: 0.7rem;
-  opacity: 0.75;
-}
-
-.release-row-main {
-  min-width: 0;
-}
-
-.release-title {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.35;
-  color: var(--text);
-}
-
-.release-excerpt {
-  margin: 6px 0 0;
-  font-size: 0.88rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-@media (max-width: 720px) {
-  .release-row-inner {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .release-row-meta {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    gap: 10px;
-  }
-}
-
 /* ── Engage Page (Editorial Community Layout) ───────────────────────────── */
 
 .engage-hero-actions {
@@ -505,11 +409,6 @@ a:hover {
   font-size: 0.9rem;
   line-height: 1.55;
   color: var(--text-secondary);
-}
-
-.releases-feed-wrap {
-  margin-top: 28px;
-  border-top: 1px solid var(--border);
 }
 
 .engage-governance {
