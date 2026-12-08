@@ -81,6 +81,18 @@ supports Vite 7 and 8.
 - **Feature flags and analytics:** supports local development toggles and
   sends analytics to the local monitor service when mock mode is configured.
 
+### Try dark mode
+
+Open **User settings → My Features → Portal Features** and enable **Dark mode**.
+Return to **User settings** and use the **Appearance** button to cycle through
+**System**, **Light**, and **Dark**, just like in the App Portal. System
+follows your browser's colour preference, including changes while the
+portal is open.
+
+The flag is off by default, which keeps the dev portal and its hosted app in
+light mode. Your appearance choice is saved in the browser and restored if you
+enable the flag again.
+
 The portal root export is `render`, a `FusionRenderFn`. The loader provides a
 DOM target and parent framework; the exported function renders the portal
 shell with its React providers and router.
