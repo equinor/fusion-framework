@@ -2,6 +2,7 @@
 export interface NavItem {
   text: string;
   link: string;
+  matchPrefixes?: readonly string[];
 }
 
 /** A sidebar link or collapsible section. */
@@ -11,8 +12,58 @@ export interface SidebarItem {
   children?: readonly SidebarItem[];
 }
 
-/** Top navigation bar sections. */
+/** An external Fusion ecosystem link. */
+export interface EcosystemLink {
+  text: string;
+  href: string;
+  description: string;
+  host: string;
+}
+
+/** External Fusion ecosystem sites surfaced in header, footer, and home page. */
+export const ecosystemLinks: readonly EcosystemLink[] = [
+  {
+    text: 'Fusion Docs',
+    href: 'https://docs.fusion.equinor.com/',
+    description: 'Platform guides, portal concepts, and Equinor Fusion ecosystem documentation.',
+    host: 'docs.fusion.equinor.com',
+  },
+  {
+    text: 'Fusion Components',
+    href: 'https://equinor.github.io/fusion-components/',
+    description: 'EDS v2 Lit web components and design tokens powering Fusion apps.',
+    host: 'equinor.github.io/fusion-components',
+  },
+  {
+    text: 'Fusion Slides',
+    href: 'https://slides.fusion.equinor.com/',
+    description: 'Architecture talks, workshops, and technical presentations from the Fusion team.',
+    host: 'slides.fusion.equinor.com',
+  },
+];
+
+/** Top-level header navigation links (`Discover`, `Build`, `Engage`). */
+export const headerNav: readonly NavItem[] = [
+  {
+    text: 'Discover',
+    link: '/discover/',
+    matchPrefixes: ['/discover/', '/cookbooks/'],
+  },
+  {
+    text: 'Build',
+    link: '/build/',
+    matchPrefixes: ['/build/', '/packages/', '/guide/', '/modules/', '/cli/', '/plugins/'],
+  },
+  {
+    text: 'Engage',
+    link: '/engage/',
+    matchPrefixes: ['/engage/', '/contributing/'],
+  },
+];
+
+/** Top-level docs sections used for breadcrumb roots. */
 export const navbar: readonly NavItem[] = [
+  { text: 'Packages', link: '/build/' },
   { text: 'Guide', link: '/guide/app/' },
   { text: 'Cookbooks', link: '/cookbooks/' },
   { text: 'Modules', link: '/modules/' },
@@ -207,6 +258,7 @@ export const sidebarConfig: Readonly<Record<string, readonly SidebarItem[]>> = {
       ],
     },
     { text: 'AG Grid', link: '/modules/ag-grid/' },
+    { text: 'AI', link: '/modules/ai/' },
     {
       text: 'Analytics',
       link: '/modules/analytics/',
@@ -320,6 +372,7 @@ export const sidebarConfig: Readonly<Record<string, readonly SidebarItem[]>> = {
         { text: 'Bookmarks', link: '/modules/services/bookmarks/' },
       ],
     },
+    { text: 'SignalR', link: '/modules/signalr/' },
     {
       text: 'State',
       link: '/modules/state/',
@@ -350,16 +403,20 @@ export const sidebarConfig: Readonly<Record<string, readonly SidebarItem[]>> = {
 /**
  * Selects the sidebar tree matching a site-relative route (without base prefix).
  * @param route - Current site-relative route (e.g. `/modules/http/`).
- * @returns Matching sidebar items, or an empty array when no section matches.
+ * @param fallbackItems - Optional fallback sidebar items for auto-discovered routes (e.g. `/packages/`).
+ * @returns Matching sidebar items, or `fallbackItems` / an empty array when no section matches.
  */
-export const getSidebarForRoute = (route: string): readonly SidebarItem[] => {
+export const getSidebarForRoute = (
+  route: string,
+  fallbackItems: readonly SidebarItem[] = [],
+): readonly SidebarItem[] => {
   const normalized = route.startsWith('/') ? route : `/${route}`;
   for (const [prefix, items] of Object.entries(sidebarConfig)) {
     if (normalized.startsWith(prefix)) {
       return items;
     }
   }
-  return [];
+  return fallbackItems;
 };
 
 /** A flat navigation link used for breadcrumbs and previous/next page links. */
@@ -394,10 +451,14 @@ const flattenSidebarLinks = (items: readonly SidebarItem[]): PageLink[] => {
 /**
  * Returns the previous and next page links for a route within its sidebar section.
  * @param route - Current site-relative route.
+ * @param fallbackItems - Optional fallback sidebar items for auto-discovered routes.
  * @returns Adjacent `prev` and `next` links, or `undefined` at section boundaries.
  */
-export const getPrevNextLinks = (route: string): { prev?: PageLink; next?: PageLink } => {
-  const flat = flattenSidebarLinks(getSidebarForRoute(route));
+export const getPrevNextLinks = (
+  route: string,
+  fallbackItems: readonly SidebarItem[] = [],
+): { prev?: PageLink; next?: PageLink } => {
+  const flat = flattenSidebarLinks(getSidebarForRoute(route, fallbackItems));
   const index = flat.findIndex((item) => item.link === route);
   if (index === -1) {
     return {};
@@ -411,14 +472,20 @@ export const getPrevNextLinks = (route: string): { prev?: PageLink; next?: PageL
 /**
  * Builds breadcrumb trail segments from the top-level navbar section and sidebar hierarchy.
  * @param route - Current site-relative route.
+ * @param fallbackItems - Optional fallback sidebar items for auto-discovered routes.
  * @returns Ordered breadcrumb entries ending at the parent section (or current page).
  */
-export const getBreadcrumbs = (route: string): readonly PageLink[] => {
+export const getBreadcrumbs = (
+  route: string,
+  fallbackItems: readonly SidebarItem[] = [],
+): readonly PageLink[] => {
   const normalized = route.startsWith('/') ? route : `/${route}`;
-  const section = navbar.find((item) => {
-    const prefix = `/${item.link.split('/').filter(Boolean)[0]}/`;
-    return normalized.startsWith(prefix);
-  });
+  const section = normalized.startsWith('/packages/')
+    ? { text: 'Build', link: '/build/' }
+    : navbar.find((item) => {
+        const prefix = `/${item.link.split('/').filter(Boolean)[0]}/`;
+        return normalized.startsWith(prefix);
+      });
   const trail: PageLink[] = [];
   if (section) {
     trail.push({ text: section.text, link: section.link });
@@ -442,7 +509,7 @@ export const getBreadcrumbs = (route: string): readonly PageLink[] => {
     return undefined;
   };
 
-  const nested = findPath(getSidebarForRoute(normalized), []);
+  const nested = findPath(getSidebarForRoute(normalized, fallbackItems), []);
   if (nested) {
     for (const crumb of nested) {
       if (!trail.some((existing) => existing.link === crumb.link)) {

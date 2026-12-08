@@ -7,9 +7,6 @@ tag:
   - app
 ---
 
-![CookBooks](./faq.png)
-
-
 ## Keep packages up to-date
 Fusion Framework is a mono repo, which means all packages are built in relation. Normally this would not cause issue, but good practice is to have all framework packages on the same build.
 

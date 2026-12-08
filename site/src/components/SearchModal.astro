@@ -20,11 +20,18 @@ const searchIndexUrl = withBase('/search-index.json');
       />
       <kbd class="search-esc">ESC</kbd>
     </div>
+    <div id="search-filters" class="search-filters" role="tablist" aria-label="Filter by section">
+      <button type="button" class="search-chip is-active" data-section="all" role="tab" aria-selected="true">All</button>
+      <button type="button" class="search-chip" data-section="guide" role="tab" aria-selected="false">Guide</button>
+      <button type="button" class="search-chip" data-section="modules" role="tab" aria-selected="false">Modules</button>
+      <button type="button" class="search-chip" data-section="cookbooks" role="tab" aria-selected="false">Cookbooks</button>
+      <button type="button" class="search-chip" data-section="cli" role="tab" aria-selected="false">CLI</button>
+    </div>
     <ul id="search-results" class="search-results" role="listbox"></ul>
     <div class="search-footer">
       <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
       <span><kbd>↵</kbd> open</span>
-      <span><kbd>esc</kbd> close</span>
+      <span><kbd>/</kbd> or <kbd>⌘K</kbd> search</span>
     </div>
   </div>
 </div>
@@ -35,10 +42,12 @@ const searchIndexUrl = withBase('/search-index.json');
     const input = document.getElementById('search-input');
     const results = document.getElementById('search-results');
     const trigger = document.getElementById('search-trigger');
+    const filters = document.getElementById('search-filters');
     if (!backdrop || !input || !results) return;
 
     let docs = null;
     let activeIndex = 0;
+    let activeSection = 'all';
     let currentMatches = [];
 
     const loadIndex = async () => {
@@ -55,8 +64,10 @@ const searchIndexUrl = withBase('/search-index.json');
         .replaceAll('>', '&gt;')
         .replaceAll('"', '&quot;');
 
+    const sectionKey = (route) => (route.split('/').filter(Boolean)[0] ?? 'docs').toLowerCase();
+
     const sectionLabel = (route) => {
-      const seg = route.split('/').filter(Boolean)[0] ?? 'docs';
+      const seg = sectionKey(route);
       return seg.charAt(0).toUpperCase() + seg.slice(1);
     };
 
@@ -70,6 +81,22 @@ const searchIndexUrl = withBase('/search-index.json');
       return html;
     };
 
+    const makeSnippet = (text, terms) => {
+      if (!text) return '';
+      const clean = text.replace(/\s+/g, ' ').trim();
+      if (terms.length === 0) return clean.slice(0, 120);
+      const lower = clean.toLowerCase();
+      let pos = -1;
+      for (const term of terms) {
+        const idx = lower.indexOf(term);
+        if (idx !== -1 && (pos === -1 || idx < pos)) pos = idx;
+      }
+      if (pos === -1) return clean.slice(0, 120);
+      const start = Math.max(0, pos - 40);
+      const slice = clean.slice(start, start + 130);
+      return `${start > 0 ? '…' : ''}${slice}${start + 130 < clean.length ? '…' : ''}`;
+    };
+
     const updateSelection = () => {
       const items = results.querySelectorAll('.search-result-link');
       items.forEach((el, idx) => {
@@ -81,11 +108,15 @@ const searchIndexUrl = withBase('/search-index.json');
 
     const renderResults = (query) => {
       if (!docs) return;
+      const scoped =
+        activeSection === 'all'
+          ? docs
+          : docs.filter((doc) => sectionKey(doc.route) === activeSection);
       const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
       currentMatches = (
         terms.length === 0
-          ? docs.slice(0, 10)
-          : docs
+          ? scoped.slice(0, 10)
+          : scoped
               .map((doc) => {
                 const hayTitle = doc.title.toLowerCase();
                 const hayRoute = doc.route.toLowerCase();
@@ -114,10 +145,10 @@ const searchIndexUrl = withBase('/search-index.json');
       }
 
       results.innerHTML = currentMatches
-        .map(
-          (doc, idx) =>
-            `<li role="option"><a class="search-result-link${idx === 0 ? ' is-selected' : ''}" href="${escapeHtml(doc.url)}" data-idx="${idx}"><div class="search-result-row"><span class="search-result-title">${highlight(doc.title, terms)}</span><span class="search-result-badge">${escapeHtml(sectionLabel(doc.route))}</span></div><span class="search-result-meta">${escapeHtml(doc.route)}</span></a></li>`,
-        )
+        .map((doc, idx) => {
+          const snippet = makeSnippet(doc.text, terms);
+          return `<li role="option"><a class="search-result-link${idx === 0 ? ' is-selected' : ''}" href="${escapeHtml(doc.url)}" data-idx="${idx}"><div class="search-result-row"><span class="search-result-title">${highlight(doc.title, terms)}</span><span class="search-result-badge">${escapeHtml(sectionLabel(doc.route))}</span></div>${snippet ? `<span class="search-result-snippet">${highlight(snippet, terms)}</span>` : ''}<span class="search-result-meta">${escapeHtml(doc.route)}</span></a></li>`;
+        })
         .join('');
     };
 
@@ -132,6 +163,19 @@ const searchIndexUrl = withBase('/search-index.json');
     const closeSearch = () => {
       backdrop.hidden = true;
     };
+
+    filters?.addEventListener('click', (event) => {
+      const chip = event.target instanceof Element ? event.target.closest('.search-chip') : null;
+      if (!chip) return;
+      activeSection = chip.getAttribute('data-section') ?? 'all';
+      filters.querySelectorAll('.search-chip').forEach((btn) => {
+        const active = btn === chip;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      renderResults(input.value);
+      input.focus();
+    });
 
     trigger?.addEventListener('click', openSearch);
     backdrop.addEventListener('click', (event) => {
@@ -168,6 +212,13 @@ const searchIndexUrl = withBase('/search-index.json');
         event.preventDefault();
         if (backdrop.hidden) openSearch();
         else closeSearch();
+      } else if (
+        event.key === '/' &&
+        backdrop.hidden &&
+        !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
+      ) {
+        event.preventDefault();
+        openSearch();
       } else if (event.key === 'Escape' && !backdrop.hidden) {
         closeSearch();
       }

@@ -21,12 +21,20 @@ afterEach(() => {
 });
 
 describe('renderModuleBadgeHtml', () => {
-  it('renders shields.io badge pointing to npm for the inferred package name', () => {
-    const html = renderModuleBadgeHtml('module="modules/http"');
-    expect(html).toContain(
-      'href="https://www.npmjs.com/package/@equinor/fusion-framework-modules-http"',
+  it('renders a native package badge reading real name and version from package.json', () => {
+    const repoRoot = createTempRepo();
+    mkdirSync(path.join(repoRoot, 'packages/modules/http'), { recursive: true });
+    writeFileSync(
+      path.join(repoRoot, 'packages/modules/http/package.json'),
+      JSON.stringify({ name: '@equinor/fusion-framework-module-http', version: '11.2.1' }),
     );
-    expect(html).toContain('filename=packages%2Fmodules%2Fhttp%2Fpackage.json');
+    const html = renderModuleBadgeHtml('module="modules/http"', repoRoot);
+    expect(html).toContain(
+      'href="https://www.npmjs.com/package/@equinor/fusion-framework-module-http"',
+    );
+    expect(html).toContain('@equinor/fusion-framework-module-http');
+    expect(html).toContain('v11.2.1');
+    expect(html).not.toContain('shields.io');
   });
 
   it('respects explicit package attribute overrides', () => {
@@ -36,6 +44,7 @@ describe('renderModuleBadgeHtml', () => {
     expect(html).toContain(
       'href="https://www.npmjs.com/package/@equinor/fusion-framework-module-context"',
     );
+    expect(html).toContain('@equinor/fusion-framework-module-context');
   });
 });
 

@@ -6,7 +6,44 @@ tag:
 ---
 
 ## Concept
-![react concept](./framework.drawio.svg)
+
+```mermaid
+flowchart LR
+  subgraph Host["Host"]
+    App["App"]
+    Portal["Portal"]
+    App -. "AppComponent" .-> Portal
+  end
+
+  subgraph Runtime["Adapters"]
+    AppReact["framework-react-app"]
+    AppCore["framework-app"]
+    FWReact["framework-react"]
+    App --> AppReact --> AppCore
+    Portal --> FWReact
+    AppReact -. "ref" .-> FWReact
+  end
+
+  FW["fusion-framework<br/>(Configurator & Lifecycle)"]
+  FWReact -- "init" --> FW
+  AppCore -- "defaults" --> FW
+
+  subgraph Modules["Composable Modules"]
+    Ctx["context"]
+    Http["http"]
+    Auth["msal"]
+    AppMod["app"]
+    Event["event"]
+    Http -. "req" .-> Auth
+    AppMod -. "req" .-> Http
+  end
+
+  ReactMods["react-module-*<br/>(hooks & providers)"]
+
+  FW -- "configure / init" --> Modules
+  Modules -. "ref" .-> FW
+  AppReact --> ReactMods --> Modules
+```
 
 ### Framework (Fusion)
 

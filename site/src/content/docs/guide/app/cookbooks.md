@@ -8,7 +8,12 @@ tag:
   - cookbooks
 ---
 
-![CookBooks](./cookbook.png)
+```mermaid
+flowchart LR
+  Clone[Clone Monorepo] --> Build["pnpm i + pnpm build:packages"]
+  Build --> Recipe["cd cookbooks/app-react"]
+  Recipe --> Dev["pnpm dev · Dev Portal"]
+```
 
 As we develop features in Fusion Framework, we also develop Cookbooks to test and show examples of these new features. We believe that there are no __template to rule em all__, secondly it takes a lot of effort to
 maintain such templates (which the user scraps anyway). Therefor we try to show practical small example of usage in these cookbooks _(we encourage developers to submit cookbooks if they find use cases which we have not covered)_.

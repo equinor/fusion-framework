@@ -26,7 +26,22 @@ export const repoDocsManifest: readonly RepoDocEntry[] = [
     title: 'Framework CLI',
     description:
       'Overview and documentation for the Fusion Framework CLI, including development, build, authentication, portal templates, CI/CD, and troubleshooting.',
-    prepend: '![CLI](./cli.png)\n\n<ModuleBadge module="cli" />',
+    prepend: [
+      '<ModuleBadge module="cli" />',
+      '',
+      '```mermaid',
+      'flowchart LR',
+      '  Create["ffc app create<br/>Scaffold template"]',
+      '  Dev["ffc dev<br/>Vite + Proxy + Dev Portal"]',
+      '  Build["ffc app build / pack<br/>Bundle + Manifest"]',
+      '  Publish["ffc app publish<br/>Fusion App & Portal Service"]',
+      '  Auth(["ffc auth login<br/>Entra ID / FUSION_TOKEN"])',
+      '',
+      '  Create --> Dev --> Build --> Publish',
+      '  Auth -.-> Dev',
+      '  Auth -.-> Publish',
+      '```',
+    ].join('\n'),
   },
   {
     id: 'cli/docs/application',

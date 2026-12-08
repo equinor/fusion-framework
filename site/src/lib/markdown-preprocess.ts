@@ -81,26 +81,63 @@ const readAgGridVersion = (repoRoot: string): string => {
   return raw.replace(/^[\^~]/, '') || 'unknown';
 };
 
+const packageIconSvg =
+  '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5 2 4.75v6.5L8 14.5l6-3.25v-6.5L8 1.5Z"/><path d="M2 4.75 8 8l6-3.25M8 8v6.5"/></svg>';
+
 /**
- * Renders a `<ModuleBadge ... />` tag into a static shields.io npm badge link.
- * @param attrsRaw - Raw attribute string from the tag.
- * @returns Static HTML anchor wrapping the shields.io badge image.
+ * Reads `name` and `version` from a workspace package's `package.json` when available.
+ * @param mod - Package path relative to `packages/` (e.g. `cli` or `modules/http`).
+ * @param repoRoot - Absolute repository root path.
+ * @returns Manifest name and version when present.
  */
-export const renderModuleBadgeHtml = (attrsRaw: string): string => {
+const readModuleManifest = (
+  mod: string,
+  repoRoot?: string,
+): { name?: string; version?: string } => {
+  if (!mod || !repoRoot) {
+    return {};
+  }
+  const pkgPath = path.resolve(repoRoot, 'packages', mod, 'package.json');
+  if (!existsSync(pkgPath)) {
+    return {};
+  }
+  try {
+    const manifest = JSON.parse(readFileSync(pkgPath, 'utf8')) as {
+      name?: unknown;
+      version?: unknown;
+    };
+    return {
+      name: typeof manifest.name === 'string' ? manifest.name : undefined,
+      version: typeof manifest.version === 'string' ? manifest.version : undefined,
+    };
+  } catch {
+    return {};
+  }
+};
+
+/**
+ * Renders a `<ModuleBadge ... />` tag into a native themed package badge link
+ * using the real `name` and `version` from the workspace `package.json`.
+ * @param attrsRaw - Raw attribute string from the tag.
+ * @param repoRoot - Optional repository root for reading live package metadata.
+ * @returns Static HTML anchor styled as a hairline package badge.
+ */
+export const renderModuleBadgeHtml = (attrsRaw: string, repoRoot?: string): string => {
   const attrs: Record<string, string> = {};
   for (const match of attrsRaw.matchAll(/(\w+)="([^"]*)"/g)) {
     attrs[match[1]] = match[2];
   }
   const mod = attrs.module ?? '';
-  const packageName = attrs.package || `@equinor/fusion-framework-${mod.replaceAll('/', '-')}`;
-  const layout = attrs.layout || 'for-the-badge';
+  const manifest = readModuleManifest(mod, repoRoot);
+  const packageName =
+    attrs.package || manifest.name || `@equinor/fusion-framework-${mod.replaceAll('/', '-')}`;
   const label = attrs.label || packageName;
-  const badgeUrl = new URL('https://img.shields.io/github/package-json/v/equinor/fusion-framework');
-  badgeUrl.searchParams.set('filename', `packages/${mod}/package.json`);
-  badgeUrl.searchParams.set('style', layout);
-  badgeUrl.searchParams.set('label', label);
+  const version = manifest.version;
   const npmUrl = `https://www.npmjs.com/package/${packageName}`;
-  return `<a class="module-badge" href="${escapeHtml(npmUrl)}" target="_blank" rel="noopener noreferrer"><img alt="${escapeHtml(packageName)} version" src="${escapeHtml(badgeUrl.toString())}" /></a>`;
+  const versionHtml = version
+    ? `<span class="module-badge-version">v${escapeHtml(version)}</span>`
+    : '';
+  return `<a class="module-badge" href="${escapeHtml(npmUrl)}" target="_blank" rel="noopener noreferrer"><span class="module-badge-icon" aria-hidden="true">${packageIconSvg}</span><span class="module-badge-name">${escapeHtml(label)}</span>${versionHtml}</a>`;
 };
 
 /**
@@ -398,7 +435,7 @@ export const preprocessMarkdown = (markdown: string, options: PreprocessOptions)
     // Expand code imports, inline components, relative images, and links.
     let transformed = expandCodeImportLine(line, options);
     transformed = transformed.replace(/<ModuleBadge\s+([^>]+?)\s*\/>/g, (_match, attrs: string) =>
-      renderModuleBadgeHtml(attrs),
+      renderModuleBadgeHtml(attrs, options.repoRoot),
     );
     if (transformed.includes('<AgGridVersion')) {
       const version = readAgGridVersion(options.repoRoot);

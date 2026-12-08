@@ -2,7 +2,12 @@
 title: Introduction
 ---
 
-![code monkey](./code-monkey.png)
+```mermaid
+flowchart LR
+  Host[Portal Host / Dev Server] --> Config[config.ts · AppModuleInitiator]
+  Config --> Modules[Opt-in Modules<br/>HTTP · Context · Navigation · Roles]
+  Modules --> App[App.tsx · React Hooks]
+```
 
 Fusion Framework is a collection of libraries for helping developers create applications for the Fusion eco-system.
 

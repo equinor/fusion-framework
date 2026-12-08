@@ -12,7 +12,12 @@ __@eqiunor/fusion-api__ and __@eqiunor/fusion-components__ do not work well with
 When using the __@equinor/fusion-framework-cli__, these packages will not work at all!
 :::
 
-![Legacy](./legacy.png)
+```mermaid
+flowchart LR
+  Legacy[Project Portal<br/>@equinor/fusion] --> Bridge[createLegacyApp Bridge]
+  Bridge --> Modules[Fusion Framework Modules]
+  Modules --> Modern[Standalone App<br/>@equinor/fusion-framework-cli]
+```
 
 :::warning Legacy Support
 During a grace period and for easing into the framework, applications (only works in __Project Portal__) can provide a render method to access the framework
