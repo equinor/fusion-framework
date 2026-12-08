@@ -1,5 +1,20 @@
 # @equinor/fusion-framework-cookbook-app-react-state
 
+## 1.0.6-next.0
+
+### Patch Changes
+
+- Updated dependencies [29a3609]
+- Updated dependencies [b1b2c06]
+- Updated dependencies [b1b2c06]
+- Updated dependencies [c0335a0]
+- Updated dependencies [841a209]
+- Updated dependencies [29a3609]
+- Updated dependencies [9af4697]
+  - @equinor/fusion-framework-cli@15.9.0-next.0
+  - @equinor/fusion-framework-react-app@14.5.0-next.0
+  - @equinor/fusion-framework-react-router@3.0.0-next.0
+
 ## 1.0.5
 
 ### Patch Changes

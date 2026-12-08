@@ -1,5 +1,30 @@
 # @equinor/fusion-framework-docs
 
+## 0.4.37-next.0
+
+### Patch Changes
+
+- d0c92f1: Clarify the router cookbook's React Router v8 prerequisites and explicit routing contract. Remove the sitemap guide's unsupported future automatic-routing commitment.
+  
+  Refs equinor/fusion-core-tasks#2347.
+- b1b2c06: Document `requireRoles` from the existing React App Roles integration, including all/any middleware checks, cancellation and errors. Applications declare their requirements without implementing a guard, while the router remains independent of role policy.
+  
+  Document the router-owned `createMiddleware` factory for typed route middleware definitions and its React App routing re-export.
+  
+  Keep the typed middleware and role-gate examples in the app routing guide, available through the documentation site, with a short README link.
+- c0335a0: Publish the route middleware and optional role-gate guides with sidebar navigation, fixing broken migration and router README links. Document named middleware exports and accessor-read restrictions for source-only manifest sitemaps.
+- 2bb4b76: Update the React Router v8 migration guide with dependency requirements, existing
+  page-export conventions and explicit navigation/router setup. Document the CLI's
+  default `src/routes.ts` sitemap lookup, static-definition restrictions and opt-out
+  settings, and link the optional middleware and app-owned role-gate APIs.
+  
+  Refs equinor/fusion-core-tasks#1626.
+- 29a3609: Document DSL registry-based manifest sitemaps, the CLI's `src/routes.ts` default,
+  explicit registry pointers, missing-registry warnings and source-only metadata
+  constraints. Automatic application routing and filesystem route discovery remain
+  outside this feature.
+- 841a209: Update the React Router README prerequisites for v8: React and React DOM 19.2.7 or later within React 19 are required, React DOM is no longer optional, and ESM-only build and test tooling requires Node.js 22.22.0 or later. React 18 is no longer supported by the router.
+
 ## 0.4.36
 
 ### Patch Changes

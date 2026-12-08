@@ -1,5 +1,26 @@
 # Change Log
 
+## 14.5.0-next.0
+
+### Minor Changes
+
+- b1b2c06: Add `requireRoles` to the existing `@equinor/fusion-framework-react-app/roles` entry point. Applications can declare all/any role requirements in route middleware without implementing guards. The helper uses the existing Roles provider, preserves denial and service errors, and respects cancellation. The generic router and core Roles module gain no new dependencies.
+  
+  Re-export the router-owned `createMiddleware` through `@equinor/fusion-framework-react-app/routing` for typed middleware definitions. The Roles guard checks the same middleware contract at compile time without requiring the router for Roles-only consumers.
+
+### Patch Changes
+
+- Updated dependencies [a86a017]
+- Updated dependencies [b1b2c06]
+- Updated dependencies [c0335a0]
+- Updated dependencies [841a209]
+- Updated dependencies [29a3609]
+- Updated dependencies [9af4697]
+  - @equinor/fusion-framework-module-app@8.4.0-next.0
+  - @equinor/fusion-framework-react-router@3.0.0-next.0
+  - @equinor/fusion-framework-app@13.3.3-next.0
+  - @equinor/fusion-framework-react@9.0.6
+
 ## 14.4.2
 
 ### Patch Changes

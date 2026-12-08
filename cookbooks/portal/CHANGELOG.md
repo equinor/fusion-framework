@@ -1,5 +1,12 @@
 # portal
 
+## 0.1.112-next.0
+
+### Patch Changes
+
+- Updated dependencies [29a3609]
+  - @equinor/fusion-framework-cli@15.9.0-next.0
+
 ## 0.1.111
 
 ### Patch Changes

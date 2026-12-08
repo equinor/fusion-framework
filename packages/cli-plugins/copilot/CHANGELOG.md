@@ -1,5 +1,12 @@
 # @equinor/fusion-framework-cli-plugin-copilot
 
+## 3.0.5-next.0
+
+### Patch Changes
+
+- Updated dependencies [29a3609]
+  - @equinor/fusion-framework-cli@15.9.0-next.0
+
 ## 3.0.4
 
 ### Patch Changes

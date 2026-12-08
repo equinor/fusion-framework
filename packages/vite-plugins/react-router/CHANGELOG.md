@@ -1,5 +1,17 @@
 # @equinor/fusion-framework-vite-plugin-react-router
 
+## 0.2.0-next.0
+
+### Minor Changes
+
+- 9af4697: Wire route-module `middleware` exports into generated routes.
+  
+  A route module used with the routing DSL can now `export const middleware = [...]`, directly or as a re-export. The plugin imports it next to `clientLoader`, `action`, `handle`, `ErrorElement` and the other route exports, and passes it as the route's `middleware` property. Modules without a `middleware` export generate the same output as before. Ref equinor/fusion-core-tasks#2352.
+
+### Patch Changes
+
+- c0335a0: Inspect TypeScript/JSX route-module exports with Rolldown/Oxc without executing pages or following imports, including local aliases and quoted-source re-exports. Ignore comments, strings and type-only exports so middleware is neither invented nor silently omitted. Fail explicitly when an existing route module cannot be inspected. Use Rolldown instead of introducing an esbuild dependency in the Vite plugin.
+
 ## 0.1.7
 
 ### Patch Changes

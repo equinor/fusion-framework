@@ -1,5 +1,29 @@
 # portal-analytics
 
+## 0.4.82-next.0
+
+### Patch Changes
+
+- aaf4280: Internal: use React 19's `React.JSX.Element` return type instead of the removed global `JSX` namespace, so the cookbook type-checks on its own.
+  
+  refs equinor/fusion-core-tasks#1626
+- Updated dependencies [29a3609]
+- Updated dependencies [a86a017]
+- Updated dependencies [b1b2c06]
+- Updated dependencies [b1b2c06]
+- Updated dependencies [c0335a0]
+- Updated dependencies [841a209]
+- Updated dependencies [29a3609]
+- Updated dependencies [9af4697]
+  - @equinor/fusion-framework-cli@15.9.0-next.0
+  - @equinor/fusion-framework-module-app@8.4.0-next.0
+  - @equinor/fusion-framework-react-app@14.5.0-next.0
+  - @equinor/fusion-framework-react-router@3.0.0-next.0
+  - @equinor/fusion-framework-app@13.3.3-next.0
+  - @equinor/fusion-framework-module-analytics@3.1.16-next.0
+  - @equinor/fusion-framework-module-bookmark@4.2.1
+  - @equinor/fusion-framework-react@9.0.6
+
 ## 0.4.81
 
 ### Patch Changes

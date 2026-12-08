@@ -1,5 +1,13 @@
 # @equinor/fusion-framework-cli-plugin-ai-index
 
+## 3.0.21-next.0
+
+### Patch Changes
+
+- Updated dependencies [29a3609]
+  - @equinor/fusion-framework-cli@15.9.0-next.0
+  - @equinor/fusion-framework-cli-plugin-ai-base@4.0.19-next.0
+
 ## 3.0.20
 
 ### Patch Changes

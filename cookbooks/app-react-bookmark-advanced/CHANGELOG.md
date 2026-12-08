@@ -1,5 +1,19 @@
 # Change Log
 
+## 5.0.7-next.0
+
+### Patch Changes
+
+- aaf4280: Fix the bookmark form when a bookmark without a description or sharing flag is selected. The form now falls back to an empty description and `isShared: false`, instead of storing `undefined` and failing when it reads the description length.
+  
+  refs equinor/fusion-core-tasks#1626
+- Updated dependencies [b1b2c06]
+- Updated dependencies [c0335a0]
+- Updated dependencies [841a209]
+- Updated dependencies [29a3609]
+- Updated dependencies [9af4697]
+  - @equinor/fusion-framework-react-router@3.0.0-next.0
+
 ## 5.0.6
 
 No changes in this release.

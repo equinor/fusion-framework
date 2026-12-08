@@ -1,5 +1,12 @@
 # @equinor/fusion-framework-module-analytics
 
+## 3.1.16-next.0
+
+### Patch Changes
+
+- Updated dependencies [a86a017]
+  - @equinor/fusion-framework-module-app@8.4.0-next.0
+
 ## 3.1.15
 
 ### Patch Changes

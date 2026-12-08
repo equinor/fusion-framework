@@ -1,5 +1,54 @@
 # @equinor/fusion-framework-react-router
 
+## 3.0.0-next.0
+
+### Major Changes
+
+- 841a209: Upgrade to React Router v8 (`react-router` and `@react-router/dev` `^8.4.0`).
+  
+  **Breaking changes and required actions**
+  
+  - **React 19.2.7 or later is required.** The `react` and `react-dom` peer dependencies are now `^19.2.7`, and `react-dom` is no longer optional. React 18 is no longer supported by this package; apps on React 18 get a peer dependency warning on install and must upgrade `react` and `react-dom` first.
+  - **ESM only, Node.js 22.22.0 or later.** React Router v8 ships ESM only and requires Node.js 22.22.0 or later. CommonJS-only build or test setups may fail to load the router.
+  - **`react-router-dom` is removed upstream.** Import from `@equinor/fusion-framework-react-router`, `react-router` or `react-router/dom` instead.
+  - v7 future-flag behaviour is now the default in React Router v8. See the upstream [React Router v8 release notes](https://github.com/remix-run/react-router/releases).
+  
+  Fusion route definitions, page exports, the `Router` component and the interop bridge keep working. Internally, `Router` no longer sets the removed `hasErrorBoundary` route property; `errorElement` and `ErrorBoundary` behave as before.
+  
+  The npm package includes the router guides, including the minimal upgrade checklist linked from the README.
+  
+  Migration guide: [`packages/react/router/docs/migration.md`](https://github.com/equinor/fusion-framework/blob/main/packages/react/router/docs/migration.md) (updated separately). Tracking: equinor/fusion-core-tasks#1626.
+
+### Minor Changes
+
+- b1b2c06: Add `createMiddleware` for typed middleware definitions. The factory infers router arguments and the continuation, supports specialized route parameters, application context and downstream results, and preserves the original callback's signature and execution. React App's routing entry point re-exports the same factory.
+- 29a3609: Add the Node-only `resolveSitemap` API at `@equinor/fusion-framework-react-router/build`.
+  It reads an explicit `src/routes.ts` DSL registry and page `handle.route` metadata
+  without executing registry or page code, returning the existing flat manifest
+  route-schema format. Missing files and non-static definitions fail explicitly.
+  Filesystem route discovery is intentionally deferred.
+  
+  Ref: equinor/fusion-core-tasks#2350
+- 9af4697: Add route middleware on the React Router v8 client Data Mode pipeline.
+  
+  - Route objects and route modules can declare `middleware: MiddlewareFunction[]`. `Router` passes each middleware `request`, `url`, `pattern`, typed `params`, the per-execution `context`, `signal` (the request abort signal) and `fusion` (Fusion modules and the `<Router context>` value).
+  - React Router owns the order (parent before child, declaration order, reverse after `await next()`), redirects, error boundaries and cancellation. The whole matched chain runs before loaders and actions, including for component-only routes, fetchers and revalidations.
+  - `lazy` accepts `middleware` in its object form.
+  - Typed context flows from middleware to handlers. `LoaderFunctionArgs`, `ActionFunctionArgs` and `MiddlewareFunctionArgs` now declare `context: RouteContextProvider`, which is React Router v8's `Readonly<RouterContextProvider>`. They also declare upstream `url` and `pattern`. A value set with `context.set(createContext<T>(), value)` in middleware is read as `T` with `context.get(key)` in the loader or action of the same execution, without casts.
+  - `RouteObject.loader` and `RouteObject.action` are typed with Fusion's `LoaderFunction` and `ActionFunction`, so typed Fusion handlers no longer need casts on route objects. Loaders and actions typed with React Router's own types remain assignable. The generic `<TParams, TContext>` signatures are unchanged.
+  - Compatibility: existing loaders and actions keep compiling. Code that builds handler arguments by hand, such as unit tests calling a loader directly, must now also pass `url`, `pattern` and `context` (for example `new RouterContextProvider()`).
+  - New type exports: `MiddlewareFunction`, `MiddlewareFunctionArgs`, `MiddlewareNextFunction`, `RouteContextProvider` and `RouteObjectLazy`. `createContext` and `RouterContextProvider` are re-exported from `react-router` for passing typed values from middleware to loaders and actions.
+  - Fix: route wrappers are no longer applied twice when React Router re-maps a route after a lazy property loads. Before this, a route with a static `errorElement` and a lazy property failed to render its error boundary.
+  
+  Guide: [`packages/react/router/docs/middleware.md`](https://github.com/equinor/fusion-framework/blob/main/packages/react/router/docs/middleware.md). Ref equinor/fusion-core-tasks#2352.
+
+### Patch Changes
+
+- c0335a0: Reject source-only sitemap metadata whose property reads, destructuring or spreads may invoke getters and mutate selected values, including getters on anonymous inline receivers. Match reads to their actual receivers so unrelated uninvoked getters do not reject safe nested reads or data spreads. Preserve primitive metadata copied into unrelated UI accessor receivers while still rejecting reassignment of the original binding. Retain paired getters when a setter is declared later, while respecting data-property overrides.
+- Updated dependencies [9af4697]
+- Updated dependencies [c0335a0]
+  - @equinor/fusion-framework-vite-plugin-react-router@0.2.0-next.0
+
 ## 2.4.10
 
 ### Patch Changes
