@@ -90,7 +90,7 @@ describe('CLI default DSL sitemap', () => {
       expect((await manifest()).routes).toBeUndefined();
       expect(console.warn).toHaveBeenCalledExactlyOnceWith(
         expect.stringMatching(
-          /Missing DSL routing:.*src\/routes\.ts.*Read more: https:\/\/equinor\.github\.io\/fusion-framework\/modules\/react\/router\/route-sitemap\.html/,
+          /Missing DSL routing:.*src\/routes\.ts.*Read more: https:\/\/equinor\.github\.io\/fusion-framework\/modules\/react\/router\/route-sitemap\//,
         ),
       );
     },

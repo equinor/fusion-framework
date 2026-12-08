@@ -39,7 +39,7 @@ async function resolveDefaultRoutes(
     (log ?? console).warn(
       'Missing DSL routing: no routes configured in the app manifest and src/routes.ts was not found. ' +
         'Continuing without a generated sitemap. Read more: ' +
-        'https://equinor.github.io/fusion-framework/modules/react/router/route-sitemap.html',
+        'https://equinor.github.io/fusion-framework/modules/react/router/route-sitemap/',
     );
     return manifest;
   }

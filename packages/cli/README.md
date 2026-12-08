@@ -108,6 +108,8 @@ helpers. New code should import app helpers from the `/app` subpath.
   Server and local portal.
 - **CI/CD publishing:** build and pack before upload/publish as appropriate;
   use ambient identity credentials where possible.
+- **Route metadata:** `ffc app pack` validates a nonempty manifest sitemap and writes `routes.json`
+  into the bundle. See [app packaging](docs/application.md#pack).
 - **Local API fixtures:** install `@equinor/fusion-framework-cli-plugin-mock-server`
   and run `ffc mock-server` separately.
 - **Command debugging:** run `ffc <command> --help`; use the relevant

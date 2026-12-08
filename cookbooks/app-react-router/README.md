@@ -38,6 +38,8 @@ authorization policy or access recovery.
 The manifest selects `src/routes/routes.ts` as its explicit source-only registry.
 Generation reads static `handle.route` metadata without executing page modules.
 The filename `[id]/index.tsx` does not declare a URL: `route(':id', ...)` does.
+`ffc app pack` validates that sitemap and includes root `routes.json`, referenced by
+`app-manifest.json`.
 
 Related guides:
 
@@ -67,7 +69,7 @@ pnpm --filter @equinor/fusion-framework-cookbook-app-react-router serve --mock h
 | Runtime and optional Roles regressions | `pnpm exec vitest --run --project '*cookbook-app-react-router*' --project '*react-app*' --project '*react-router*'` | 409 tests in 54 files passed, including 28 Roles middleware tests and type-test projects. |
 | Production build | `pnpm --filter @equinor/fusion-framework-cookbook-app-react-router build` | Passed. Preview also rebuilds through the cookbook's `preserve` script. |
 | Source-only sitemap | `pnpm --filter @equinor/fusion-framework-cookbook-app-react-router manifest --output /tmp/router-acceptance-manifest.json` | Nine flat tuples: the seven existing pages plus `middleware` and `middleware/reports/:id`. Checked exact paths, `id` hint and demo `access` hint. |
-| Packaging | `pnpm --filter @equinor/fusion-framework-cookbook-app-react-router exec fusion-framework-cli app pack --archive routing-acceptance.zip` | Passed; checked archive build entry and application metadata. The archive's `app-manifest.json` is build-only metadata; the sitemap is checked in the separate full manifest output above. |
+| Packaging | `pnpm --filter @equinor/fusion-framework-cookbook-app-react-router exec fusion-framework-cli app pack --archive routing-acceptance.zip` | The ZIP contains the build entry, one root `routes.json` with nine routes, and `"routes": "routes.json"` in `app-manifest.json`. |
 | Dev and preview navigation | Open the app URL printed by each mock-enabled server; use Middleware Demo's allow, next report, deny and failure links. | Both passed with the actual portal, app-owned navigation/basename and error views. |
 | Route HMR | While the demo index is open in dev, temporarily edit its heading, observe the changed heading without navigation, then restore it. | Passed in the browser; Vite also emitted a `js-update` for the route module. Temporary edit restored. |
 | Legacy explicit routes | `pnpm --filter @equinor/fusion-framework-cookbook-app-react-router-legacy build`; `pnpm exec tsc --project cookbooks/app-react-router-legacy/tsconfig.json --noEmit`; run its `dev` script with the same mock endpoint and navigate Home / errorElement / ErrorBoundary. | Build and typecheck passed; both loader and render error boundaries passed browser smoke tests. No legacy startup or route declarations changed. |

@@ -33,10 +33,15 @@ export default defineConfig({
 ## What is transformed
 
 The plugin scans project files that import route DSL helpers from
-`@equinor/fusion-framework-react-router` or its `/routes` subpath. It recognizes
+`@equinor/fusion-framework-react-router/routes`. It recognizes
 `route`, `index`, `layout`, and `prefix` calls, resolves referenced route
 modules, inspects their supported exports, and generates standard React Router
-route objects with static imports.
+React Router v8 data route objects with generated imports.
+
+The plugin uses public export names, so `export { guard as middleware }` and
+`export { middleware } from './shared-middleware'` both work. The runtime
+executes the middleware. See the [route module contract](../../../react/router/docs/route-contract.md)
+for supported exports and how they map to the route.
 
 The transform excludes `node_modules` and files outside the Vite project root.
 It only transforms a file when the route DSL import, a route call, and a

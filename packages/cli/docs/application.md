@@ -689,7 +689,8 @@ With a nonempty route sitemap, `ffc app pack` writes a root `routes.json` file w
 `{ "schemaVersion": 1, "routes": [...] }` and sets the build manifest's `routes`
 field to `"routes.json"` in `app-manifest.json`. It validates the routes against
 the Apps service upload rules before writing the ZIP, including the 1 MiB UTF-8
-limit. With no route entries, both the file and the pointer are omitted.
+limit. With no route entries, both the file and the pointer are omitted; this does not change runtime
+routing. See [manifest sitemaps](../../react/router/docs/route-sitemap.md) for source requirements.
 `app-manifest.json` and `routes.json` at the archive root are reserved for the
 packer; do not include them in `package.json` `files`.
 

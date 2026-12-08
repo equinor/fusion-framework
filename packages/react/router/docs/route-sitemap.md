@@ -93,8 +93,9 @@ configured file is an error. Already serialized `routes` entries are preserved.
 Use `routes: []` or `routes: null` to opt out of conventional registry lookup and
 its warning. There is no folder scan or inference from page filenames.
 
-`ffc app pack` validates a nonempty sitemap against the Apps service upload rules
-and writes it to the bundle root as `routes.json` (`schemaVersion: 1`). The build
+[`ffc app pack`](../../../cli/docs/application.md#pack) validates a nonempty sitemap against
+the Apps service upload rules, including a 1 MiB limit, and writes it to the bundle
+root as `routes.json` (`schemaVersion: 1`). The build
 manifest in `app-manifest.json` points to that file with `"routes": "routes.json"`.
 If there are no entries, neither the file nor the pointer is included.
 
