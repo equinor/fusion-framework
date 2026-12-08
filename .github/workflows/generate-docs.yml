@@ -48,7 +48,7 @@ jobs:
         if: ${{ steps.mode.outputs.value == 'true' }}
         uses: $/.github/actions/build-docs
         env:
-          VUEPRESS_BASE: /fusion-framework/previews/${{ steps.preview-path.outputs.value }}/
+          DOCS_BASE: /fusion-framework/previews/${{ steps.preview-path.outputs.value }}/
         with:
           upload-artifact: false
 
@@ -57,7 +57,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/docs-preview"
-          cp -R vue-press/dist/. "$RUNNER_TEMP/docs-preview/"
+          cp -R site/dist/. "$RUNNER_TEMP/docs-preview/"
 
       - name: Checkout main
         if: ${{ steps.mode.outputs.value == 'true' }}
@@ -77,14 +77,14 @@ jobs:
         if: ${{ steps.mode.outputs.value == 'true' }}
         shell: bash
         run: |
-          mkdir -p "vue-press/dist/previews/${{ steps.preview-path.outputs.value }}"
-          cp -R "$RUNNER_TEMP/docs-preview/." "vue-press/dist/previews/${{ steps.preview-path.outputs.value }}/"
+          mkdir -p "site/dist/previews/${{ steps.preview-path.outputs.value }}"
+          cp -R "$RUNNER_TEMP/docs-preview/." "site/dist/previews/${{ steps.preview-path.outputs.value }}/"
 
       - name: Upload Pages artifact
         if: ${{ steps.mode.outputs.value == 'true' }}
         uses: actions/upload-pages-artifact@v5.0.0
         with:
-          path: ./vue-press/dist
+          path: ./site/dist
 
   deploy:
     environment:

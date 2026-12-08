@@ -11,7 +11,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["VUEPRESS_BASE"],
+      "env": ["DOCS_BASE", "VUEPRESS_BASE"],
       "outputs": ["dist/**", "bin/build/**"],
       "cache": true
     },

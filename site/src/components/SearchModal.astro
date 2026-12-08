@@ -1,0 +1,176 @@
+---
+import { withBase } from '../lib/site-base';
+
+const searchIndexUrl = withBase('/search-index.json');
+---
+
+<div id="search-backdrop" class="search-backdrop" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-input-wrap">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        id="search-input"
+        class="search-input"
+        type="search"
+        placeholder="Search modules, guides, CLI, cookbooks…"
+        autocomplete="off"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <ul id="search-results" class="search-results" role="listbox"></ul>
+    <div class="search-footer">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span><kbd>esc</kbd> close</span>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ searchIndexUrl }}>
+  (() => {
+    const backdrop = document.getElementById('search-backdrop');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    const trigger = document.getElementById('search-trigger');
+    if (!backdrop || !input || !results) return;
+
+    let docs = null;
+    let activeIndex = 0;
+    let currentMatches = [];
+
+    const loadIndex = async () => {
+      if (docs) return docs;
+      const res = await fetch(searchIndexUrl);
+      docs = await res.json();
+      return docs;
+    };
+
+    const escapeHtml = (str) =>
+      str
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+
+    const sectionLabel = (route) => {
+      const seg = route.split('/').filter(Boolean)[0] ?? 'docs';
+      return seg.charAt(0).toUpperCase() + seg.slice(1);
+    };
+
+    const highlight = (text, terms) => {
+      let html = escapeHtml(text);
+      for (const term of terms) {
+        if (term.length < 2) continue;
+        const safe = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        html = html.replace(new RegExp(`(${safe})`, 'gi'), '<mark>$1</mark>');
+      }
+      return html;
+    };
+
+    const updateSelection = () => {
+      const items = results.querySelectorAll('.search-result-link');
+      items.forEach((el, idx) => {
+        const selected = idx === activeIndex;
+        el.classList.toggle('is-selected', selected);
+        if (selected) el.scrollIntoView({ block: 'nearest' });
+      });
+    };
+
+    const renderResults = (query) => {
+      if (!docs) return;
+      const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      currentMatches = (
+        terms.length === 0
+          ? docs.slice(0, 10)
+          : docs
+              .map((doc) => {
+                const hayTitle = doc.title.toLowerCase();
+                const hayRoute = doc.route.toLowerCase();
+                const hayText = doc.text.toLowerCase();
+                let score = 0;
+                for (const term of terms) {
+                  if (hayTitle.includes(term)) score += 10;
+                  else if (hayRoute.includes(term)) score += 5;
+                  else if (hayText.includes(term)) score += 1;
+                  else return null;
+                }
+                return { doc, score };
+              })
+              .filter(Boolean)
+              .sort((a, b) => b.score - a.score)
+              .slice(0, 14)
+              .map((entry) => entry.doc)
+      );
+
+      activeIndex = 0;
+
+      if (currentMatches.length === 0) {
+        results.innerHTML =
+          '<li class="search-empty">No matching documentation found.</li>';
+        return;
+      }
+
+      results.innerHTML = currentMatches
+        .map(
+          (doc, idx) =>
+            `<li role="option"><a class="search-result-link${idx === 0 ? ' is-selected' : ''}" href="${escapeHtml(doc.url)}" data-idx="${idx}"><div class="search-result-row"><span class="search-result-title">${highlight(doc.title, terms)}</span><span class="search-result-badge">${escapeHtml(sectionLabel(doc.route))}</span></div><span class="search-result-meta">${escapeHtml(doc.route)}</span></a></li>`,
+        )
+        .join('');
+    };
+
+    const openSearch = async () => {
+      backdrop.hidden = false;
+      input.focus();
+      input.select();
+      await loadIndex();
+      renderResults(input.value);
+    };
+
+    const closeSearch = () => {
+      backdrop.hidden = true;
+    };
+
+    trigger?.addEventListener('click', openSearch);
+    backdrop.addEventListener('click', (event) => {
+      if (event.target === backdrop) closeSearch();
+    });
+    results.addEventListener('mousemove', (event) => {
+      const link = event.target instanceof Element ? event.target.closest('.search-result-link') : null;
+      if (!link) return;
+      const idx = Number(link.getAttribute('data-idx') ?? '0');
+      if (idx !== activeIndex) {
+        activeIndex = idx;
+        updateSelection();
+      }
+    });
+    input.addEventListener('input', () => renderResults(input.value));
+    input.addEventListener('keydown', (event) => {
+      if (currentMatches.length === 0) return;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        activeIndex = (activeIndex + 1) % currentMatches.length;
+        updateSelection();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
+        updateSelection();
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        const target = currentMatches[activeIndex];
+        if (target) window.location.href = target.url;
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (backdrop.hidden) openSearch();
+        else closeSearch();
+      } else if (event.key === 'Escape' && !backdrop.hidden) {
+        closeSearch();
+      }
+    });
+  })();
+</script>

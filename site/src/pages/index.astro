@@ -1,0 +1,211 @@
+---
+import rootPackage from '../../../package.json' with { type: 'json' };
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/site-base';
+
+const capabilities = [
+  {
+    tag: 'Core Architecture',
+    title: 'Composable Modules',
+    details:
+      'Opt-in HTTP, MSAL Auth, Context, Navigation, State, Feature Flags, Roles, and Telemetry.',
+    link: '/modules/',
+    icon: 'modules',
+  },
+  {
+    tag: 'Applications',
+    title: 'React & Vanilla App SDK',
+    details: 'Typed hooks, suspense-ready providers, and zero-boilerplate portal integration.',
+    link: '/guide/app/',
+    icon: 'app',
+  },
+  {
+    tag: 'Developer Experience',
+    title: 'Fusion CLI & Dev Server',
+    details:
+      'Instant Vite dev portal, OpenAPI mock server, service-discovery overrides, and bundling.',
+    link: '/cli/',
+    icon: 'cli',
+  },
+  {
+    tag: 'Quality',
+    title: 'Testing Stack',
+    details: 'Vitest browser mode, hermetic OpenAPI mocks, and Playwright recipes out of the box.',
+    link: '/guide/testing/',
+    icon: 'testing',
+  },
+  {
+    tag: 'Examples',
+    title: 'Runnable Cookbooks',
+    details:
+      '25+ production-patterned apps covering routing, bookmarks, AG Grid, charts, and roles.',
+    link: '/cookbooks/',
+    icon: 'cookbooks',
+  },
+  {
+    tag: 'Extensibility',
+    title: 'Vite & Framework Plugins',
+    details:
+      'Extend routing, context navigation, and SPA builds with first-class plugin primitives.',
+    link: '/plugins/',
+    icon: 'plugins',
+  },
+];
+
+const stackLayers = [
+  { label: '01', name: 'Portal Host', desc: 'Shared shell, auth session, service discovery' },
+  { label: '02', name: 'Framework Core', desc: 'Module configurator, lifecycle & DI' },
+  { label: '03', name: 'Domain Modules', desc: 'HTTP, Context, Roles, State, Analytics' },
+  { label: '04', name: 'App Runtime', desc: 'React hooks, router, CLI & Vitest tooling' },
+];
+---
+
+<BaseLayout title="Fusion Framework Documentation" currentRoute="/">
+  <main class="home-page">
+    <section class="hero-stage">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <a class="hero-pill" href={withBase('/modules/')}>
+          <span class="hero-pill-dot" aria-hidden="true"></span>
+          <span>Fusion Framework v{rootPackage.version}</span>
+          <span class="hero-pill-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <h1 class="hero-title">
+          Composable tooling for the
+          <span class="hero-title-accent">Fusion ecosystem</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Strict TypeScript modules, React primitives, Vite dev-portal tooling, and hermetic testing
+          for building resilient Equinor web applications and portals.
+        </p>
+
+        <div class="hero-actions">
+          <fwc-link-button variant="contained" color="primary" href={withBase('/guide/app/')}>
+            Get Started
+          </fwc-link-button>
+          <fwc-link-button variant="outlined" color="primary" href={withBase('/modules/')}>
+            Explore Modules
+          </fwc-link-button>
+          <fwc-link-button variant="ghost" color="secondary" href={withBase('/cookbooks/')}>
+            Cookbooks
+          </fwc-link-button>
+        </div>
+
+        <div class="install-card" id="install-widget">
+          <div class="install-bar">
+            <div class="install-controls">
+              <fwc-segmented-control id="install-target" value="app" size="sm" label="Target">
+                <fwc-segmented-control-item value="app">App</fwc-segmented-control-item>
+                <fwc-segmented-control-item value="portal">Portal</fwc-segmented-control-item>
+              </fwc-segmented-control>
+              <fwc-segmented-control id="install-flavor" value="react" size="sm" label="Flavor">
+                <fwc-segmented-control-item value="react">React</fwc-segmented-control-item>
+                <fwc-segmented-control-item value="vanilla">Vanilla</fwc-segmented-control-item>
+              </fwc-segmented-control>
+            </div>
+            <fwc-button id="install-copy-btn" variant="ghost" size="sm">Copy</fwc-button>
+          </div>
+          <div class="install-cmd">
+            <span class="install-prompt" aria-hidden="true">$</span>
+            <code id="install-cmd-text">pnpm add @equinor/fusion-framework-react-app</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section">
+      <div class="section-head">
+        <p class="section-eyebrow">Architecture</p>
+        <h2>Built in layers, adopted incrementally</h2>
+      </div>
+      <div class="stack-grid">
+        {stackLayers.map((layer) => (
+          <fwc-card class="stack-card" elevation="raised" padding="md">
+            <span class="stack-num">{layer.label}</span>
+            <h3>{layer.name}</h3>
+            <p>{layer.desc}</p>
+          </fwc-card>
+        ))}
+      </div>
+    </section>
+
+    <section class="home-section">
+      <div class="section-head">
+        <p class="section-eyebrow">Documentation</p>
+        <h2>Everything you need to ship</h2>
+      </div>
+      <div class="bento-grid">
+        {capabilities.map((card) => (
+          <a class="bento-card-link" href={withBase(card.link)}>
+            <fwc-card class="bento-card" interactive elevation="raised" padding="md">
+              <div class="bento-top">
+                <fwc-badge tone="accent" emphasis="subtle" size="sm">{card.tag}</fwc-badge>
+                <span class="bento-arrow" aria-hidden="true">↗</span>
+              </div>
+              <h3>{card.title}</h3>
+              <p>{card.details}</p>
+            </fwc-card>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <script is:inline>
+    (() => {
+      const commands = {
+        app: {
+          react: 'pnpm add @equinor/fusion-framework-react-app',
+          vanilla: 'pnpm add @equinor/fusion-framework-app',
+        },
+        portal: {
+          react: 'pnpm add @equinor/fusion-framework-react',
+          vanilla: 'pnpm add @equinor/fusion-framework',
+        },
+      };
+      let target = 'app';
+      let flavor = 'react';
+      const cmdEl = document.getElementById('install-cmd-text');
+      const copyBtn = document.getElementById('install-copy-btn');
+      const targetCtrl = document.getElementById('install-target');
+      const flavorCtrl = document.getElementById('install-flavor');
+
+      const render = () => {
+        if (cmdEl) cmdEl.textContent = commands[target][flavor];
+      };
+
+      targetCtrl?.addEventListener('change', (event) => {
+        const value = event.detail?.value;
+        if (value === 'app' || value === 'portal') {
+          target = value;
+          render();
+        }
+      });
+
+      flavorCtrl?.addEventListener('change', (event) => {
+        const value = event.detail?.value;
+        if (value === 'react' || value === 'vanilla') {
+          flavor = value;
+          render();
+        }
+      });
+
+      copyBtn?.addEventListener('click', async () => {
+        if (!cmdEl) return;
+        try {
+          await navigator.clipboard.writeText(cmdEl.textContent ?? '');
+          copyBtn.textContent = 'Copied';
+          window.setTimeout(() => {
+            copyBtn.textContent = 'Copy';
+          }, 1600);
+        } catch {
+          copyBtn.textContent = 'Failed';
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

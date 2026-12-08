@@ -1,0 +1,136 @@
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { preprocessMarkdown, renderModuleBadgeHtml } from './markdown-preprocess';
+import { createNamespaceRouteMaps } from './namespace-links';
+
+const tempDirs: string[] = [];
+
+const createTempRepo = (): string => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'fusion-preprocess-'));
+  tempDirs.push(dir);
+  return dir;
+};
+
+afterEach(() => {
+  for (const dir of tempDirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe('renderModuleBadgeHtml', () => {
+  it('renders shields.io badge pointing to npm for the inferred package name', () => {
+    const html = renderModuleBadgeHtml('module="modules/http"');
+    expect(html).toContain(
+      'href="https://www.npmjs.com/package/@equinor/fusion-framework-modules-http"',
+    );
+    expect(html).toContain('filename=packages%2Fmodules%2Fhttp%2Fpackage.json');
+  });
+
+  it('respects explicit package attribute overrides', () => {
+    const html = renderModuleBadgeHtml(
+      'module="modules/context" package="@equinor/fusion-framework-module-context"',
+    );
+    expect(html).toContain(
+      'href="https://www.npmjs.com/package/@equinor/fusion-framework-module-context"',
+    );
+  });
+});
+
+describe('preprocessMarkdown', () => {
+  const routeMaps = createNamespaceRouteMaps([
+    { id: 'modules/http', source: 'packages/modules/http/README.md' },
+    { id: 'modules/http/docs/testing', source: 'packages/modules/http/docs/testing.md' },
+  ]);
+
+  it('transforms callouts, GitHub alerts, code-tabs, and mermaid blocks while leaving code fences untouched', () => {
+    const repoRoot = createTempRepo();
+    const input = [
+      '::: tip Pro tip',
+      'Check [testing](./docs/testing.md).',
+      ':::',
+      '',
+      '> [!WARNING]',
+      '> Watch out.',
+      '',
+      '::: code-tabs#pkg',
+      '@tab npm',
+      '```sh',
+      'npm i foo',
+      '```',
+      '@tab:active pnpm',
+      '```sh',
+      'pnpm add foo',
+      '```',
+      ':::',
+      '',
+      '```mermaid',
+      'graph TD; A-->B;',
+      '```',
+      '',
+      '```md',
+      '::: tip Inside fence should not transform',
+      ':::',
+      '```',
+    ].join('\n');
+
+    const result = preprocessMarkdown(input, {
+      repoRoot,
+      base: '/fusion-framework/',
+      currentRoute: '/modules/http/',
+      currentFilePath: path.join(repoRoot, 'packages/modules/http/README.md'),
+      sourceRepoPath: 'packages/modules/http/README.md',
+      routeMaps,
+    });
+
+    expect(result).toContain('<aside class="callout callout-tip">');
+    expect(result).toContain('<p class="callout-title">Pro tip</p>');
+    expect(result).toContain('(/fusion-framework/modules/http/docs/testing/)');
+    expect(result).toContain('<aside class="callout callout-warning">');
+    expect(result).toContain('data-tab-group="pkg"');
+    expect(result).toContain('class="code-tab-btn is-active"');
+    expect(result).toContain('<pre class="mermaid">graph TD; A--&gt;B;</pre>');
+    expect(result).toContain('::: tip Inside fence should not transform');
+  });
+
+  it('expands @[code] imports and <AgGridVersion /> from repository files', () => {
+    const repoRoot = createTempRepo();
+    mkdirSync(path.join(repoRoot, 'packages/modules/ag-grid'), { recursive: true });
+    writeFileSync(
+      path.join(repoRoot, 'packages/modules/ag-grid/package.json'),
+      JSON.stringify({ devDependencies: { 'ag-grid-enterprise': '^33.2.1' } }),
+    );
+    mkdirSync(path.join(repoRoot, 'cookbooks/demo/src'), { recursive: true });
+    writeFileSync(path.join(repoRoot, 'cookbooks/demo/src/app.ts'), 'export const x = 1;\n');
+
+    const result = preprocessMarkdown(
+      'Version: <AgGridVersion />\n\n@[code](@cookbooks/demo/src/app.ts)\n',
+      {
+        repoRoot,
+        base: '/',
+        currentRoute: '/guide/ag-grid/',
+        currentFilePath: path.join(repoRoot, 'site/src/content/docs/guide/ag-grid.md'),
+        routeMaps,
+      },
+    );
+
+    expect(result).toContain('Version: <strong>33.2.1</strong>');
+    expect(result).toContain('```ts\nexport const x = 1;\n```');
+  });
+
+  it('does not expand @include directives inside fenced code blocks', () => {
+    const repoRoot = createTempRepo();
+    const result = preprocessMarkdown('```md\n<!-- @include: @repo/does-not-exist.md -->\n```\n', {
+      repoRoot,
+      base: '/',
+      currentRoute: '/contributing/documentation/',
+      currentFilePath: path.join(repoRoot, 'contributing/documentation.md'),
+      routeMaps,
+    });
+
+    expect(result).toContain('<!-- @include: @repo/does-not-exist.md -->');
+    expect(result).not.toContain('Missing include');
+  });
+});

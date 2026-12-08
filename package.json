@@ -94,7 +94,7 @@
     "packages": [
       "packages/**",
       "cookbooks/*",
-      "vue-press"
+      "site"
     ]
   },
   "dependencies": {

@@ -16,7 +16,7 @@ search to rediscover it.
 | `packages/*` | Framework libraries (68 packages) | Yes, via Changesets |
 | `cookbooks/*` | Runnable example apps and portals | Yes (versioned, but examples) |
 | `eds-content/`, `eds/` | EDS design-system content and token tooling | No |
-| `vue-press/` | Documentation site | Partly |
+| `site/` | Astro documentation site | Partly |
 | `eval/index/` | Domain eval files for MCP retrieval quality | No |
 | `contributing/` | Human-facing contributor docs | No |
 | `docs/adr/` | Repository architecture decision records | No |

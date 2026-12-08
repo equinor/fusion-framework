@@ -1,0 +1,55 @@
+---
+import { withBase } from '../lib/site-base';
+import type { SidebarItem } from '../lib/sidebar';
+
+interface Props {
+  items: readonly SidebarItem[];
+  currentRoute: string;
+}
+
+const { items, currentRoute } = Astro.props;
+
+const isActive = (link?: string): boolean => {
+  if (!link) return false;
+  const cleanLink = link.split('#')[0];
+  return cleanLink === currentRoute;
+};
+
+const containsActive = (item: SidebarItem): boolean => {
+  if (isActive(item.link)) return true;
+  return item.children?.some((child) => containsActive(child)) ?? false;
+};
+---
+
+<ul class="sidebar-list">
+  {items.map((item) => (
+    <li class="sidebar-item">
+      {item.children && item.children.length > 0 ? (
+        <details class="sidebar-group" open={containsActive(item)}>
+          <summary>
+            {item.link ? (
+              <a
+                href={withBase(item.link)}
+                class={isActive(item.link) ? 'is-active' : undefined}
+              >
+                {item.text}
+              </a>
+            ) : (
+              <span>{item.text}</span>
+            )}
+          </summary>
+          <Astro.self items={item.children} currentRoute={currentRoute} />
+        </details>
+      ) : item.link ? (
+        <a
+          href={withBase(item.link)}
+          class:list={['sidebar-link', { 'is-active': isActive(item.link) }]}
+        >
+          {item.text}
+        </a>
+      ) : (
+        <span class="sidebar-link">{item.text}</span>
+      )}
+    </li>
+  ))}
+</ul>
