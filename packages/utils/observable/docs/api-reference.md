@@ -116,4 +116,8 @@ import { useObservable, useObservableState, useObservableSelector } from '@equin
 - Import `/react` only in React code; keeping those imports at the subpath makes the dependency
   boundary explicit.
 
-See the [package README](../README.md) for quick-start examples and the state/action flow model.
+See the [package README](../README.md) for quick-start examples, or explore the usage guides:
+
+- [Slices, selectors, and typed flows](slices-and-flows.md)
+- [Actions, reducers, and `FlowSubject`](actions-reducers-and-subjects.md)
+- [React integration](react-integration.md)

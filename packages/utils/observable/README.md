@@ -230,5 +230,8 @@ No. It is a deprecated alias for `FlowSubject`; use `FlowSubject` in new code.
 
 ## Further reading
 
+- [Slices, selectors, and typed flows](docs/slices-and-flows.md)
+- [Actions, reducers, and `FlowSubject`](docs/actions-reducers-and-subjects.md)
+- [React integration](docs/react-integration.md)
 - [Complete subpath and export reference](docs/api-reference.md)
 - [Reactive query and cache lifecycle](../query/README.md)
