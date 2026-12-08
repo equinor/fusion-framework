@@ -55,7 +55,10 @@ function fixture({ runs = [success], jobs, caches = [cache], apiError } = {}) {
 test('returns the exact main cache only after its prime succeeds', async () => {
   const { options, calls, sleeps } = fixture();
   assert.equal(await waitForTurboCache(options), key);
-  assert.match(calls[0], new RegExp(`branch=main&head_sha=${sha}`));
+  assert.match(
+    calls[0],
+    new RegExp(`actions/workflows/ci-caches\\.yml/runs\\?event=push&branch=main&head_sha=${sha}`),
+  );
   assert.match(calls[1], /\/actions\/runs\/42\/jobs/);
   assert.match(calls[2], /ref=refs\/heads\/main&key=turbo-fusion-v1-Linux-/);
   assert.deepEqual(sleeps, []);
@@ -159,7 +162,7 @@ test('times out after exactly 10 minutes for a missing prime and links to the wo
   const { options, sleeps } = fixture({ runs: [undefined] });
   await assert.rejects(
     waitForTurboCache(options),
-    /Timed out waiting 10 minutes.*actions\/workflows\/prime-pnpm-cache.yml/,
+    /Timed out waiting 10 minutes.*actions\/workflows\/ci-caches.yml/,
   );
   assert.equal(sleeps.length, 40);
   assert.equal(
@@ -197,7 +200,7 @@ test('surfaces GitHub API failures instead of falling back to an older cache', a
   const { options } = fixture({ apiError: error });
   await assert.rejects(waitForTurboCache(options), (failure) => {
     assert.equal(failure.cause, error);
-    assert.match(failure.message, /GitHub API 403.*actions\/workflows\/prime-pnpm-cache.yml/);
+    assert.match(failure.message, /GitHub API 403.*actions\/workflows\/ci-caches.yml/);
     return true;
   });
 });
