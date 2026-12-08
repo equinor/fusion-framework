@@ -15,6 +15,9 @@ fusion.modules.auth.account?.name; // 'Test User'
 await fusion.modules.serviceDiscovery.resolveService('apps'); // resolves offline
 ```
 
+> [!TIP]
+> **For newcomers:** Start with `mockFramework()` and customize only the boundaries your test needs to vary.
+
 Every module declared by `FrameworkConfigurator` is initialized: `event`, `auth`, `http`, `serviceDiscovery`, `context` and `telemetry`.
 
 ## The configurator
@@ -142,7 +145,7 @@ configurator.addModule((c) => enableInvoicesMock(c, { total: 42 }));
 ```
 
 > [!NOTE]
-> Only modules that ship a mock configurator get a property such as `configurator.msal`. Everything else is registered exactly as it is in production — through its own `enableX` helper or `configurator.addConfig`. Module *instances* never exist at configure time; they are created by `initialize`.
+> **For experts:** Only mock-enabled modules expose configurator accessors; register other modules through their normal `enableX` helper or `addConfig` before `initialize` creates instances.
 
 See [Adding a mock for another module](./testing-extending.md) for how to give your module a test double, and a property on the configurator.
 

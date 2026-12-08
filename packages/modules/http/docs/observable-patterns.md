@@ -24,6 +24,9 @@ Promise methods are implemented with `firstValueFrom(...)` on the corresponding 
 - `client.abort()` cancels every in-flight request started by that client instance
 - `request$` and `response$` are per-client streams, not global streams
 
+> [!NOTE]
+> **For experts:** Request observables are cold, so each subscription starts its own request; use RxJS sharing when multiple consumers should observe one request.
+
 ## Pattern: Request From Another Stream
 
 Use `switchMap` when a new upstream value should replace the previous in-flight request.

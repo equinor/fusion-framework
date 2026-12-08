@@ -44,6 +44,9 @@ uses `configureModules`, whose `AppConfigurator` registers MSAL and reuses the p
 through its version-compatible proxy. Do not add `enableMSAL` merely to use Roles, and do not
 create a second MSAL client or login flow.
 
+> [!TIP]
+> **For newcomers:** In a portal-hosted app, enable Roles directly; the app bootstrap supplies the inherited auth provider.
+
 Declare the access roles the application cannot start without:
 
 ```ts
@@ -58,13 +61,13 @@ For intentional custom app authentication, `enableMSAL` with `builder.setProvide
 takes precedence over the portal provider. A signed-out custom provider does not fall back to the
 portal account. Standalone portals and bare `ModulesConfigurator` bootstraps must register auth
 themselves; automatic registration is an app-bootstrap feature, not a Roles or telemetry feature.
-See [authentication inheritance and custom app authentication](../../modules/roles/README.md#authentication-inheritance-and-custom-app-authentication)
+See [Roles module documentation](../../modules/roles/README.md)
 for account switching, sign-out, and the boundary between real-client and static-mock evidence.
 
 Every configured role is required (all-role semantics); module initialization throws
 `RequiredAccessRolesError` with every missing role name when the signed-in account does not
 satisfy the requirement. Omit the callback, or omit `requireAccessRoles`, when the application has
-no bootstrap gate. See [module enablement and required-role semantics](../../modules/roles/README.md#enable-roles-v2-and-require-roles-during-initialization)
+no bootstrap gate. See [Roles module documentation](../../modules/roles/README.md)
 for exact-match rules, scope limitations, and how requirements accumulate.
 
 Render `AccessRoleBoundary` around the application loader so a bootstrap denial recovers instead of
@@ -136,7 +139,7 @@ Calling `configureApp?.(configurator, args)` first, then adding the Roles mock, 
 production module intact — `enableRolesMock` only ever replaces the Roles module's client. Override
 a single provider operation with `vi.spyOn` when a test needs behavior beyond static reads (for
 example, a rejected activation). See [Seed several app dependencies](../../vitest-plugin/react-app/docs/module-mocks.md#seed-several-app-dependencies)
-for the general composition pattern and [static provider data](../../modules/roles/README.md#static-provider-data)
+for the general composition pattern and [Roles module documentation](../../modules/roles/README.md)
 for the full `RolesMockConfigurator` API.
 
 ## 5. Mock Roles V2 over HTTP for local dev and Playwright

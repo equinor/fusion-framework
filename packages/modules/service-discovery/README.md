@@ -1,143 +1,120 @@
-# @equinor/fusion-framework-module-service-discovery
+# `@equinor/fusion-framework-module-service-discovery`
 
-Resolves service endpoint URIs and authentication scopes from a central service discovery API so that application code can request named services without hard-coding URLs.
+`@equinor/fusion-framework-module-service-discovery` resolves named backend services to base URIs and OAuth scopes. Use it when application modules should discover endpoints at runtime instead of hard-coding service URLs. It requires the Fusion HTTP module and a configured HTTP client for the discovery API.
 
-## When to Use
+## Service resolution flow
 
-Use this module when your application needs to:
-
-- Look up backend service base URIs at runtime instead of baking them into config
-- Obtain OAuth scopes for token acquisition automatically
-- Create pre-configured HTTP clients for discovered services
-
-## Prerequisites
-
-The module depends on `@equinor/fusion-framework-module-http` for HTTP transport. An HTTP client pointing at the service discovery backend must be registered **before** service discovery is enabled.
-
-> [!WARNING]
-> The HTTP module must be enabled in the runtime (e.g. Portal). If you are building a sub-module such as an Application, the portal typically inherits this configuration for you.
-
-## Quick Start
-
-### 1. Register an HTTP client for the service discovery API
-
-Skip this step if the runtime already provides an HTTP client keyed `"service_discovery"`.
-
-```typescript
-import { configureHttpClient } from '@equinor/fusion-framework-module-http';
-import type { ModulesConfigurator } from '@equinor/fusion-framework-module';
-
-const configurator = new ModulesConfigurator();
-configurator.addConfig(
-  configureHttpClient('service_discovery', {
-    baseUri: 'https://discovery.example.com',
-    defaultScopes: ['https://discovery.example.com/.default'],
-  }),
-);
+```mermaid
+flowchart LR
+  A["Application module"] --> B["ServiceDiscoveryProvider"]
+  B --> C["Cached service list"]
+  C -->|miss or refresh| D["HTTP client: service_discovery"]
+  D --> E["Service discovery API"]
+  E --> F["Service key, URI, scopes"]
+  F --> B
+  B --> G["Service-specific HTTP client"]
 ```
 
-### 2. Enable service discovery
+## Install
 
-```typescript
+```sh
+pnpm add @equinor/fusion-framework-module-service-discovery
+```
+
+## Enable and resolve a service
+
+Enable the HTTP module and configure its discovery client before enabling service discovery:
+
+```ts
 import { enableServiceDiscovery } from '@equinor/fusion-framework-module-service-discovery';
 
-// Auto-detects the 'service_discovery' HTTP client
 enableServiceDiscovery(configurator);
+
+const modules = await configurator.initialize();
+const serviceDiscovery = modules.serviceDiscovery;
+const people = await serviceDiscovery.resolveService('people');
+const peopleClient = await serviceDiscovery.createClient('people');
 ```
 
-### 3. Resolve services at runtime
+Without a callback, the module looks for an HTTP client keyed `service_discovery`. If that client uses a different key or endpoint, configure it explicitly:
 
-```typescript
-// Resolve a single service
-const contextService = await modules.serviceDiscovery.resolveService('context');
-console.log(contextService.uri); // 'https://api.example.com/context'
-
-// Create a ready-to-use HTTP client for a discovered service
-const client = await modules.serviceDiscovery.createClient('people');
-const data = await client.fetchAsync('/persons?search=Jane');
-```
-
-## Documentation
-
-| Guide | Covers |
-| --- | --- |
-| [Configuration](./docs/configuration.md) | Custom HTTP client keys, custom clients, and replacing the discovery client |
-| [Testing](./docs/testing.md) | The `/mock` entry point: an in-memory registry, local mock servers, and spying |
-| [Session Overrides](./docs/session-overrides.md) | Redirecting services to local or staging URLs during development |
-| [API Reference](./docs/api-reference.md) | Exports and the `Service` shape |
-
-## Testing
-
-Import from `@equinor/fusion-framework-module-service-discovery/mock` to resolve services from an in-memory registry instead of the service registry. The real configurator, provider and validation still run — only the boundary that would contact the registry is substituted.
-
-```typescript
-import { enableServiceDiscoveryMock } from '@equinor/fusion-framework-module-service-discovery/mock';
-
-enableServiceDiscoveryMock(configurator);
-```
-
-Baseline services (`apps`, `people`, `context`, `bookmarks`, `notification`) resolve out of the box. The configurator owns the registry, so pointing every service at a locally running mock server takes no client:
-
-```typescript
-enableServiceDiscoveryMock(configurator, (builder) => {
-  builder.setBaseUri('http://localhost:6669');
-  builder.addService({ key: 'my-api' });
+```ts
+enableServiceDiscovery(configurator, (builder) => {
+  builder.configureServiceDiscoveryClientByClientKey('discovery-api', '/services/v2');
 });
 ```
 
-The entry point has **no test-runner dependency**, and ships no mocking API of its own — spying on a call is your test runner's job.
+> [!TIP]
+> **For newcomers:** Register the discovery API client under `service_discovery`, then enable this module. Consumers can call `resolveService('people')` or ask it to create a service-specific HTTP client.
 
-See [Testing](./docs/testing.md) for the full builder API, local-mock-server setup and runner guidance, or [`@equinor/fusion-framework/mock`](../../framework/docs/testing.md) to mock every framework boundary at once.
+## Lookup, caching, and recovery
 
-## Operational telemetry
+`resolveService(key)` resolves one entry and `resolveServices()` returns the full list. The built-in client caches service data. When refreshing data fails, it can serve a last-known-good list; during backoff it may fail quickly with `ServiceDiscoveryUnavailableError` if no usable fallback exists. This keeps endpoint discovery resilient without hiding a hard failure when there is no cached data.
 
-When the telemetry module is available, the provider connects to it after initialization
-and records one `fusion.service-discovery.resolve.duration` metric per network, fallback or
-cooldown resolution, with a sanitized `.failure` exception when resolution throws.
-Notifications explain where the list came from: `fusion.service-discovery.fallback` (last
-known good list served instead of a failure) and `fusion.service-discovery.cooldown` (failed
-fast during backoff, without a network attempt). `fusion.service-discovery.unknown-service`
-marks a key that is not registered. Keys, URIs, scopes and errors are never recorded.
+Each resolved `Service` contains a `key`, `uri`, and optional OAuth `scopes`. The deprecated `defaultScopes` property remains for compatibility; prefer `scopes` in new code. Session URL and scope overrides can be configured separately from the service registry.
+The built-in client validates the fetched service list before caching it.
 
-Cached resolutions are the bulk of lookups, so they record only a Debug-level
-`fusion.service-discovery.cache-hit` event and no duration metric. Adapters that export
-Information and above therefore send nothing for them.
+`createClient(name, options?)` returns an HTTP client whose base URI and default scopes are set from the resolved service. Use it when code needs transport directly; use `resolveService(name)` when only service metadata is needed.
 
-The HTTP attempt behind a network resolution is reported by HTTP telemetry, not repeated
-here. A child host that reuses its parent's client leaves reporting to the parent, so each
-resolution is recorded once. Custom clients opt in by exposing `diagnostic$`, an observable of
-`ServiceDiscoveryDiagnostic`.
+| Configurator method | Use |
+|---|---|
+| `configureServiceDiscoveryClientByClientKey(key, endpoint?)` | Use a named HTTP client, default key `service_discovery` |
+| `configureServiceDiscoveryClient(factory)` | Build a standard client from an HTTP client and optional endpoint |
+| `setServiceDiscoveryClient(clientOrFactory)` | Supply a custom `IServiceDiscoveryClient` |
 
-## Key Concepts
+`ServiceDiscoveryMockConfigurator` uses the real module configurator while substituting only the registry client, so tests can cover application resolution code without a live discovery API.
 
-### Inheritance
-
-When used inside a sub-module (e.g. an Application), the Service Discovery module inherits the parent module's discovery client by default. This means:
-
-- The child shares the parent's cache, avoiding duplicate API calls
-- The child sees the same session overrides
-- Breaking changes in the parent's client could affect the child
-
-### Caching
-
-The built-in `ServiceDiscoveryClient` caches results for **5 minutes** via `@equinor/fusion-query`. The `allow_cache` parameter on `resolveService` / `resolveServices` controls whether to return the first cached snapshot (`true`) or wait for the latest response (`false`, the default).
-
-### Failure handling
-
-Failed requests are never cached by `@equinor/fusion-query`, so without protection every retry, page reload, or re-render would call the service discovery API again. The built-in client hardens this:
-
-- **Failure backoff** — after a failed request, outgoing requests pause for 1s, then 2s, 4s … up to 30s. Concurrent callers sharing one failed request count as a single failure. The pause resets on the next successful response.
-- **Stale fallback** — when a refresh fails, or a call arrives during the pause, the last successful service list is returned if it is younger than 24 hours, so applications keep working through short outages.
-- **Fail fast** — without a usable fallback, the request that failed rethrows its original error (for example `HttpJsonResponseError` with status `401`), and calls during the pause throw `ServiceDiscoveryUnavailableError` without touching the network. Its `cause` holds the original error and `retryAt` the time requests resume.
-
-```typescript
+```ts
 import { ServiceDiscoveryUnavailableError } from '@equinor/fusion-framework-module-service-discovery';
 
 try {
-  await serviceDiscovery.resolveService('people');
+  await modules.serviceDiscovery.resolveService('people');
 } catch (error) {
   if (error instanceof ServiceDiscoveryUnavailableError) {
-    // service discovery is down; error.cause is the original failure
+    // Inspect error.cause and error.retryAt before deciding whether to retry.
   }
 }
 ```
+
+## Public entry points
+
+| Import path | Main exports | Use |
+|---|---|---|
+| `@equinor/fusion-framework-module-service-discovery` | `enableServiceDiscovery`, `configureServiceDiscovery`, `ServiceDiscoveryConfigurator`, `ServiceDiscoveryProvider`, `IServiceDiscoveryProvider`, `Service`, `ServiceDiscoveryUnavailableError` | Configure and consume discovery |
+| `@equinor/fusion-framework-module-service-discovery/mock` | `enableServiceDiscoveryMock`, `ServiceDiscoveryMockClient`, `ServiceDiscoveryMockConfigurator`, `createMockService`, `mockServiceDiscovery`, `defaultServiceDiscoveryMockServices` | Tests with an in-memory service registry |
+
+Advanced configuration uses `ServiceDiscoveryConfigurator.configureServiceDiscoveryClientByClientKey()` for a named HTTP client, `configureServiceDiscoveryClient()` for a custom HTTP client factory, or `setServiceDiscoveryClient()` for a fully custom discovery client. See the configuration guide for exact callback arguments.
+The module also supports session-scoped service URL and scope overrides, applied after the registry response and before the service list is cached.
+
+> [!NOTE]
+> **For experts:** Child module scopes may inherit a parent discovery client. This shares its cache and session overrides; provide a local discovery client only when isolation is intentional.
+
+## FAQ
+
+### Does this module provide HTTP transport?
+
+No. It depends on `@equinor/fusion-framework-module-http`. Configure the HTTP module and its discovery API client first.
+
+### What if the discovery API is unavailable?
+
+The built-in client may return its last-known-good service list. If it has no usable fallback, the original request fails; subsequent requests during the backoff period can throw `ServiceDiscoveryUnavailableError`.
+
+### Are OAuth scopes returned with the service?
+
+Yes. The resolved service includes its URI and scopes. `createClient(name)` uses the service URI and scopes to create a ready-to-use HTTP client.
+
+### How do child apps share discovery state?
+
+They can inherit a parent `serviceDiscovery` provider during module initialization, which shares the parent's client and cache. Use an explicit local configurator when a child must isolate discovery.
+
+### How should I test resolution?
+
+Use `/mock` for deterministic registry data, or configure a local test endpoint. The testing guide covers both.
+
+## Further reading
+
+- [Configuration](./docs/configuration.md)
+- [Service API reference](./docs/api-reference.md)
+- [Session overrides](./docs/session-overrides.md)
+- [Testing](./docs/testing.md)
+- [Failure recovery and cache behavior](./docs/resilience.md)

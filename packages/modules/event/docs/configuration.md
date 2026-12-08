@@ -27,8 +27,8 @@ configurator.setOnDispatch((event) => {
 configurator.setOnBubble(undefined);
 ```
 
-> **Deprecated:** assigning `configurator.onDispatch`/`configurator.onBubble` directly still
-> works but is deprecated since `6.1.0` — use `setOnDispatch`/`setOnBubble` instead.
+> [!WARNING]
+> Assigning `configurator.onDispatch`/`configurator.onBubble` directly still works but is deprecated since `6.1.0`; use `setOnDispatch`/`setOnBubble` instead.
 
 ### `onDispatch`
 

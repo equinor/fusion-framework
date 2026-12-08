@@ -10,7 +10,7 @@
     "includes": [
       "**",
       "!turbo",
-      "!**/vue-press/src/.vuepress",
+      "!**/site/.astro",
       "!package.json",
       "!pnpm-lock.yaml",
       "!apm.lock.yaml",
@@ -55,7 +55,7 @@
       "!**/dist/**",
       "!**/*.config.js",
       "!**/version.ts",
-      "!**/vue-press/src/.vuepress",
+      "!**/site/.astro",
       "!**/*.drawio.svg"
     ]
   },
@@ -100,7 +100,7 @@
         "**/dev-server.ts",
         "**/cookbooks/**",
         "**/eds/**",
-        "**/vue-press/**"
+        "**/site/**"
       ],
       "linter": {
         "rules": {
@@ -122,6 +122,17 @@
         "rules": {
           "correctness": {
             "noComponentHookFactories": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedImports": "off",
+            "noUnusedVariables": "off"
           }
         }
       }

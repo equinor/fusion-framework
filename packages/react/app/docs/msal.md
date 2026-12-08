@@ -2,7 +2,14 @@
 
 This package includes React hooks for Microsoft authentication using MSAL v4.
 
-> [!CAUTION]
+```mermaid
+flowchart TD
+    Host["Portal configures MSAL"] --> Shared["Hoisted auth provider"]
+    Shared --> Hook["App useAccessToken or useCurrentAccount"]
+    Hook --> UI["Authenticated application UI"]
+```
+
+> [!IMPORTANT]
 > **Applications should NOT configure the MSAL module themselves.**
 >
 > The MSAL module **must be configured by the host/portal application**, not by individual apps. This is required for module hoisting, which allows sharing authentication state across all applications in a portal.
@@ -93,6 +100,9 @@ const ProtectedComponent = () => {
 ### useToken
 
 Returns the full authentication result object with complete token information.
+
+> [!CAUTION]
+> Access tokens are bearer credentials. The example below displays a token prefix only to demonstrate the result shape; never ship that UI or log token text. Use the value only when making authenticated requests.
 
 **Signature:**
 ```typescript

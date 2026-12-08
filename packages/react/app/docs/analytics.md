@@ -2,6 +2,13 @@
 
 React hooks for tracking application feature usage through the Fusion analytics module.
 
+```mermaid
+flowchart TD
+    Component["React feature component"] --> Hook["useTrackFeature"]
+    Hook --> Analytics["Configured analytics module"]
+    Analytics --> Telemetry["Feature usage event"]
+```
+
 **Import:**
 
 ```ts
@@ -97,6 +104,9 @@ const Dashboard = () => {
   return <div>Dashboard content</div>;
 };
 ```
+
+> [!NOTE]
+> **For experts:** React Strict Mode replays effects in development, so mount-based tracking can emit more than once there. Keep development analytics and tests tolerant of that behavior.
 
 ## Prerequisites
 

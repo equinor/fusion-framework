@@ -110,6 +110,10 @@ export const httpModule: HttpModule = {
 
 If the consumer calls `builder.setBaseUrl(() => 'https://api.example.com')`, their callback runs after the default and its return value wins.
 
+> [!TIP]
+> **For newcomers:** Put safe defaults in `module.configure()`; consumers can
+> override them with the same setters without a separate reset path.
+
 ---
 
 ## Reading Config in initialize
@@ -143,6 +147,10 @@ Pass the `hasModule` and `requireInstance` functions through so that callbacks t
 ### Guarded defaults from peer modules
 
 Sometimes you want a default that depends on whether another module is present. Use `hasModule` inside the default callback:
+
+> [!IMPORTANT]
+> Guard `requireInstance` with `hasModule(name)` for optional peers so a missing
+> module can use the fallback instead of failing initialization.
 
 ```typescript
 configure: () => {

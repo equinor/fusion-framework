@@ -8,6 +8,13 @@ Embed a Fusion child application inside a parent Fusion application using the `A
 > The embedded application will likely have issues with routing, context, and other framework features.
 > Use this only for embedding simple applications such as **PowerBI** or **PowerApps** viewers.
 
+```mermaid
+flowchart TD
+    Parent["Parent Fusion app"] --> Apploader["Apploader or useApploader"]
+    Apploader --> Child["Embedded child application"]
+    Child --> Boundary["Separate routing and context concerns"]
+```
+
 **Import:**
 
 ```ts

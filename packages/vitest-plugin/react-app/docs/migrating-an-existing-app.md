@@ -5,7 +5,8 @@ Use this guide to move existing application tests to
 `@testing-library/react`, `jsdom` or `happy-dom`, hand-written Fusion hook mocks, and mock HTTP
 servers such as MirageJS, MSW, or Nock.
 
-You can migrate one test at a time. A mixed suite is a valid final state.
+> [!TIP]
+> **For newcomers:** Migrate one test at a time; a mixed suite is a valid final state.
 
 ## Choose which tests to migrate
 
@@ -91,7 +92,7 @@ Some suites override `useModuleCurrentContext` directly and change its return va
 `vi.spyOn`. Replace the initial value with `enableContextMock`. To change context after render,
 call the real module:
 `await fusion.app.context.setCurrentContextByIdAsync(otherProject.id)`. See the first
-[`renderAppComponent`](../README.md#renderappcomponent) example.
+[`renderAppComponent`](advanced.md#choose-a-rendering-api) example.
 
 ## Step 3: port the mock HTTP server
 
@@ -118,9 +119,13 @@ Use `createRouterMiddleware` for a mock server that handles several routes under
 
 Register the result with `configurator.http.addMiddleware(activityRoutes)` inside a `configureApp`
 fixture (see step 4). Port one route file at a time. Each ported file is independently testable.
-An unported route can fall through to the real network, so keep the old interceptor
-for tests that have not migrated yet or add a final fail-closed middleware; do not rely on a
-missing route to fail by itself. If the backend has an OpenAPI document, prefer
+
+> [!WARNING]
+> An unported route can fall through to the real network. Keep the old interceptor for tests that
+> have not migrated yet or add a final fail-closed middleware; do not rely on a missing route to
+> fail by itself.
+
+If the backend has an OpenAPI document, prefer
 `createOpenApiMockMiddleware` (`@equinor/fusion-framework-module-http/mock`) over hand-written
 routes; see [HTTP testing](../../../modules/http/docs/testing.md).
 

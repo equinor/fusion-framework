@@ -3,6 +3,17 @@
 Fusion Framework module for collecting and exporting application analytics using
 OpenTelemetry standards.
 
+Use it for application/domain analytics events and collector-driven tracking. It is not the framework's general operational telemetry configuration layer; use the telemetry module for host-level diagnostics and instrumentation.
+
+```mermaid
+flowchart LR
+  app["Framework activity"] --> collector["Collector"]
+  collector --> event["AnalyticsEvent"]
+  event --> provider["Analytics provider"]
+  provider --> adapter1["Console adapter"]
+  provider --> adapter2["OTLP / Fusion adapter"]
+```
+
 ## Who should use this
 
 - **Application and portal developers** who want to track user interactions
@@ -75,3 +86,44 @@ const configure = (configurator) => {
 See [Adapters](docs/adapters.md), [Collectors](docs/collectors.md), and
 [Tracking Events Manually](docs/tracking-events.md) for the full adapter/collector
 reference and how to build your own.
+
+> [!TIP]
+> **For newcomers:** A collector decides which framework activity becomes an event; an adapter decides where that event goes.
+
+## Installation
+
+```sh
+pnpm add @equinor/fusion-framework-module-analytics
+```
+
+> [!NOTE]
+> **For experts:** Every emitted event is delivered to every registered adapter. Keep collection policy separate from backend transport, and use the `/mock` adapter for assertions.
+
+## FAQ
+
+### Does this module export events to a backend by itself?
+
+No. Configure one or more adapters. The package provides console, Fusion, and OTLP-oriented adapter/exporter entry points.
+
+### What is the difference between a collector and an adapter?
+
+A collector observes activity and creates `AnalyticsEvent` values. An adapter receives those values and forwards or records them.
+
+### How do I track an event that has no built-in collector?
+
+Use the provider's `trackAnalytic` or `trackAnalytic$` method; see [Tracking Events Manually](./docs/tracking-events.md).
+
+### How do I test events without sending telemetry?
+
+Use `MockAnalyticsAdapter` from the `/mock` subpath and assert on its recorded events.
+
+### How do I prevent duplicate delivery?
+
+Register each intended adapter once. The provider sends each collected event to all registered adapters.
+
+## Further reading
+
+- [Adapters](./docs/adapters.md)
+- [Collectors](./docs/collectors.md)
+- [Tracking events manually](./docs/tracking-events.md)
+- [Testing](./docs/testing.md)

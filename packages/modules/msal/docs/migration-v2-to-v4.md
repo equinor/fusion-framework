@@ -17,6 +17,10 @@ This package has been upgraded from MSAL Browser v2 to v4, providing the latest 
 - **Shared Authentication State**: Authentication state is shared across all module instances
 - **Async Initialization**: New `initialize()` method must be called before using the provider
 
+> [!IMPORTANT]
+> Configure MSAL once at the root; hoisted child instances share authentication
+> state and should not register duplicate configurations.
+
 ### Breaking Changes
 
 1. **Auto-initialization via Framework**

@@ -9,6 +9,10 @@ State events are dispatched through `@equinor/fusion-framework-module-event`, an
 dependency. If the `event` module isn't registered, `StateProvider` still works — it just skips
 dispatching events, since nothing subscribes to them.
 
+> [!IMPORTANT]
+> Register `event` when consumers depend on state events; without it, storage
+> works but no state events are dispatched.
+
 ```typescript
 import { createModuleConfigurator } from '@equinor/fusion-framework-module';
 import { enableEventModule } from '@equinor/fusion-framework-module-event';
@@ -89,6 +93,9 @@ modules.event.addEventListener('onStateSync.poll', (event) => {
   console.log('Polled for changes:', event.trigger, 'skipped:', event.skipped);
 });
 ```
+
+> [!NOTE]
+> **For experts:** `onStateSync.poll` reports that a poll ran or was skipped, not that any documents changed.
 
 Use `StateSyncEvent.is(event)` to match any of the five sync events at once, e.g. for a single
 telemetry hook that logs all sync activity.

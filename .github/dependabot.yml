@@ -41,12 +41,11 @@ updates:
           - "react-router"
           - "react-router-dom"
           - "@react-router/*"
-      vuepress:
+      astro:
         applies-to: version-updates
         patterns:
-          - "@vuepress/*"
-          - "vue"
-          - "vuepress*"
+          - "astro"
+          - "@astrojs/*"
       vitest:
         applies-to: version-updates
         patterns:

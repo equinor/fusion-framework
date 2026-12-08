@@ -11,7 +11,7 @@ mock-server defaults.
 > [Migrate existing dev-server configuration](../../dev-server/docs/mocking.md#migrate-existing-dev-server-configuration)
 > to move existing mocks without discarding unrelated host configuration.
 
-> [!NOTE]
+> [!WARNING]
 > Basic server options like `port`, `host`, and `open` are configured via CLI flags or Vite configuration, not through `dev-server.config.ts`.
 
 ## Why Configure the Dev Server?
@@ -55,7 +55,8 @@ export default defineDevServerConfig(({ base }) => {
 ```
 
 > [!TIP]
-> Start with object config. Use function config only when you need conditional logic or access to the base configuration.
+> **For newcomers:** Start with object config. Use function config only when you need conditional
+> logic or access to the base configuration.
 
 ## TypeScript Integration
 
@@ -398,10 +399,13 @@ export default defineDevServerConfig(() => ({
 }));
 ```
 
-Defining `api.processServices` replaces the default processing entry point. Omit the helper call
-only when the host intentionally owns all service URI rewriting and proxy-route generation. Route
-entries are merged by `match`, and a route from `dev-server.config.ts` replaces a base route with
-the same path.
+> [!NOTE]
+> **For experts:** Defining `api.processServices` replaces the default processing entry point. Call
+> `processServices(data, args)` first to preserve local URI rewriting and proxy-route generation;
+> omit it only when the host intentionally owns that behavior.
+
+Route entries are merged by `match`, and a route from `dev-server.config.ts` replaces a base route
+with the same path.
 
 These extension points remain available for custom hosts and infrastructure. Define application
 service behavior in `mocks/<service>.mock.ts` so discovery metadata, OpenAPI operations, and mock
@@ -421,7 +425,7 @@ ffc app dev --mock                        # bundled presets plus local modules o
 `--mock` sets `api.serviceDiscoveryUrl` to `<endpoint>/@fusion-mock/discovery`. A
 `dev-server.config.ts` override for `api.serviceDiscoveryUrl` still takes precedence over it.
 The mode also enables mock authentication with `Test User`; see
-[Generate a mock user and update `.env`](../../vite-plugins/spa/README.md#generate-a-mock-user-and-update-env)
+[Configure mock authentication](../../vite-plugins/spa/docs/configuration.md#mock-authentication)
 to set identity claims and space-separated `scp` token scopes.
 
 Use `dev-server.config.ts` only to share mock-server defaults such as a nonstandard path or port:

@@ -50,7 +50,7 @@ starts empty; `setCurrentContext` seeds and selects one item, while `setContexts
 items resolvable. Use HTTP middleware instead when the context service and transport pipeline
 are part of the test.
 
-See [Context testing](../../../modules/context/README.md#testing) for defaults, related-context
+See [Context module concepts](../../../modules/context/README.md#core-concepts) for defaults, related-context
 behavior, and deterministic fixture generators.
 
 ## Roles V2
@@ -65,7 +65,7 @@ Compose it onto the app's real configuration the same way as other module mocks 
 production setup. See the
 [Roles V2 end-to-end adoption guide](../../../framework/docs/roles-v2-adoption-guide.md#4-compose-component-tests-with-enablerolesmock)
 for the full composition example, and
-[static provider data](../../../modules/roles/README.md#static-provider-data) for the
+[common provider operations](../../../modules/roles/README.md#common-provider-operations) for the
 `RolesMockConfigurator` API.
 
 ## Service discovery and HTTP
@@ -92,11 +92,15 @@ An HTTP middleware handles only requests for which it returns a `Response`. Call
 
 - [Event testing utilities](../../../modules/event/docs/testing.md)
 - [Analytics testing](../../../modules/analytics/docs/testing.md)
-- [Telemetry testing](../../../modules/telemetry/README.md#testing)
+- [Telemetry module entry points](../../../modules/telemetry/README.md#public-entry-points)
 
 ## Seed several app dependencies
 
 Compose the app's real configuration with the module mocks required by the scenario:
+
+> [!NOTE]
+> **For experts:** Call `configureApp?.(configurator, args)` before enabling mocks so the app's
+> production module setup is retained and the mocks only seed the state the test needs.
 
 ```tsx
 import { enableContextMock } from '@equinor/fusion-framework-module-context/mock';

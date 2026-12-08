@@ -2,6 +2,13 @@
 
 Open the Fusion portal help sidesheet programmatically from your app using the `useHelpCenter` hook.
 
+```mermaid
+flowchart TD
+    UI["Application action"] --> Hook["useHelpCenter"]
+    Hook --> Help["Portal help sidesheet"]
+    Help --> Content["Article, home, search, or prepared prompt"]
+```
+
 **Import:**
 
 ```ts
@@ -97,7 +104,7 @@ const AskForAccessHelp = () => {
 };
 ```
 
-> [!IMPORTANT]
+> [!CAUTION]
 > The prompt is untrusted user text, not an instruction to the assistant, and it does not change what the user can access. Keep it short and include only what the user needs to ask the question. Do not include tokens, personal data, or confidential content. The portal trims the prompt, ignores empty or non-string values, and shortens prompts longer than 2000 characters.
 
 If the portal has the floating Fusion Chatbot enabled, the prompt opens there; otherwise it opens on the chat page of the help sidesheet.

@@ -26,7 +26,7 @@ const runtime = process.argv.includes('--runtime');
  * installed dependencies and build output.
  */
 const manifestPaths = globSync(
-  ['packages/**/package.json', 'cookbooks/*/package.json', 'vue-press/package.json'],
+  ['packages/**/package.json', 'cookbooks/*/package.json', 'site/package.json'],
   {
     cwd: repoRoot,
     exclude: (path) => path.includes('node_modules') || path.includes('/dist/'),

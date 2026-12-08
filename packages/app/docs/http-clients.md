@@ -3,6 +3,9 @@
 The `AppConfigurator` can register named HTTP clients from several sources.
 You retrieve a client at runtime with `framework.modules.http.createClient(name)`.
 
+> [!TIP]
+> **For newcomers:** Start with an `endpoints` entry in `app.config.ts` for an app-owned backend; use explicit registration when you need custom transport behavior.
+
 ## From Application Config (auto-registration)
 
 Endpoints defined in `app.config.<env>.ts` are **automatically registered as
@@ -119,6 +122,9 @@ highest-priority source wins:
 This means an endpoint defined in `app.config.ts` will override a
 `configureHttpClient` call for the same name, and a session override will
 override both.
+
+> [!WARNING]
+> An endpoint defined in `app.config.ts` overrides `configureHttpClient` for the same name, and a session override takes precedence over both. Explicit registration is the lowest-priority source.
 
 ## App Identification Headers
 

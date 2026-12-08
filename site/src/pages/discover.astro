@@ -1,0 +1,356 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ecosystemLinks } from '../lib/sidebar';
+import { withBase } from '../lib/site-base';
+
+const FUSION_MCP_VSCODE_INSTALL_URL =
+  'vscode:mcp/install?%7B%22name%22%3A%22fusion-mcp%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.api.fusion.equinor.com%2Fmcp%22%2C%22oauth%22%3A%7B%22clientId%22%3A%22fe06d016-0e42-452e-a3d7-f08325037122%22%7D%7D';
+
+const APM_INSTALL_CMD = 'apm install equinor/fusion-skills/apm/fusion-developer';
+
+const startSteps = [
+  {
+    step: '01',
+    title: 'Understand the model',
+    description:
+      'Fusion apps are standard React + TypeScript projects that opt into framework modules (HTTP, MSAL, Context, Navigation, Roles) configured once in config.ts.',
+    linkText: 'Read the App Guide',
+    href: withBase('/guide/app/'),
+  },
+  {
+    step: '02',
+    title: 'Connect AI tooling',
+    description:
+      'Add Fusion MCP for live Framework, EDS, and platform docs retrieval, and install Fusion Skills with APM so your coding agent follows Fusion conventions.',
+    linkText: 'Set up MCP & Skills',
+    href: '#ai-tooling',
+  },
+  {
+    step: '03',
+    title: 'Learn from cookbooks',
+    description:
+      'Skip guesswork by inspecting 26 runnable example apps built directly in this monorepo — from minimal starters to Roles V2 and Playwright mocks.',
+    linkText: 'Browse cookbooks',
+    href: '#cookbooks',
+  },
+];
+
+const coreConcepts = [
+  {
+    tag: 'ARCHITECTURE · HOSTING',
+    title: 'Portal Host & App Lifecycle',
+    description:
+      'Apps mount inside a Fusion portal (or the local Vite dev-portal) and receive a configured framework instance at startup.',
+    href: '/guide/app/',
+  },
+  {
+    tag: 'MODULARITY · PROVIDERS',
+    title: 'Opt-in Modules & Configurator',
+    description:
+      'Register only the modules you need — HTTP, MSAL, Context, Navigation, Roles, Telemetry, Feature Flags — in a single config.ts.',
+    href: '/modules/',
+  },
+  {
+    tag: 'SERVICES · AUTH',
+    title: 'Service Discovery & Entra ID',
+    description:
+      'Call Fusion backend APIs by service key with automatic endpoint discovery and Microsoft Entra token acquisition.',
+    href: '/modules/service-discovery/',
+  },
+  {
+    tag: 'STATE · NAVIGATION',
+    title: 'Shared Context & Portal Routing',
+    description:
+      'Bind your app to Fusion context items (projects, facilities, assets) and keep URLs synced across portal navigation.',
+    href: '/modules/context/',
+  },
+  {
+    tag: 'SECURITY · ACCESS',
+    title: 'Roles V2 & Access Recovery',
+    description:
+      'Verify required access roles declaratively and guide users through missing-role or PIM activation flows.',
+    href: '/modules/roles/',
+  },
+  {
+    tag: 'QUALITY · HERMETIC',
+    title: 'OpenAPI Mocks & Testing',
+    description:
+      'Run deterministic Vitest and Playwright suites against generated OpenAPI mocks with zero external network calls.',
+    href: '/guide/testing/',
+  },
+];
+
+const featuredCookbooks = [
+  {
+    tag: 'REACT · STARTER',
+    title: 'Basic React App',
+    description: 'Minimal Fusion React application wired with framework configuration and hooks.',
+    href: '/cookbooks/react-app-basic/',
+  },
+  {
+    tag: 'AUTH · ROLES V2',
+    title: 'MSAL & Roles',
+    description: 'Entra ID authentication, token acquisition, and Roles V2 access checks.',
+    href: '/cookbooks/react-app-roles/',
+  },
+  {
+    tag: 'PORTAL · CONTEXT',
+    title: 'Context Selection',
+    description: 'Context selection, validation, and URL synchronization inside a Fusion portal.',
+    href: '/cookbooks/react-app-context/',
+  },
+  {
+    tag: 'NAVIGATION · ROUTER',
+    title: 'React Router Integration',
+    description: 'Nested client routing, route middleware, and portal-aware navigation.',
+    href: '/cookbooks/react-app-router/',
+  },
+  {
+    tag: 'TESTING · PLAYWRIGHT',
+    title: 'Mock Server with Playwright',
+    description: 'Hermetic E2E testing against OpenAPI mocks with zero external network calls.',
+    href: '/cookbooks/react-app-mock-playwright/',
+  },
+  {
+    tag: 'PORTAL · HOST',
+    title: 'Portal Application',
+    description: 'Full portal shell hosting Fusion apps, navigation, and shared telemetry.',
+    href: '/cookbooks/app-portal/',
+  },
+];
+---
+
+<BaseLayout
+  title="Discover"
+  description="Your starting point for Fusion Framework: core concepts, Fusion MCP, APM skills, runnable cookbooks, and the Fusion Suite."
+  currentRoute="/discover/"
+>
+  <main class="landing">
+    <section class="hub-hero">
+      <div class="band-inner">
+        <div class="section-kicker">§ DISCOVER</div>
+        <h1 class="hub-title">Start building with Fusion Framework.</h1>
+        <p class="hub-lede">
+          Composable TypeScript modules, React primitives, runnable cookbooks, and AI-ready tooling.
+          Everything you need to go from zero to a running Equinor Fusion app.
+        </p>
+        <div class="hero-actions engage-hero-actions">
+          <fwc-link-button variant="contained" color="primary" href={withBase('/guide/app/')}>
+            Start App Guide
+          </fwc-link-button>
+          <a class="hero-text-link" href={withBase('/cookbooks/')}>
+            <span>Browse 26 Cookbooks</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="engage-band engage-band--tinted" aria-labelledby="discover-start-title">
+      <div class="band-inner">
+        <div class="hub-section-header hub-section-header--split">
+          <div>
+            <div class="section-kicker">STARTING POINT</div>
+            <h2 id="discover-start-title" class="section-heading">Three steps to get moving.</h2>
+          </div>
+          <a class="releases-all-link" href={withBase('/build/')}>
+            Explore Build reference <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <ol class="engage-steps">
+          {startSteps.map((item) => (
+            <li class="engage-step">
+              <span class="engage-step-num" aria-hidden="true">{item.step}</span>
+              <h3 class="engage-step-title">{item.title}</h3>
+              <p class="engage-step-desc">{item.description}</p>
+              <a class="discover-step-link" href={item.href}>
+                {item.linkText} <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section id="concepts" class="engage-band" aria-labelledby="discover-concepts-title">
+      <div class="band-inner engage-split">
+        <div class="engage-split-aside">
+          <div class="section-kicker">CONCEPTS &amp; MENTAL MODEL</div>
+          <h2 id="discover-concepts-title" class="section-heading">
+            How Fusion Framework fits together.
+          </h2>
+          <p class="engage-aside-copy">
+            One core pattern runs through every Fusion app: a portal host bootstraps your
+            <code>config.ts</code>, initializes opt-in module providers, and exposes typed hooks
+            to your React tree.
+          </p>
+          <a class="discover-aside-cta" href={withBase('/modules/')}>
+            Explore all modules <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="engage-channel-list">
+          {coreConcepts.map((item) => (
+            <a class="engage-channel-row" href={withBase(item.href)}>
+              <div class="engage-channel-body">
+                <span class="engage-channel-tag">{item.tag}</span>
+                <h3 class="engage-channel-title">{item.title}</h3>
+                <p class="engage-channel-desc">{item.description}</p>
+              </div>
+              <span class="engage-channel-action">
+                Read <span class="row-arrow" aria-hidden="true">→</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="ai-tooling" class="engage-band engage-band--tinted" aria-labelledby="discover-ai-title">
+      <div class="band-inner engage-split">
+        <div class="engage-split-aside">
+          <div class="section-kicker">AI-ASSISTED DEVELOPMENT</div>
+          <h2 id="discover-ai-title" class="section-heading">Teach your agent Fusion.</h2>
+          <p class="engage-aside-copy">
+            Skip stale training data. Pair <strong>Fusion MCP</strong> for live retrieval across
+            Framework APIs, EDS components, and platform docs with <strong>Fusion Skills</strong>{' '}
+            installed via APM.
+          </p>
+        </div>
+
+        <div class="discover-ai-tracks">
+          <div class="discover-ai-track">
+            <div class="discover-ai-head">
+              <div>
+                <span class="engage-channel-tag">RETRIEVAL · HOSTED · ENTRA ID</span>
+                <h3 class="discover-ai-title">Fusion MCP</h3>
+              </div>
+              <a
+                class="releases-all-link"
+                href="https://github.com/equinor/fusion-mcp#readme"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Setup docs <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <p class="engage-channel-desc">
+              Managed MCP server exposing live search over Fusion Framework, EDS components, and
+              Fusion docs — no Docker, API keys, or local clone required. Signs in with your regular
+              Equinor Entra account.
+            </p>
+            <div class="discover-ai-actions">
+              <a class="discover-install-btn" href={FUSION_MCP_VSCODE_INSTALL_URL}>
+                Install Fusion MCP in VS Code <span aria-hidden="true">↗</span>
+              </a>
+              <code class="discover-endpoint">https://mcp.api.fusion.equinor.com/mcp</code>
+            </div>
+          </div>
+
+          <div class="discover-ai-track">
+            <div class="discover-ai-head">
+              <div>
+                <span class="engage-channel-tag">SKILLS · APM · EQUINOR/FUSION-SKILLS</span>
+                <h3 class="discover-ai-title">Fusion Skills via APM</h3>
+              </div>
+              <a
+                class="releases-all-link"
+                href="https://github.com/equinor/fusion-skills"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                equinor/fusion-skills <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <p class="engage-channel-desc">
+              Install curated Fusion developer skills, code conventions, issue workflows, and review
+              gates into your repo with Agent Package Manager (APM).
+            </p>
+            <div class="discover-cmd-bar">
+              <code class="discover-cmd" data-copy-text={APM_INSTALL_CMD}>
+                <span class="discover-cmd-prompt" aria-hidden="true">$</span> {APM_INSTALL_CMD}
+              </code>
+              <button
+                type="button"
+                class="copy-code-btn"
+                data-copy-btn
+                data-copy-value={APM_INSTALL_CMD}
+              >
+                Copy
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cookbooks" class="engage-band" aria-labelledby="discover-cookbooks-title">
+      <div class="band-inner engage-split">
+        <div class="engage-split-aside">
+          <div class="section-kicker">COOKBOOKS</div>
+          <h2 id="discover-cookbooks-title" class="section-heading">Learn from working apps.</h2>
+          <p class="engage-aside-copy">
+            26 runnable apps live in <code>cookbooks/</code> and build continuously against the
+            monorepo. Pick a pattern close to your feature and copy what works.
+          </p>
+          <a class="discover-aside-cta" href={withBase('/cookbooks/')}>
+            Browse all 26 cookbooks <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="engage-channel-list">
+          {featuredCookbooks.map((item) => (
+            <a class="engage-channel-row" href={withBase(item.href)}>
+              <div class="engage-channel-body">
+                <span class="engage-channel-tag">{item.tag}</span>
+                <h3 class="engage-channel-title">{item.title}</h3>
+                <p class="engage-channel-desc">{item.description}</p>
+              </div>
+              <span class="engage-channel-action">
+                Inspect <span class="row-arrow" aria-hidden="true">→</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="engage-governance" aria-labelledby="discover-suite-title">
+      <div class="band-inner engage-governance-inner">
+        <span id="discover-suite-title" class="engage-governance-label">FUSION SUITE</span>
+        <ul class="engage-governance-links">
+          {ecosystemLinks.map((item) => (
+            <li>
+              <a href={item.href} target="_blank" rel="noopener noreferrer">
+                {item.text} <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy-btn]')) {
+      btn.addEventListener('click', async () => {
+        const value = btn.dataset.copyValue ?? '';
+        if (!value) {
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(value);
+          btn.textContent = 'Copied';
+          btn.classList.add('is-copied');
+          window.setTimeout(() => {
+            btn.textContent = 'Copy';
+            btn.classList.remove('is-copied');
+          }, 1600);
+        } catch {
+          btn.textContent = 'Failed';
+        }
+      });
+    }
+  </script>
+</BaseLayout>

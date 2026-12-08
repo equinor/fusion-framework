@@ -2,10 +2,22 @@
 
 This guide walks through setting up routing in any Fusion Framework React consumer — apps, portals, widgets, or any other Fusion-enabled context.
 
+```mermaid
+flowchart TD
+    Host["Fusion host"] --> Navigation["Enable navigation module"]
+    Navigation --> Routes["Define route tree"]
+    Routes --> Plugin["Vite transforms file-route DSL"]
+    Plugin --> Router["Mount Router"]
+    Router --> Pages["Load route components with Fusion context"]
+```
+
 ## Prerequisites
 
 - A Fusion Framework React consumer (app, portal, widget, etc.) with access to the Fusion module system
 - `@equinor/fusion-framework-module-navigation` enabled in your configurator (bundled with the framework)
+
+> [!IMPORTANT]
+> Enable the navigation module before mounting `<Router>`; it supplies the `history` and `basename` that connect routes to the host URL.
 
 ## Installation
 
@@ -71,6 +83,9 @@ export const routes: RouteObject[] = [
   { path: '/products/:id', Component: ProductPage },
 ];
 ```
+
+> [!TIP]
+> **For newcomers:** A plain `RouteObject[]` is a valid starting point; choose the file-route DSL when you want the Vite transform to wire route modules and enable lazy-route code splitting.
 
 ## Step 3 — Mount the Router
 
@@ -145,6 +160,9 @@ Access it in loaders and components via `fusion.context.queryClient`.
 ## Step 7 — Enable the Vite plugin
 
 Fusion Framework CLI applications enable the route DSL plugin automatically. If you configure Vite yourself, install `@equinor/fusion-framework-vite-plugin-react-router` as a development dependency. The plugin transforms DSL calls into optimised React Router `RouteObject` code at build time, enabling proper code splitting for lazy routes:
+
+> [!IMPORTANT]
+> The file-route DSL depends on this Vite transform. Without it, route modules are not wired into the router.
 
 ```ts
 // vite.config.ts

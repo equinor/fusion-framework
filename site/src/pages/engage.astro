@@ -1,0 +1,382 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteBase, withBase } from '../lib/site-base';
+import { THIRD_PARTY_NOTICES_FILE } from '../lib/third-party-notices-plugin';
+
+const RELEASES_FEED_URL =
+  'https://raw.githubusercontent.com/equinor/fusion-framework/releases-feed/releases.json';
+const RELEASES_DISCUSSIONS_URL =
+  'https://github.com/equinor/fusion-framework/discussions/categories/releases';
+
+const communityChannels = [
+  {
+    tag: 'FORUM · EQUINOR/FUSION',
+    title: 'Fusion Discussions',
+    description:
+      'Ask implementation questions, share patterns, and join community conversations in equinor/fusion.',
+    action: 'Join discussions',
+    href: 'https://github.com/equinor/fusion/discussions',
+  },
+  {
+    tag: 'TICKETS · EQUINOR/FUSION',
+    title: 'Fusion Issue Tracker',
+    description:
+      'File bug reports, support tickets, and feature requests in equinor/fusion — the central ticket ingest repository for Fusion.',
+    action: 'Open a ticket',
+    href: 'https://github.com/equinor/fusion/issues',
+  },
+  {
+    tag: 'CODEBASE · 58 PACKAGES',
+    title: 'Framework Repository',
+    description:
+      'Explore the TypeScript monorepo, inspect package internals, and read release notes in equinor/fusion-framework.',
+    action: 'Open repository',
+    href: 'https://github.com/equinor/fusion-framework',
+  },
+  {
+    tag: 'CODE REVIEW · EQUINOR/FUSION-FRAMEWORK',
+    title: 'Active Pull Requests',
+    description:
+      'Follow in-flight framework work, review implementations, and see what is landing next.',
+    action: 'View pull requests',
+    href: 'https://github.com/equinor/fusion-framework/pulls',
+  },
+];
+
+const contributionSteps = [
+  {
+    step: '01',
+    title: 'Open a ticket or start a discussion',
+    description:
+      'File bugs, requests, and larger API proposals in equinor/fusion so work stays aligned with the team.',
+  },
+  {
+    step: '02',
+    title: 'Develop & verify locally',
+    description:
+      'Use pnpm, Biome, and scoped Vitest suites. New exported APIs need explicit types, TSDoc, and co-located tests.',
+  },
+  {
+    step: '03',
+    title: 'Add a changeset & open a draft PR',
+    description:
+      'Attach a Changeset for any consumer-facing change, follow Conventional Commits, and open a draft pull request.',
+  },
+];
+
+const governanceLinks = [
+  {
+    label: 'Package Releases',
+    href: 'https://github.com/equinor/fusion-framework/releases',
+    external: true,
+  },
+  {
+    label: 'Security Policy',
+    href: 'https://github.com/equinor/fusion-framework/security/policy',
+    external: true,
+  },
+  {
+    label: 'Third-Party Licenses',
+    href: `${siteBase}${THIRD_PARTY_NOTICES_FILE}`,
+    external: false,
+  },
+];
+---
+
+<BaseLayout
+  title="Engage"
+  description="Contribute to Fusion Framework, join community discussions, report issues, and follow release notes."
+  currentRoute="/engage/"
+>
+  <main class="landing">
+    <section class="hub-hero engage-hero">
+      <div class="band-inner">
+        <div class="section-kicker">§ ENGAGE</div>
+        <h1 class="hub-title">Built in the open, together.</h1>
+        <p class="hub-lede">
+          Fusion Framework is maintained by Equinor and its developer community. Ask questions in
+          Discussions, report issues, follow release notes, or ship a pull request.
+        </p>
+        <div class="hero-actions engage-hero-actions">
+          <fwc-link-button
+            variant="contained"
+            color="primary"
+            href="https://github.com/equinor/fusion/discussions"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Join Discussions
+          </fwc-link-button>
+          <a class="hero-text-link" href={withBase('/contributing/')}>
+            <span>Read Contributing Guide</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="engage-band" aria-labelledby="engage-community-title">
+      <div class="band-inner engage-split">
+        <div class="engage-split-aside">
+          <div class="section-kicker">COMMUNITY &amp; FORUMS</div>
+          <h2 id="engage-community-title" class="section-heading">
+            Where the conversation happens.
+          </h2>
+          <p class="engage-aside-copy">
+            Skip private DMs — open threads help the next team hitting the same question. Use
+            Discussions for ideas and Q&amp;A, Issues for actionable bugs and enhancements.
+          </p>
+        </div>
+
+        <div class="engage-channel-list">
+          {communityChannels.map((item) => (
+            <a
+              class="engage-channel-row"
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="engage-channel-body">
+                <span class="engage-channel-tag">{item.tag}</span>
+                <h3 class="engage-channel-title">{item.title}</h3>
+                <p class="engage-channel-desc">{item.description}</p>
+              </div>
+              <span class="engage-channel-action">
+                {item.action} <span class="row-arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="engage-band engage-band--tinted" aria-labelledby="engage-contribute-title">
+      <div class="band-inner">
+        <div class="hub-section-header hub-section-header--split">
+          <div>
+            <div class="section-kicker">CONTRIBUTE</div>
+            <h2 id="engage-contribute-title" class="section-heading">From idea to merged PR.</h2>
+          </div>
+          <a class="releases-all-link" href={withBase('/contributing/')}>
+            Full contributing guide <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <ol class="engage-steps">
+          {contributionSteps.map((item) => (
+            <li class="engage-step">
+              <span class="engage-step-num" aria-hidden="true">{item.step}</span>
+              <h3 class="engage-step-title">{item.title}</h3>
+              <p class="engage-step-desc">{item.description}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="engage-band" aria-labelledby="engage-releases-title">
+      <div class="band-inner hub-section-header hub-section-header--split">
+        <div>
+          <div class="section-kicker">RELEASE NOTES</div>
+          <h2 id="engage-releases-title" class="section-heading">Latest framework releases.</h2>
+        </div>
+        <a
+          class="releases-all-link"
+          href={RELEASES_DISCUSSIONS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          All release discussions <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="releases-feed-wrap">
+        <div
+          class="releases-feed"
+          data-releases-feed
+          data-feed-url={RELEASES_FEED_URL}
+          data-fallback-url={RELEASES_DISCUSSIONS_URL}
+          aria-live="polite"
+        >
+          <div class="releases-status">Loading latest release notes…</div>
+          <noscript>
+            <a
+              class="release-row"
+              href={RELEASES_DISCUSSIONS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="release-row-inner">
+                <div class="release-row-meta">
+                  <span class="release-date">GitHub Discussions</span>
+                </div>
+                <div class="release-row-main">
+                  <h3 class="release-title">Browse Fusion Framework release notes</h3>
+                  <p class="release-excerpt">
+                    Read curated release announcements and migration notes on GitHub Discussions.
+                  </p>
+                </div>
+                <span class="row-arrow" aria-hidden="true">↗</span>
+              </div>
+            </a>
+          </noscript>
+        </div>
+      </div>
+    </section>
+
+    <section class="engage-governance" aria-label="Governance and policies">
+      <div class="band-inner engage-governance-inner">
+        <span class="engage-governance-label">GOVERNANCE &amp; POLICIES</span>
+        <ul class="engage-governance-links">
+          {governanceLinks.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+              >
+                {item.label}
+                {item.external && <span aria-hidden="true"> ↗</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    interface ReleaseFeedItem {
+      number: number;
+      title: string;
+      url: string;
+      publishedAt: string;
+      excerpt?: string;
+    }
+
+    interface ReleaseFeedPayload {
+      items?: ReleaseFeedItem[];
+    }
+
+    const formatReleaseDate = (iso: string): string => {
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) {
+        return '';
+      }
+      return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      });
+    };
+
+    const createFallbackRow = (fallbackUrl: string): HTMLAnchorElement => {
+      const link = document.createElement('a');
+      link.className = 'release-row';
+      link.href = fallbackUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+
+      const inner = document.createElement('div');
+      inner.className = 'release-row-inner';
+
+      const meta = document.createElement('div');
+      meta.className = 'release-row-meta';
+      const label = document.createElement('span');
+      label.className = 'release-date';
+      label.textContent = 'GitHub Discussions';
+      meta.appendChild(label);
+
+      const main = document.createElement('div');
+      main.className = 'release-row-main';
+      const title = document.createElement('h3');
+      title.className = 'release-title';
+      title.textContent = 'Browse Fusion Framework release notes';
+      const excerpt = document.createElement('p');
+      excerpt.className = 'release-excerpt';
+      excerpt.textContent =
+        'Read curated release announcements, highlights, and migration notes in the Releases discussion category.';
+      main.append(title, excerpt);
+
+      const arrow = document.createElement('span');
+      arrow.className = 'row-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '↗';
+
+      inner.append(meta, main, arrow);
+      link.appendChild(inner);
+      return link;
+    };
+
+    const createReleaseRow = (item: ReleaseFeedItem): HTMLAnchorElement => {
+      const link = document.createElement('a');
+      link.className = 'release-row';
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+
+      const inner = document.createElement('div');
+      inner.className = 'release-row-inner';
+
+      const meta = document.createElement('div');
+      meta.className = 'release-row-meta';
+      const dateEl = document.createElement('time');
+      dateEl.className = 'release-date';
+      dateEl.dateTime = item.publishedAt;
+      dateEl.textContent = formatReleaseDate(item.publishedAt);
+      const numEl = document.createElement('span');
+      numEl.className = 'release-num';
+      numEl.textContent = `#${item.number}`;
+      meta.append(dateEl, numEl);
+
+      const main = document.createElement('div');
+      main.className = 'release-row-main';
+      const title = document.createElement('h3');
+      title.className = 'release-title';
+      title.textContent = item.title;
+      main.appendChild(title);
+
+      if (item.excerpt) {
+        const excerpt = document.createElement('p');
+        excerpt.className = 'release-excerpt';
+        excerpt.textContent = item.excerpt;
+        main.appendChild(excerpt);
+      }
+
+      const arrow = document.createElement('span');
+      arrow.className = 'row-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '↗';
+
+      inner.append(meta, main, arrow);
+      link.appendChild(inner);
+      return link;
+    };
+
+    const loadReleasesFeed = async () => {
+      const container = document.querySelector<HTMLElement>('[data-releases-feed]');
+      if (!container) {
+        return;
+      }
+      const feedUrl = container.dataset.feedUrl ?? '';
+      const fallbackUrl = container.dataset.fallbackUrl ?? '';
+
+      try {
+        const res = await fetch(feedUrl, { headers: { Accept: 'application/json' } });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const payload = (await res.json()) as ReleaseFeedPayload;
+        const items = Array.isArray(payload.items) ? payload.items.slice(0, 5) : [];
+        if (items.length === 0) {
+          throw new Error('Empty releases feed');
+        }
+        container.replaceChildren(...items.map(createReleaseRow));
+      } catch {
+        container.replaceChildren(createFallbackRow(fallbackUrl));
+      }
+    };
+
+    void loadReleasesFeed();
+  </script>
+</BaseLayout>

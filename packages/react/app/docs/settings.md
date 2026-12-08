@@ -2,6 +2,13 @@
 
 Persist and read app-specific user settings using the Fusion settings service.
 
+```mermaid
+flowchart TD
+    Settings["Fusion app settings service"] --> Hook["useAppSetting or useAppSettings"]
+    Hook --> Component["Read and update settings"]
+    Component --> Settings
+```
+
 **Import:**
 
 ```ts
@@ -132,6 +139,9 @@ const [theme, setTheme] = useAppSetting('theme', 'default', {
 > `onUpdating` and `onLoading` reflect the _global_ settings state, not individual settings. Disable update buttons while either is `true`.
 
 ## Notes
+
+> [!WARNING]
+> `useAppSetting` captures its `hooks` object once on mount; later callback changes are ignored. Provide stable callbacks on the initial render.
 
 - Settings are async — there is a loading phase when the component mounts and an updating phase when values are saved
 - `useAppSetting` captures the `hooks` object once on mount (via `useState`); **the callbacks must be stable before the first render** — changes after mount are ignored

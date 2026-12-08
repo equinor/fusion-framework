@@ -2,6 +2,13 @@
 
 Read the currently selected Fusion context (project, facility, etc.) from your app using the app-scoped context hooks.
 
+```mermaid
+flowchart TD
+    Host["Configured context module"] --> Hook["useCurrentContext"]
+    Hook --> State["Current context and setter"]
+    State --> Component["Context-aware React UI"]
+```
+
 **Import:**
 
 ```ts
@@ -36,6 +43,9 @@ function useCurrentContext(): {
 **Returns:** An object with the current context (`ContextItem | null | undefined`) and a setter to change it.
 
 `setCurrentContext` clears the context when called with no argument (or `null`), resolves an item by `id` when given a `string`, or sets the given `ContextItem` directly. Clearing returns `void`; setting by `id` or by item returns a `Promise` that resolves once the switch completes — `await` it when you need to know the new context has taken effect (e.g. before navigating).
+
+> [!TIP]
+> **For newcomers:** When a route depends on the new context, await `setCurrentContext` before navigating so the route does not load with the previous selection.
 
 ### Example
 

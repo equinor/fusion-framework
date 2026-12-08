@@ -16,7 +16,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 /** Workspace package manifests, mirroring the globs in pnpm-workspace.yaml. */
 const manifestPaths = globSync(
-  ['packages/**/package.json', 'cookbooks/*/package.json', 'vue-press/package.json'],
+  ['packages/**/package.json', 'cookbooks/*/package.json', 'site/package.json'],
   {
     cwd: repoRoot,
     exclude: (path) => path.includes('node_modules') || path.includes('/dist/'),

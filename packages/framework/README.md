@@ -8,6 +8,20 @@
 
 **Use this package when** you are building a portal shell, a standalone application host, or any runtime that needs the full Fusion module stack. Micro-frontend applications that run _inside_ an already-initialized portal typically use `@equinor/fusion-framework-react-app` instead.
 
+```mermaid
+flowchart LR
+  config["FrameworkConfigurator"] --> modules["Configure built-in modules"]
+  modules --> init["init(configurator)"]
+  init --> runtime["Fusion.modules"]
+  runtime --> event["onFrameworkLoaded"]
+```
+
+## Installation
+
+```sh
+pnpm add @equinor/fusion-framework
+```
+
 ## Quick start
 
 ```typescript
@@ -31,6 +45,9 @@ configurator.configureServiceDiscovery({
 const fusion = await init(configurator);
 console.log(fusion.modules); // fully initialized module instances
 ```
+
+> [!TIP]
+> **For newcomers:** A `FrameworkConfigurator` is the setup phase; `init` is the one-time transition to a live `Fusion` runtime.
 
 ## Key concepts
 
@@ -161,6 +178,35 @@ For local failed/slow-request diagnosis, follow the
 | [Testing — adding a mock for another module](./docs/testing-extending.md) | Giving your own module a test double, and which framework modules are not covered yet |
 | [Testing — API](./docs/testing-api.md) | Every mock export and the package that owns it |
 
+> [!NOTE]
+> **For experts:** The framework owns the root module graph. Hosted applications and widgets initialize child module graphs against `fusion.modules` rather than bootstrapping another root runtime.
+
 ## Further reading
 
-📚 [Full documentation](https://equinor.github.io/fusion-framework/)
+- [Choosing a testing layer](./docs/testing-choosing-a-layer.md)
+- [Testing the framework](./docs/testing.md)
+- [Testing API](./docs/testing-api.md)
+- [Adding a mock for another module](./docs/testing-extending.md)
+- [Full documentation](https://equinor.github.io/fusion-framework/)
+
+## FAQ
+
+### Can I initialize the framework more than once?
+
+`init` creates a runtime from the supplied configurator. Treat each result as its own lifecycle; avoid replacing `window.Fusion` while consumers still use the previous instance.
+
+### Does `init` create a telemetry exporter?
+
+No. The framework wires telemetry configuration and safe HTTP diagnostics, but an exporter must be configured separately.
+
+### Can I add application-specific modules?
+
+Yes. Extend the `FrameworkConfigurator` module tuple and register the module before calling `init`.
+
+### How do I test without Azure credentials or network access?
+
+Use the `@equinor/fusion-framework/mock` subpath. It runs the real module initialization path while substituting external boundaries.
+
+### Where should an application hosted by a portal start?
+
+Use the application-facing package, normally `@equinor/fusion-framework-react-app`, instead of initializing a second framework root.
