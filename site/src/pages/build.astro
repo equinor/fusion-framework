@@ -1,12 +1,10 @@
 ---
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadPackagesIndex, packageCategories } from '../lib/packages-index';
+import { resolveRepoRoot } from '../lib/repo-root';
 import { withBase } from '../lib/site-base';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, '../../..');
+const repoRoot = resolveRepoRoot();
 
 const allPackages = loadPackagesIndex(repoRoot);
 const groupedPackages = packageCategories
