@@ -1,5 +1,11 @@
 # @equinor/fusion-framework-vitest-plugin-react-app
 
+## 2.0.9
+
+### Patch Changes
+
+- @equinor/fusion-framework-cli@15.8.3
+
 ## 2.0.8
 
 ### Patch Changes
