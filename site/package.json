@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-framework-docs",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Fusion Framework documentation site built with Astro",
   "type": "module",
   "private": true,
