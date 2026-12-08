@@ -182,6 +182,13 @@ The current app is replaced; the previous app's module graph is unloaded and dis
 
 The default `AppClient` uses the Fusion Apps service. `AppConfigurator.setClient` can provide a custom client.
 
+### How do app builds expose route metadata?
+
+Builds with a published sitemap can expose a relative `routesUrl` on `AppBuildManifest`.
+An Apps service request for a single build with `$expand=routes` can also return the
+full `AppRoutesFile` in `routes`. This is distinct from `AppBuildUploadManifest.routes`,
+the filename written by [`ffc app pack`](../../cli/docs/application.md#pack). Older builds may omit both response fields.
+
 ### How do I avoid real app-service requests in tests?
 
 Use the `/mock` subpath to substitute a single app's manifest and config while retaining the real provider lifecycle.
