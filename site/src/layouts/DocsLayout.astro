@@ -1,10 +1,9 @@
 ---
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { MarkdownHeading } from 'astro';
 
 import SidebarTree from '../components/SidebarTree.astro';
 import { loadPackagesIndex, packageCategories } from '../lib/packages-index';
+import { resolveRepoRoot } from '../lib/repo-root';
 import {
   getBreadcrumbs,
   getPrevNextLinks,
@@ -24,8 +23,7 @@ interface Props {
 
 const { title, description, currentRoute, sourceRepoPath, headings } = Astro.props;
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, '../../..');
+const repoRoot = resolveRepoRoot();
 const allPackages = loadPackagesIndex(repoRoot);
 const matchedPackage = allPackages.find((pkg) => pkg.docsRoute === currentRoute);
 

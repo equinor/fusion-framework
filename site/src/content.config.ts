@@ -1,13 +1,12 @@
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 
 import { createDocsLoader } from './lib/docs-loader';
+import { resolveRepoRoot } from './lib/repo-root';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, '../..');
-const localDocsDir = path.resolve(__dirname, 'content/docs');
+const repoRoot = resolveRepoRoot();
+const localDocsDir = path.join(repoRoot, 'site/src/content/docs');
 
 const docs = defineCollection({
   loader: createDocsLoader({ repoRoot, localDocsDir }),
