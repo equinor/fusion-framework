@@ -162,9 +162,11 @@ jobs:
         shell: bash
         run: echo "### [Open docs preview](${{ steps.deployment.outputs.page_url }}previews/${{ needs.build.outputs.preview-path }}/)" >> "$GITHUB_STEP_SUMMARY"
 
+  # Runs only on stable package releases (workflow_call from release.yml) and manual dispatches,
+  # never on docs pushes to main so unreleased package APIs are not indexed before npm publish.
   index-docs:
     name: Index documentation
-    if: github.event_name == 'push' || inputs.index_docs == true || inputs.clean_embeddings == true
+    if: github.event_name != 'push' && (inputs.index_docs == true || inputs.clean_embeddings == true)
     environment: ${{ inputs.environment || 'docs' }}
     runs-on: ubuntu-latest
     permissions:
