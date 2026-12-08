@@ -24,6 +24,7 @@ import {
   resolveContextIdFromUrl,
 } from '@equinor/fusion-framework-plugin-context-navigation/utils';
 import { configureAnalytics, resolveMockServerUrl } from './analytics/index.js';
+import { darkModeFeatureKey } from './appearance/dark-mode-feature-key.js';
 import { version } from './version.js';
 
 declare global {
@@ -150,6 +151,12 @@ export const configure = async (config: FrameworkConfigurator) => {
           key: 'pinkBg',
           title: 'Use pink bg?',
           description: 'When enabled the background should be pink',
+        },
+        {
+          key: darkModeFeatureKey,
+          title: 'Dark mode',
+          description: 'Unlock Light, Dark, and System appearance settings',
+          enabled: false,
         },
       ]),
     );
