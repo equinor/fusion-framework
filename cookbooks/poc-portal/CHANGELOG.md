@@ -1,5 +1,20 @@
 # poc-portal
 
+## 1.1.127-next.0
+
+### Patch Changes
+
+- aaf4280: Internal: make the cookbook type-check on its own. `rootDir` now includes `app.config.ts`, and the bootloader uses the current module APIs: `configureMsal` takes a configure callback, and the removed `ModulesConfigurator.logger` setting is gone.
+  
+  refs equinor/fusion-core-tasks#1626
+- Updated dependencies [29a3609]
+- Updated dependencies [a86a017]
+- Updated dependencies [b1b2c06]
+  - @equinor/fusion-framework-cli@15.9.0-next.0
+  - @equinor/fusion-framework-module-app@8.4.0-next.0
+  - @equinor/fusion-framework-react-app@14.5.0-next.0
+  - @equinor/fusion-framework-react@9.0.6
+
 ## 1.1.126
 
 ### Patch Changes

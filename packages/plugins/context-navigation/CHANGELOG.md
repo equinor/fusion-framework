@@ -1,5 +1,12 @@
 # @equinor/fusion-framework-plugin-context-navigation
 
+## 1.1.3-next.0
+
+### Patch Changes
+
+- Updated dependencies [a86a017]
+  - @equinor/fusion-framework-module-app@8.4.0-next.0
+
 ## 1.1.2
 
 ### Patch Changes

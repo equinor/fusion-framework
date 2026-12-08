@@ -1,5 +1,18 @@
 # @equinor/fusion-framework-vitest-plugin-react-app
 
+## 2.0.9-next.0
+
+### Patch Changes
+
+- 29a3609: Resolve explicit route-registry pointers returned by inline manifest functions
+  when preparing the application test environment, matching file-based manifests.
+- Updated dependencies [29a3609]
+- Updated dependencies [a86a017]
+  - @equinor/fusion-framework-cli@15.9.0-next.0
+  - @equinor/fusion-framework-module-app@8.4.0-next.0
+  - @equinor/fusion-framework-app@13.3.3-next.0
+  - @equinor/fusion-framework-react@9.0.6
+
 ## 2.0.8
 
 ### Patch Changes

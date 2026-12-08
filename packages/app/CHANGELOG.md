@@ -1,5 +1,12 @@
 # Change Log
 
+## 13.3.3-next.0
+
+### Patch Changes
+
+- Updated dependencies [a86a017]
+  - @equinor/fusion-framework-module-app@8.4.0-next.0
+
 ## 13.3.2
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # Change Log
 
+## 1.0.5-next.0
+
+### Patch Changes
+
+- aaf4280: Internal: type the `configureApp` test override as `AppMockConfigureFn`, the type the test fixture expects, so the cookbook type-checks on its own.
+  
+  refs equinor/fusion-core-tasks#1626
+
 ## 1.0.4
 
 ### Patch Changes

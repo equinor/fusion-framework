@@ -1,5 +1,17 @@
 # Change Log
 
+## 2.0.24-next.0
+
+### Patch Changes
+
+- aaf4280: Internal: add the missing `tsconfig.json` project reference to `@equinor/fusion-framework-react-ag-charts`, so the cookbook type-checks on its own.
+  
+  refs equinor/fusion-core-tasks#1626
+- Updated dependencies [29a3609]
+- Updated dependencies [b1b2c06]
+  - @equinor/fusion-framework-cli@15.9.0-next.0
+  - @equinor/fusion-framework-react-app@14.5.0-next.0
+
 ## 2.0.23
 
 ### Patch Changes

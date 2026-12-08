@@ -1,5 +1,19 @@
 # @equinor/fusion-framework-dev-portal
 
+## 11.1.14-next.0
+
+### Patch Changes
+
+- Updated dependencies [a86a017]
+  - @equinor/fusion-framework-module-app@8.4.0-next.0
+  - @equinor/fusion-framework-app@13.3.3-next.0
+  - @equinor/fusion-framework-module-analytics@3.1.16-next.0
+  - @equinor/fusion-framework-module-bookmark@4.2.1
+  - @equinor/fusion-framework-plugin-context-navigation@1.1.3-next.0
+  - @equinor/fusion-framework-react-components-bookmark@3.0.0
+  - @equinor/fusion-framework-react-components-people-provider@2.0.11
+  - @equinor/fusion-framework-react@9.0.6
+
 ## 11.1.13
 
 ### Patch Changes

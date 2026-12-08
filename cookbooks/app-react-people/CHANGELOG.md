@@ -1,5 +1,16 @@
 # Change Log
 
+## 5.0.12-next.0
+
+### Patch Changes
+
+- Updated dependencies [b1b2c06]
+- Updated dependencies [c0335a0]
+- Updated dependencies [841a209]
+- Updated dependencies [29a3609]
+- Updated dependencies [9af4697]
+  - @equinor/fusion-framework-react-router@3.0.0-next.0
+
 ## 5.0.11
 
 ### Patch Changes

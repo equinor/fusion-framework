@@ -1,5 +1,13 @@
 # Change Log
 
+## 8.4.0-next.0
+
+### Minor Changes
+
+- a86a017: Preserve route metadata URLs and expanded route documents in Apps API build
+  responses. Use `AppBuildUploadManifest` for the bundle manifest's route file
+  pointer, which is distinct from the expanded response.
+
 ## 8.3.1
 
 ### Patch Changes

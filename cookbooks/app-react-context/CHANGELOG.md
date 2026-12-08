@@ -1,5 +1,14 @@
 # Change Log
 
+## 5.0.16-next.0
+
+### Patch Changes
+
+- Updated dependencies [29a3609]
+- Updated dependencies [b1b2c06]
+  - @equinor/fusion-framework-cli@15.9.0-next.0
+  - @equinor/fusion-framework-react-app@14.5.0-next.0
+
 ## 5.0.15
 
 ### Patch Changes

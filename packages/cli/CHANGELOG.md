@@ -1,5 +1,32 @@
 # Change Log
 
+## 15.9.0-next.0
+
+### Minor Changes
+
+- 29a3609: Generate manifest sitemaps from an explicit DSL registry. Configure a registry
+  with `routes: 'src/custom-routes.ts'`, or omit `routes` to use `src/routes.ts`.
+  When no default registry exists, the CLI warns with a documentation link and
+  continues without a generated sitemap. Invalid registries and missing explicit
+  paths fail. Serialized route entries, `routes: []` and `routes: null` take
+  precedence over default lookup. Application rendering is unchanged.
+  
+  `ffc app pack` now includes nonempty sitemaps as `routes.json` and references
+  them from the build manifest. Invalid route metadata fails packaging before upload.
+
+### Patch Changes
+
+- Updated dependencies [b1b2c06]
+- Updated dependencies [c0335a0]
+- Updated dependencies [841a209]
+- Updated dependencies [29a3609]
+- Updated dependencies [9af4697]
+- Updated dependencies [9af4697]
+- Updated dependencies [c0335a0]
+  - @equinor/fusion-framework-react-router@3.0.0-next.0
+  - @equinor/fusion-framework-vite-plugin-react-router@0.2.0-next.0
+  - @equinor/fusion-framework-dev-portal@11.1.14-next.0
+
 ## 15.8.2
 
 ### Patch Changes
