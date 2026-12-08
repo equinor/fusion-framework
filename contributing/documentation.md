@@ -8,21 +8,22 @@ Standards and workflows for maintaining Fusion Framework markdown documentation.
 |------|------|------------------|
 | Update READMEs | API/functionality changes | `packages/*/README.md` |
 | Add feature docs | New capabilities | `packages/*/docs/` |
-| Test locally | Before PR | `cd vue-press && pnpm dev` |
+| Register new doc routes | New package or guide page | `site/src/lib/docs-manifest.ts` & `site/src/lib/sidebar.ts` |
+| Test locally | Before PR | `pnpm --dir site dev` |
 | Validate build | Before merge | `pnpm build:docs` |
 | Create changeset | Consumer-affecting changes | `.changeset/[name].md` |
 | Check links | PR review | CI + manual verification |
 
 **Key Rules:**
-- Documentation lives with code in `packages/*/docs/` and `README.md`
-- VuePress structure **must** mirror package structure exactly
-- Use `<!-- @include: -->` directives to import package docs
+- Documentation lives with code in `packages/*/docs/`, `cookbooks/*/README.md`, `contributing/`, and `README.md`
+- Register repo-backed routes in `site/src/lib/docs-manifest.ts` and navigation entries in `site/src/lib/sidebar.ts`
+- Site-only guides and hybrid pages live in `site/src/content/docs/`
 - All docs use **pure GitHub-flavored Markdown**
 - Follow conventional commits for documentation updates
 
 ## Architecture
 
-The documentation system uses a **colocated architecture** where docs live alongside code and are imported into VuePress for publishing.
+The documentation system uses a **colocated architecture** where docs live alongside code and are loaded directly into the Astro site (`site/`) via a Content Layer loader.
 
 ### File Structure
 ```
@@ -36,29 +37,28 @@ packages/
     ├── docs/          # Optional module docs
     └── README.md      # Main module documentation
 
-vue-press/src/         # Mirrors packages/ structure exactly
-├── cli/
-│   ├── docs/
-│   │   ├── application.md  # <-- @include: ../../../../packages/cli/docs/application.md
-│   └── README.md           # <-- @include: ../../../packages/cli/README.md
-└── modules/http/
-    └── README.md           # <-- @include: ../../../../packages/modules/http/README.md
+site/
+├── src/
+│   ├── content/docs/         # Site-only guides and hybrid pages
+│   ├── lib/docs-manifest.ts  # Declarative route -> source file mapping
+│   ├── lib/docs-loader.ts    # Astro Content Layer loader
+│   └── lib/sidebar.ts        # Navbar and section sidebar configuration
 ```
 
-### VuePress Integration
-VuePress imports package documentation using `<!-- @include: -->` directives:
+### Astro Integration
+Astro loads package, cookbook, and contributor Markdown directly from the repository using `site/src/lib/docs-manifest.ts`:
 
-```md
-<!-- @include: ../../../packages/cli/README.md -->
+```ts
+{ id: 'cli', source: 'packages/cli/README.md', title: 'CLI' }
 ```
 
-**Critical:** VuePress structure in `vue-press/src/` must exactly mirror `packages/` structure for imports to work.
+Site-only or hybrid pages under `site/src/content/docs/` can also include repository Markdown with `<!-- @include: @repo/packages/cli/README.md -->`.
 
 ### Markdown Standards
 - **Pure GitHub-flavored Markdown** for maximum compatibility
-- No VuePress-specific syntax in source files
+- No framework-specific syntax in package source files
 - Standard formatting for code blocks, tables, and links
-- Frontmatter added by VuePress wrapper files only
+- Route titles and descriptions are configured in `site/src/lib/docs-manifest.ts` (or frontmatter for `site/src/content/docs/` pages)
 
 See [GitHub's basic writing and formatting syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax) for reference.
 
@@ -123,8 +123,6 @@ packages/
 
 Use `docs/` whenever advanced workflows, troubleshooting, architecture notes, or migration guidance would make the README noisy or hard to scan.
 
-**Critical:** VuePress structure in `vue-press/src/` must exactly mirror `packages/` structure for imports to work.
-
 ## Development Workflow
 
 ### Local Development
@@ -133,10 +131,10 @@ Use `docs/` whenever advanced workflows, troubleshooting, architecture notes, or
 pnpm install
 
 # Start documentation development server
-cd vue-press && pnpm dev
+pnpm --dir site dev
 
 # Build documentation for production
-cd vue-press && pnpm build
+pnpm build:docs
 ```
 
 ### Validation & Testing
@@ -147,15 +145,15 @@ pnpm build:all
 # Build docs only
 pnpm build:docs
 
-# Validate documentation build
-pnpm build:docs && echo "✅ Docs build successful"
+# Run docs site unit tests
+pnpm --dir site exec vitest run
 ```
 
 ### Making Documentation Changes
 
 1. **Locate the source**: Find docs in `packages/*/README.md` or `packages/*/docs/`
 2. **Make changes**: Edit markdown files directly
-3. **Test locally**: Run `cd vue-press && pnpm dev` and verify changes
+3. **Test locally**: Run `pnpm --dir site dev` and verify changes
 4. **Validate build**: Run `pnpm build:docs` before committing
 5. **Create changeset**: If consumer-affecting, add `.changeset/[name].md`
 6. **Commit**: Use conventional commit format (e.g., `docs: update cli installation guide`)
@@ -163,8 +161,8 @@ pnpm build:docs && echo "✅ Docs build successful"
 ### Adding New Documentation
 
 1. **Create files**: Add `README.md` and/or `docs/` directory to package
-2. **Update VuePress**: Add corresponding files in `vue-press/src/` with include directives
-3. **Test imports**: Verify `<!-- @include: -->` paths are correct
+2. **Register route**: Add the route entry in `site/src/lib/docs-manifest.ts` and link it in `site/src/lib/sidebar.ts`
+3. **Validate build**: Run `pnpm build:docs` to verify the page renders and links resolve
 4. **Create changeset**: Required for new consumer-facing documentation
 
 ## Contributing Guidelines
@@ -180,7 +178,7 @@ pnpm build:docs && echo "✅ Docs build successful"
 - **Structure**: Use consistent headings, lists, and formatting
 
 **Technical Standards:**
-- **GitHub-flavored Markdown**: No VuePress-specific syntax
+- **GitHub-flavored Markdown**: Avoid site-specific syntax in package READMEs
 - **Relative links**: Use relative paths within packages
 - **Code blocks**: Include language identifiers (```typescript)
 - **Cross-references**: Link to related documentation sections
@@ -236,8 +234,7 @@ Link to `docs/migration-v1-to-v2.md` when a package has breaking changes.
 - [ ] README.md exists for new packages
 - [ ] Complex or advanced material is extracted into `packages/*/docs/`
 - [ ] Files follow directory structure (`packages/*/docs/`)
-- [ ] VuePress structure mirrors packages exactly
-- [ ] `<!-- @include: -->` paths are correct
+- [ ] New pages are registered in `site/src/lib/docs-manifest.ts` and `site/src/lib/sidebar.ts`
 - [ ] `pnpm build:docs` passes without errors
 - [ ] All internal links resolve correctly
 - [ ] External links are valid and accessible
@@ -277,41 +274,23 @@ Link to `docs/migration-v1-to-v2.md` when a package has breaking changes.
 
 ### Build Failures
 
-**"Cannot find module" or "File not found"**
-- **Cause**: VuePress structure doesn't mirror `packages/` exactly
-- **Solution**: Ensure `vue-press/src/` has identical directory structure to `packages/`
-- **Example**: If you have `packages/cli/docs/app.md`, you need `vue-press/src/cli/docs/app.md`
+**"Missing source file" or "File not found"**
+- **Cause**: A `source` path in `site/src/lib/docs-manifest.ts` does not match a file in the repository
+- **Solution**: Verify the repo-relative path in `site/src/lib/docs-manifest.ts` (for example `packages/cli/docs/application.md`)
 
-**Import errors with `<!-- @include: -->`**
-- **Cause**: Incorrect relative paths in include directives
-- **Solution**: Count `../` carefully from VuePress file to package file
-- **Example**: From `vue-press/src/cli/README.md` to `packages/cli/README.md`:
-  ```md
-  <!-- @include: ../../../packages/cli/README.md -->
-  ```
-
-**Path separator issues**
-- **Cause**: Using backslashes instead of forward slashes
-- **Solution**: Always use forward slashes `/` in include paths
-- **Command**: Run `pnpm build:docs` to validate all paths
+**Import errors with `<!-- @include: -->` or `@[code]`**
+- **Cause**: Incorrect `@repo/`, `@packages/`, or `@cookbooks/` path in a `site/src/content/docs/` file
+- **Solution**: Use repo-rooted aliases (`@repo/...`, `@packages/...`, `@cookbooks/...`) with forward slashes `/`
 
 ### Content Issues
 
-**Documentation doesn't appear in VuePress**
-- **Cause**: Missing or incorrect frontmatter in VuePress wrapper files
-- **Solution**: Ensure VuePress files have proper YAML frontmatter with title, description, etc.
-- **Example**:
-  ```yaml
-  ---
-  title: CLI Application Development
-  description: Guide for developing applications with the CLI
-  ---
-  ```
+**Documentation doesn't appear on the site**
+- **Cause**: The file is not listed in `site/src/lib/docs-manifest.ts` or placed under `site/src/content/docs/`
+- **Solution**: Add an entry to `site/src/lib/docs-manifest.ts` and link it in `site/src/lib/sidebar.ts`
 
 **Broken internal links**
-- **Cause**: Links work in GitHub but not in VuePress context
-- **Solution**: Test links in VuePress dev server, use relative paths within packages
-- **Tip**: Use `vue-press/src/` as root for internal navigation
+- **Cause**: Links work in GitHub but target a repo file not mapped to a site route
+- **Solution**: Test links in `pnpm --dir site dev`; `site/src/lib/namespace-links.ts` automatically rewrites links to mapped repo files
 
 **External links failing**
 - **Cause**: URLs changed, redirects broken, or HTTPS requirements
@@ -320,20 +299,14 @@ Link to `docs/migration-v1-to-v2.md` when a package has breaking changes.
 
 ### Structure Issues
 
-**VuePress structure out of sync**
-- **Cause**: Package structure changed without updating VuePress
-- **Solution**: Keep `vue-press/src/` structure identical to `packages/`
-- **Command**: Compare directory structures manually or with scripts
+**Manifest or sidebar out of sync**
+- **Cause**: Package docs were added, moved, or removed without updating `site/src/lib/docs-manifest.ts` or `site/src/lib/sidebar.ts`
+- **Solution**: Keep `docs-manifest.ts` and `sidebar.ts` aligned with package docs and run `pnpm build:docs`
 
 **Missing package documentation**
 - **Cause**: New packages added without README.md
 - **Solution**: All packages must have `README.md` in their root
 - **Template**: Use the README.md template in Contributing Guidelines
-
-**Slow documentation builds**
-- **Cause**: Large imports or inefficient VuePress configuration
-- **Solution**: Check for unnecessarily large includes, optimize config
-- **Monitoring**: Watch build times and optimize as needed
 
 ### Content Quality Issues
 
@@ -351,7 +324,7 @@ Link to `docs/migration-v1-to-v2.md` when a package has breaking changes.
 
 **For Documentation Issues:**
 1. **Check existing issues**: Search GitHub issues for similar problems
-2. **Validate locally**: Run `cd vue-press && pnpm dev` to test changes
+2. **Validate locally**: Run `pnpm --dir site dev` to test changes
 3. **Check build**: Run `pnpm build:docs` to catch import/build issues
 4. **Create detailed reports**: Include error messages, file paths, and reproduction steps
 
@@ -366,8 +339,7 @@ Link to `docs/migration-v1-to-v2.md` when a package has breaking changes.
 
 **Technical Quality:**
 - ✅ Zero build failures in CI
-- ✅ All `<!-- @include: -->` directives resolve correctly
-- ✅ VuePress structure perfectly mirrors `packages/` structure
+- ✅ All `site/src/lib/docs-manifest.ts` entries and `@include` directives resolve cleanly
 - ✅ All internal and external links functional
 
 **Content Quality:**

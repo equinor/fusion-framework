@@ -1,7 +1,7 @@
 packages:
   - packages/**
   - cookbooks/*
-  - vue-press
+  - site
 
 catalog:
   "@playwright/test": ^1.63.0

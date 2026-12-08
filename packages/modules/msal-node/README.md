@@ -1,277 +1,121 @@
-`@equinor/fusion-framework-module-msal-node` provides Azure AD authentication for Node.js applications using Microsoft's MSAL library. It targets CLI tools, background services, and automated pipelines that need to acquire Azure AD access tokens within the Fusion Framework module system.
+# `@equinor/fusion-framework-module-msal-node`
 
-## Features
+`@equinor/fusion-framework-module-msal-node` provides MSAL Node authentication for Fusion Framework command-line tools and Node.js services. Choose an authentication mode based on where user interaction and token persistence are available. For browser applications, use `@equinor/fusion-framework-module-msal`.
 
-- **Three authentication modes** — interactive (browser login), silent (cached credentials), and token-only (static token passthrough)
-- **Secure token storage** — encrypted credential caching via platform keychains (Windows Credential Manager, macOS Keychain, Linux libsecret) using `@azure/msal-node-extensions`
-- **Automatic token refresh** — silent re-acquisition of cached tokens without user interaction
-- **Fusion Framework integration** — registers as the `auth` module and exposes `IAuthProvider` on the module instance
+## Authentication data flow
 
-## Quick Start
+```mermaid
+flowchart LR
+  A["Fusion Node process"] --> B{"Configured mode"}
+  B -->|device_code| C["Device-code login"]
+  B -->|interactive| D["Browser and local callback"]
+  B -->|silent| E["Persistent token cache"]
+  B -->|token_only| F["Supplied access token"]
+  C --> G["IAuthProvider"]
+  D --> G
+  E --> G
+  F --> G
+  G --> H["acquireAccessToken"]
+```
 
-```bash
+## Install
+
+```sh
 pnpm add @equinor/fusion-framework-module-msal-node
 ```
 
-```typescript
-import { enableAuthModule } from '@equinor/fusion-framework-module-msal-node';
+## Configure device-code authentication
+
+```ts
 import { ModulesConfigurator } from '@equinor/fusion-framework-module';
+import { enableAuthModule } from '@equinor/fusion-framework-module-msal-node';
 
 const configurator = new ModulesConfigurator();
-
 enableAuthModule(configurator, (builder) => {
-  builder.setMode('interactive');
+  builder.setMode('device_code');
   builder.setClientConfig('your-tenant-id', 'your-client-id');
-  builder.setServerPort(3000);
+  builder.setDeviceCodeCallback((response) => console.log(response.message));
 });
 
-// After initialization the auth provider is available on the module instance
-const token = await modules.auth.acquireAccessToken({
+const modules = await configurator.initialize();
+const accessToken = await modules.auth.acquireAccessToken({
   request: { scopes: ['https://graph.microsoft.com/.default'] },
 });
 ```
 
-## Architecture
+The callback is optional; by default the device-code response message is written to the console. `enableAuthModule` registers the provider under the module key `auth`.
 
-The module registers under the name `auth` and produces an `IAuthProvider` instance during initialization. Which concrete provider class is created depends on the configured mode:
+> [!TIP]
+> **For newcomers:** Device-code login is the recommended CLI flow when a local callback server is not desirable. `token_only` is appropriate when a trusted caller supplies a token.
 
-| Mode | Provider class | Behaviour |
-|------|---------------|-----------|
-| `interactive` | `AuthProviderInteractive` | Opens the default browser for OAuth 2.0 authorization code flow with PKCE, handled by a temporary local HTTP server |
-| `silent` | `AuthProvider` | Acquires tokens silently from the MSAL cache; throws `NoAccountsError` if no cached session exists |
-| `token_only` | `AuthTokenProvider` | Returns a static pre-supplied access token; login/logout are not supported |
+## Select an authentication mode
 
-All three implement `IAuthProvider`, so consuming code can call `acquireAccessToken` regardless of mode.
+| Mode | Use case | Configuration |
+|---|---|---|
+| `device_code` | CLI login without a local server; recommended for CLI tools | `setClientConfig(tenantId, clientId)`; optional `setDeviceCodeCallback` |
+| `interactive` | Browser login with a local callback server | `setClientConfig`; optional `setServerPort` and `setServerOnOpen` |
+| `silent` | Reuse a cached account in a background process | `setClientConfig` |
+| `token_only` | CI or automation with a pre-obtained token | `setAccessToken(token)` |
 
-## Authentication Modes
+`interactive` is the configurator default. Explicit `login` is implemented by `interactive` and `device_code`; silent mode does not start a sign-in flow. MSAL-backed modes can clear their token cache through `logout`; `token_only` does not support either operation.
 
-### Interactive — browser-based login
+The `IAuthProvider` token contract is `acquireAccessToken({ request: { scopes }, interactive? })`. The optional `interactive` flag is part of the shared contract; actual fallback behavior is determined by the configured mode.
 
-Best for CLI tools, developer utilities, and any scenario requiring user sign-in.
+## Error reference
 
-```typescript
-enableAuthModule(configurator, (builder) => {
-  builder.setMode('interactive');
-  builder.setClientConfig('your-tenant-id', 'your-client-id');
-  builder.setServerPort(3000);
-  builder.setServerOnOpen((url) => {
-    console.log(`Open in browser: ${url}`);
-  });
-});
-
-// Login explicitly (opens browser)
-const result = await modules.auth.login({
-  request: { scopes: ['https://graph.microsoft.com/.default'] },
-});
-console.log('Logged in as', result.account?.username);
-```
-
-### Silent — cached credentials
-
-Best for background services and scheduled tasks where a user has previously authenticated.
-
-```typescript
-enableAuthModule(configurator, (builder) => {
-  builder.setMode('silent');
-  builder.setClientConfig(process.env.AZURE_TENANT_ID!, process.env.AZURE_CLIENT_ID!);
-});
-
-const token = await modules.auth.acquireAccessToken({
-  request: { scopes: ['https://graph.microsoft.com/.default'] },
-});
-```
-
-### Token-only — static token passthrough
-
-Best for CI/CD pipelines and automation where a token is provided externally.
-
-```typescript
-enableAuthModule(configurator, (builder) => {
-  builder.setMode('token_only');
-  builder.setAccessToken(process.env.ACCESS_TOKEN!);
-});
-
-const token = await modules.auth.acquireAccessToken({
-  request: { scopes: ['https://graph.microsoft.com/.default'] },
-});
-```
-
-## Operational telemetry
-
-When a telemetry module is registered alongside this module, the provider records
-`acquireAccessToken`, `login` and `logout` as `fusion.msal-node.acquire-token.duration`, `fusion.msal-node.login.duration`
-and `fusion.msal-node.logout.duration`, with one sanitized `.failure` exception per failure.
-An interactive login started by a token request is also recorded as its own `login`.
-Tokens, scopes, accounts, device codes and original errors are never recorded, and results
-and errors are unchanged. Static `token_only` providers are never instrumented, and calls for a telemetry export
-request, marked with `markTelemetryExportRequest`, are not recorded. Without
-telemetry the provider is left untouched; the package remains Node-compatible either way.
-
-## Testing
-
-`token_only` mode already avoids real Azure AD traffic, but it is rigid: a single
-fixed token, no expiry simulation, and `login`/`logout` always throw. For tests
-that need to exercise sign-in, sign-out, or token-refresh/expiry logic, use
-`MockAuthProvider` from the `/mock` subpath instead:
-
-```typescript
-import { enableAuthMock } from '@equinor/fusion-framework-module-msal-node/mock';
-
-// seed the identity/state up front; omit the callback for a default, already-signed-in identity
-const auth = enableAuthMock(configurator, (auth) => {
-  auth.setAccount({ username: 'ada@equinor.com', signedOut: true });
-});
-
-// drive login/logout and inspect the resulting tokens directly
-await auth.login({ request: { scopes: ['User.Read'] } });
-const token = await auth.acquireAccessToken({ request: { scopes: ['User.Read'] } });
-
-// simulate an expired token, to exercise a consuming application's refresh path
-auth.setExpiresOn(new Date(Date.now() - 1000));
-```
-
-`MockAuthProvider` registers exactly like any other `IAuthProvider` implementation
-— no special-cased wiring — and makes no real `@azure/msal-node` network calls,
-opens no browser, and starts no local callback server.
-
-## Secure Token Storage
-
-When using `setClientConfig`, the module creates a `PublicClientApplication` backed by an encrypted persistence cache from `@azure/msal-node-extensions`:
-
-- **Platform keychains** — Windows Credential Manager, macOS Keychain, Linux libsecret
-- **Encryption at rest** — tokens encrypted using platform-specific mechanisms
-- **User-scoped** — cache files are scoped to the current OS user via `DataProtectionScope.CurrentUser`
-
-The `libsecret`  dependency is loaded lazily so environments that use `token_only` mode (such as CI runners) do not need it installed.
-
-## Configuration Reference
-
-### `IAuthConfigurator` methods
-
-| Method | Description |
-|--------|-------------|
-| `setMode(mode)` | Set authentication mode: `'interactive'`, `'silent'`, or `'token_only'` |
-| `setClientConfig(tenantId, clientId)` | Create an MSAL client with secure persistence cache |
-| `setClient(client)` | Provide a pre-configured `PublicClientApplication` instance |
-| `setAccessToken(token)` | Set a static access token (`token_only` mode) |
-| `setServerPort(port)` | Set the local callback server port (`interactive` mode) |
-| `setServerOnOpen(callback)` | Callback invoked with the login URL when the server is ready |
-
-### Required settings per mode
-
-| Setting | `interactive` | `silent` | `token_only` |
-|---------|:---:|:---:|:---:|
-| `setClientConfig` or `setClient` | required | required | — |
-| `setAccessToken` | — | — | required |
-| `setServerPort` | required | — | — |
-
-## Error Handling
-
-The module exports dedicated error classes from `@equinor/fusion-framework-module-msal-node/error`:
-
-| Error | Thrown when |
-|-------|-----------|
-| `NoAccountsError` | Silent token acquisition finds no cached accounts |
-| `SilentTokenAcquisitionError` | MSAL fails to acquire a token silently (expired session, network issue) |
-| `AuthServerError` | The local callback server receives no authorization code or token exchange fails |
-| `AuthServerTimeoutError` | The callback server times out (default 5 minutes) waiting for a browser response |
-
-```typescript
-import { NoAccountsError } from '@equinor/fusion-framework-module-msal-node/error';
-
-try {
-  const token = await modules.auth.acquireAccessToken({
-    request: { scopes: ['api://my-api/.default'] },
-  });
-} catch (error) {
-  if (error instanceof NoAccountsError) {
-    console.error('No cached session — run interactive login first');
-  }
-  throw error;
-}
-```
-
-## API Reference
-
-### `enableAuthModule(configurator, configure)`
-
-Registers the MSAL Node module with a Fusion Framework `ModulesConfigurator`.
-
-- **configurator** — the `IModulesConfigurator` instance
-- **configure** — callback receiving an `IAuthConfigurator` builder
-
-### `IAuthProvider`
-
-Unified provider interface exposed as `modules.auth`:
-
-```typescript
-interface IAuthProvider {
-  acquireAccessToken(options: {
-    request: { scopes: string[] };
-    interactive?: boolean;
-  }): Promise<string>;
-
-  login(options: { request: { scopes: string[] } }): Promise<AuthenticationResult>;
-
-  logout(): Promise<void>;
-}
-```
-
-`login` and `logout` are only functional in interactive mode. In other modes they throw immediately.
-
-### `/mock` subpath
-
-| Export | Description |
+| Error export | Meaning |
 |---|---|
-| `MockAuthProvider` | Configurable `IAuthProvider` test double — `login`/`logout` work, token and expiry are settable |
-| `MockAuthProviderOptions` | Constructor options for `MockAuthProvider` |
-| `enableAuthMock` | Registers a `MockAuthProvider` as the `'auth'` module and returns it |
-| `createAuthMockModule` | Builds the mock module descriptor for a given `MockAuthProvider` |
+| `NoAccountsError` | Silent acquisition has no cached account |
+| `SilentTokenAcquisitionError` | MSAL could not acquire a token silently |
+| `AuthServerError` | Interactive callback or token exchange failed |
+| `AuthServerTimeoutError` | Interactive callback server timed out |
 
+Import these classes from `@equinor/fusion-framework-module-msal-node/error`. Preserve the original thrown error and make interactive recovery a deliberate host decision; background processes cannot assume a browser or keychain exists.
 
-## Troubleshooting
+## Public entry points
 
-### Common Issues
+| Import path | Main exports | Use |
+|---|---|---|
+| `@equinor/fusion-framework-module-msal-node` | `enableAuthModule`, `authModule`, `AuthProvider`, `AuthProviderDeviceCode`, `IAuthProvider`, `IAuthConfigurator`, `AuthConfig` | Configure Node authentication |
+| `@equinor/fusion-framework-module-msal-node/error` | `NoAccountsError`, `SilentTokenAcquisitionError`, `AuthServerError`, `AuthServerTimeoutError` | Branch on authentication failures |
+| `@equinor/fusion-framework-module-msal-node/mock` | `enableAuthMock`, `MockAuthProvider`, `MockAuthProviderOptions`, `createAuthMockModule` | Test sign-in, sign-out, and token expiry without Entra ID |
 
-| Issue | Error Class | Solution |
-|-------|------------|----------|
-| **No cached session** | `NoAccountsError` | Run interactive login first to cache credentials, then retry with silent mode |
-| **Silent auth fails** | `SilentTokenAcquisitionError` | Cached session may have expired or network is unavailable; fall back to interactive login |
-| **Callback server fails** | `AuthServerError` | Check that the callback server port is not in use and the browser can reach it |
-| **Callback server timeout** | `AuthServerTimeoutError` | The browser did not complete login within the timeout (default 5 min); retry or check network |
-| **Invalid client/tenant ID** | — | Verify your Azure AD app registration settings |
-| **Port already in use** | — | Change the `serverPort` or kill the process using the port |
-| **Token expired** | — | The module handles refresh automatically; check your scopes |
-| **Credential storage errors** | — | See our [credential storage guide](docs/libsecret.md) |
+`@equinor/fusion-framework-module-msal-node/error` exports the four typed errors listed above. The root entry point exposes `IAuthProvider` and `IAuthConfigurator`; import test-only mock types from `/mock` instead of depending on internal source files.
 
-All error classes are exported from `@equinor/fusion-framework-module-msal-node/error`. A common pattern is to attempt silent token acquisition first and fall back to interactive login on failure:
+| Configurator method | Applies to |
+|---|---|
+| `setClientConfig(tenantId, clientId)` | Persistent MSAL modes |
+| `setClient(client)` | Supply an existing `PublicClientApplication` |
+| `setServerPort(port)` / `setServerOnOpen(callback)` | `interactive` callback server |
+| `setDeviceCodeCallback(callback)` | `device_code` display |
+| `setAccessToken(token)` | `token_only` |
 
-```typescript
-import { NoAccountsError, SilentTokenAcquisitionError } from '@equinor/fusion-framework-module-msal-node/error';
+> [!NOTE]
+> **For experts:** `setClientConfig` creates a persistent MSAL client and requires the optional native cache extension and an available OS credential store. `token_only` avoids MSAL client/cache initialization.
 
-try {
-  const token = await modules.auth.acquireAccessToken({
-    request: { scopes: ['api://my-api/.default'] },
-  });
-} catch (error) {
-  if (error instanceof NoAccountsError || error instanceof SilentTokenAcquisitionError) {
-    // Fall back to interactive login
-    await modules.auth.login({ request: { scopes: ['api://my-api/.default'] } });
-  } else {
-    throw error;
-  }
-}
-```
+## FAQ
 
-### Getting Help
+### Which mode should a CLI use?
 
-- 📖 [Credential Storage Troubleshooting](docs/libsecret.md) - Platform-specific setup help
-- 🐛 [Report Issues](https://github.com/equinor/fusion/issues) - Bug reports and feature requests
+Prefer `device_code` when a user can authenticate on another device. Use `interactive` when opening a browser and receiving a local callback is acceptable.
 
-## Additional Resources
+### What happens when silent authentication has no account?
 
-- [Microsoft Graph API Documentation](https://docs.microsoft.com/en-us/graph/)
-- [Azure AD App Registration Guide](https://docs.microsoft.com/en-us/azure/active-directory/develop/quickstart-register-app)
-- [MSAL Node Documentation](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-node)
-- [Fusion Framework Documentation](https://github.com/equinor/fusion-framework)
+`NoAccountsError` indicates that no cached account is available. Perform an interactive or device-code sign-in before retrying silent acquisition.
 
+### Is token persistence required for every mode?
+
+No. `setClientConfig` uses a persistent cache and needs the optional `@azure/msal-node-extensions` native dependency. `token_only` uses the supplied token directly and does not create that cache.
+
+### Who owns the provider lifecycle?
+
+The Fusion module configurator owns module initialization/disposal. Do not create a second provider just to retrieve a token; use `modules.auth`.
+
+### How can tests exercise login and expiry?
+
+Use the `/mock` entry point. `token_only` is useful for a fixed-token path but cannot simulate login/logout state changes or token expiry.
+
+## Further reading
+
+- [Mode configuration, errors, and token persistence](./docs/operations.md)
+- [Native credential-store troubleshooting](./docs/libsecret.md)

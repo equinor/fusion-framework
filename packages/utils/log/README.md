@@ -1,21 +1,30 @@
 # @equinor/fusion-log
 
-Structured, level-filtered logging utilities for Fusion Framework applications.
+Structured, level-filtered logging utilities for Fusion Framework applications. `@equinor/fusion-log`
+provides the `ILogger` contract, a ready-made console logger, and helpers for resolving levels from
+environment values.
 
-`@equinor/fusion-log` gives you a thin, RxJS-backed logging abstraction with a ready-made console implementation and helpers for resolving log levels from environment variables. Use it whenever you need consistent, configurable log output across modules.
+Use it when framework code needs consistent local log output or a logger contract for dependency
+injection. For application telemetry, traces, and production log export, use the framework
+telemetry integration instead; `ConsoleLogger` writes to the console and is not a telemetry
+transport.
 
-## Key Exports
+```mermaid
+flowchart LR
+    A["Application or module"] --> B["ILogger calls"]
+    B --> C["Log-level filter"]
+    C --> D["ConsoleLogger"]
+    D --> E["console.debug/info/warn/error"]
+    B --> F["Custom ILogger implementation"]
+```
 
-| Export             | Kind              | Purpose                                                                    |
-|--------------------|-------------------|----------------------------------------------------------------------------|
-| `ConsoleLogger`    | Class             | Colour-coded console logger with title prefixes and sub-logger support.    |
-| `Logger`           | Abstract class    | Base class to extend when building custom log destinations.                |
-| `ILogger`          | Interface         | Contract satisfied by every logger — use for dependency injection.         |
-| `LogLevel`         | Enum              | Severity constants (`None`, `Error`, `Warning`, `Info`, `Debug`).          |
-| `defaultLogLevel`  | Constant          | The level resolved at startup from `FUSION_LOG_LEVEL`.                     |
-| `resolveLogLevel`  | Function          | Parse a string or number into a type-safe `LogLevel`.                      |
+## Installation
 
-## Quick Start
+```bash
+pnpm add @equinor/fusion-log
+```
+
+## Quick start
 
 ```typescript
 import { ConsoleLogger, LogLevel } from '@equinor/fusion-log';
@@ -26,112 +35,136 @@ logger.level = LogLevel.Debug;
 logger.debug('bootstrapping modules…');
 logger.info('application ready');
 logger.warn('deprecated API called');
-logger.error('failed to fetch config', err);
+logger.error('failed to fetch config', new Error('Invalid config'));
+
+const router = logger.createSubLogger('Router');
+router.debug('navigated to /dashboard');
 ```
 
-## Log Levels
+`ConsoleLogger` formats a title prefix and sends messages to the matching console method.
+Warnings and errors use bold title formatting. A sub-logger prefixes its title with the parent
+title and inherits the parent's current level unless an override is passed.
 
-Higher numeric values are more verbose. Setting `logger.level` to a given level enables that level **and all levels below it**.
+> [!TIP]
+> **For newcomers:** Create a `ConsoleLogger`, set its level, and create sub-loggers to identify
+> which module produced a message.
 
-| Level     | Value | When to use                                            |
-|-----------|-------|--------------------------------------------------------|
-| `None`    | 0     | Disable all logging.                                   |
-| `Error`   | 1     | An operation failed and the caller should be aware.    |
-| `Warning` | 2     | Something unexpected that may need investigation.      |
-| `Info`    | 3     | Routine confirmation (e.g. "module initialised").      |
-| `Debug`   | 4     | Verbose diagnostics for development only.              |
+## Log levels
 
-### Configure via Environment Variable
+Higher numeric values are more verbose. A logger emits messages at its configured level and all
+less-verbose levels.
 
-Set `FUSION_LOG_LEVEL` **before** your bundler compiles the code so the default level is inlined at build time.
+| Level | Value | Meaning |
+|---|---:|---|
+| `None` | 0 | Disable logging. |
+| `Error` | 1 | An operation failed. |
+| `Warning` | 2 | Something unexpected may need investigation. |
+| `Info` | 3 | Routine operational confirmation. |
+| `Debug` | 4 | Development diagnostics. |
+
+### Configure from `FUSION_LOG_LEVEL`
+
+`defaultLogLevel` is computed once at module load:
+
+1. A parsable `FUSION_LOG_LEVEL` value is used.
+2. If the variable is invalid and `NODE_ENV` is `development`, the fallback is `Debug`.
+3. If the variable is absent or invalid outside development, the fallback is `Error`.
+
+The value may be a numeric level (`0`–`4`), a numeric string, or a case-insensitive enum name:
 
 ```sh
-# .env
-FUSION_LOG_LEVEL=4        # numeric
+FUSION_LOG_LEVEL=4
 # or
-FUSION_LOG_LEVEL=debug    # case-insensitive name
+FUSION_LOG_LEVEL=debug
 ```
 
-> [!WARNING]
-> Ensure that `FUSION_LOG_LEVEL` is set in your package manager's environment variables before compiling the code for production.
+Set the environment value before loading the module. Bundlers may replace `process.env` values at
+build time.
 
-Resolution rules (applied once at module load):
-
-1. If `FUSION_LOG_LEVEL` is set and parsable → use the parsed value.
-2. If parsing fails and `NODE_ENV === 'development'` → fall back to `Debug`.
-3. Otherwise → fall back to `Error`.
-4. If the variable is not set → default to `Error`.
-
-You can also resolve a level at runtime with `resolveLogLevel`:
+Use `resolveLogLevel()` to validate a runtime setting:
 
 ```typescript
 import { resolveLogLevel } from '@equinor/fusion-log';
 
-const level = resolveLogLevel(process.env.MY_LOG_LEVEL ?? 'error');
-logger.level = level;
+logger.level = resolveLogLevel(process.env.MY_LOG_LEVEL ?? 'error');
 ```
 
-## Sub-Loggers
+## Child loggers
 
-Create child loggers to add component-level context. The child's title is prefixed with the parent's title, and the log level is inherited unless overridden.
+Pass a title, optional subtitle, and optional level override to `createSubLogger()`:
 
 ```typescript
-const router = logger.createSubLogger('Router');
-router.debug('navigated to /dashboard');
-// console output: "MyApp::Router  navigated to /dashboard"
+const auth = logger.createSubLogger('Auth');
+auth.info('token refreshed');
 
-const auth = logger.createSubLogger('Auth', undefined, LogLevel.Error);
-auth.info('token refreshed'); // suppressed — level is Error
+const quiet = logger.createSubLogger('Poller', undefined, LogLevel.Error);
+quiet.info('suppressed at Error level');
 ```
 
-## Custom Loggers
+The output title combines the parent and child titles with `::`; the child's subtitle defaults to
+the parent's subtitle.
 
-### Extending `Logger`
+## Implement a custom destination
 
-Subclass `Logger` to route log entries to any destination while reusing level filtering and the RxJS observable pipeline.
-
-```typescript
-import { Logger, LogLevel, type ILogger } from '@equinor/fusion-log';
-
-class RemoteLogger extends Logger {
-  constructor(private readonly endpoint: string) {
-    super();
-    // subscribe to the filtered stream
-    this.log.subscribe(({ lvl, msg }) => {
-      fetch(this.endpoint, {
-        method: 'POST',
-        body: JSON.stringify({ level: lvl, messages: msg }),
-      });
-    });
-  }
-
-  protected _createMessage(_lvl: LogLevel, ...msg: unknown[]): unknown[] {
-    return msg;
-  }
-
-  createSubLogger(title: string): ILogger {
-    const sub = new RemoteLogger(this.endpoint);
-    sub.level = this.level;
-    return sub;
-  }
-}
-```
-
-### Implementing `ILogger`
-
-If you don't need the RxJS pipeline, implement `ILogger` directly:
+The public API exports the `ILogger` interface, not the internal abstract `Logger` base class.
+Implement the interface directly when you need a test spy, in-memory sink, or another destination:
 
 ```typescript
-import { type ILogger, LogLevel, defaultLogLevel } from '@equinor/fusion-log';
+import { type ILogger, LogLevel } from '@equinor/fusion-log';
 
 class NoopLogger implements ILogger {
-  level: LogLevel = defaultLogLevel;
-  debug() {}
-  info() {}
-  warn() {}
-  error() {}
-  createSubLogger(): ILogger {
-    return new NoopLogger();
-  }
+  level: LogLevel = LogLevel.None;
+  debug(..._msg: unknown[]): void {}
+  info(..._msg: unknown[]): void {}
+  warn(..._msg: unknown[]): void {}
+  error(..._msg: unknown[]): void {}
+  createSubLogger(): ILogger { return this; }
 }
 ```
+
+`ILogger` defines `level`, `debug`, `info`, `warn`, `error`, and `createSubLogger`. Implementations
+choose the arguments and behavior of their child logger.
+
+## Public exports
+
+| Export | Purpose |
+|---|---|
+| `ConsoleLogger` | Console-backed implementation with title and sub-logger support. |
+| `ILogger` | Logger contract for dependency injection and custom destinations. |
+| `LogLevel` | Numeric severity enum. |
+| `defaultLogLevel` | Level resolved once from environment at module load. |
+| `resolveLogLevel(value)` | Parse a number or string into a `LogLevel`. |
+| `version` | Package version string. |
+
+The package exposes these from the root entry point, `@equinor/fusion-log`.
+
+> [!NOTE]
+> **For experts:** `defaultLogLevel` is resolved once when the module loads. Use `resolveLogLevel`
+> when you need to parse a value at runtime.
+
+## FAQ
+
+### Which levels are available?
+
+`None` (0), `Error` (1), `Warning` (2), `Info` (3), and `Debug` (4). A logger set to a level
+emits that level and less-verbose levels.
+
+### What does `defaultLogLevel` use?
+
+It reads `FUSION_LOG_LEVEL` at module load. An invalid value falls back to `Debug` only when
+`NODE_ENV=development`; otherwise the fallback is `Error`.
+
+### Can `resolveLogLevel()` parse aliases such as `"warn"`?
+
+It accepts numeric values, numeric strings, and case-insensitive enum member names. Use `"Warning"`
+for the warning level; unknown names throw.
+
+### How do I add a child logger?
+
+Call `createSubLogger(title, subtitle?, logLevel?)`. `ConsoleLogger` inherits the current parent
+level unless the optional level is provided.
+
+## Further reading
+
+- [Observable state and RxJS integration](../observable/README.md)
+- [Query lifecycle events](../query/docs/observables-and-events.md)

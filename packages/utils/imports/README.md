@@ -5,6 +5,20 @@ Utilities for importing and transpiling TypeScript, JavaScript, and JSON configu
 > [!IMPORTANT]
 > This package works with **file paths**, not URLs. It is designed for loading configuration scripts at runtime in Node.js CLI tools and build pipelines.
 
+Use `@equinor/fusion-imports` when a Node.js process needs to resolve and load project config or
+bundle a local script at runtime. Do not use it to fetch remote modules or as a browser bundler;
+use native `fetch()` for URLs and your application bundler for browser imports.
+
+```mermaid
+flowchart LR
+    A["Config file"] --> B["Resolve extension"]
+    B --> C{"JSON or script?"}
+    C -->|"JSON"| D["Parse"]
+    C -->|"TS or JS"| E["esbuild and dynamic import"]
+    D --> F["Loaded config"]
+    E --> F
+```
+
 ## Installation
 
 ```bash
@@ -34,6 +48,9 @@ interface AppSettings {
 const { config, path } = await importConfig<AppSettings>('app.config');
 console.log(`Loaded ${path}:`, config);
 ```
+
+> [!TIP]
+> **For newcomers:** `importConfig()` resolves the extension and returns the loaded value and path.
 
 ## API
 
@@ -96,7 +113,7 @@ import alias from 'esbuild-plugin-alias';
 
 const mod = await importScript('./entry.ts', {
   plugins: [alias({ '@app': './src' })],
-  outfile: '/tmp/bundle.js',
+  outfile: './dist/bundle.js',
 });
 ```
 
@@ -164,3 +181,39 @@ try {
   }
 }
 ```
+
+## Public entry point
+
+| Import path | Exports |
+|---|---|
+| `@equinor/fusion-imports` | `importConfig` (also the default export), `importScript`, `importJSON`, `resolveConfigFile`, `createImportMetaResolvePlugin`, `rawMarkdownPlugin`, `FileNotFoundError`, and `FileNotAccessibleError`. |
+
+The package exposes a single root entry point; exported types include `EsmModule`,
+`ImportScriptOptions`, `ResolveConfigFileOptions`, `RawMarkdownPluginOptions`, `ConfigContent`,
+and `ImportConfigResult`.
+
+> [!NOTE]
+> **For experts:** `importScript()` bundles ESM with dependencies external; output is cached under
+> the nearest package's `node_modules/.cache/esbuild`.
+
+## FAQ
+
+### Does `importConfig()` search parent directories?
+
+No. It resolves against `baseDir` (default `process.cwd()`) and probes the supplied basename and
+extension list there. Search parent directories explicitly if your application needs that policy.
+
+### Which export does a TypeScript or JavaScript config use?
+
+By default, the module's `default` export is the config value. Set `script.resolve` to select a
+named export or call a config factory.
+
+### Can I use `importScript()` in a browser?
+
+No. It depends on Node.js filesystem access, esbuild, and dynamic loading. Use it in Node.js
+tooling, and keep it out of browser bundles.
+
+## Further reading
+
+- [Environment-file loading utilities](../load-env/README.md)
+- [OpenAPI mock sidecar loading](../openapi-mock/README.md#faking-fields-without-editing-the-schema-via-a-fields-sidecar)

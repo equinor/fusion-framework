@@ -1,76 +1,126 @@
-# React Module
+# @equinor/fusion-framework-react-module
 
-## Concept
+`@equinor/fusion-framework-react-module` provides the React context boundary for initialized Fusion
+modules. Use `ModuleProvider` to expose an existing module instance, `useModules` to read the whole
+scope, and `useModule` to read one module by key. `createModuleProvider` initializes a
+`ModulesConfigurator` asynchronously and creates a lazy provider.
 
-This module should provide React developers with utils for initializing and consume modules.
-
-## Usage
-
-__INTERNAL_MODULE__
-
-> In general this package is implemented by framework/app scaffolding
-
-- @equinor/fusion-framework-react-app
-- @equinor/fusion-framework-react-framework
-
-## Requirements
-
-- React >= 17
-
-this module requires __React 17__ or higher since the creation, configuration and initializing of modules are async. The provider must be wrapped in an `Suspense` components
-
-## Example
-
-### Create a provider component
-```tsx
-import { Suspense } from 'react';
-
-import http, { HttpModule } from '@equinor/fusion-framework-module-http';
-import msal, { MsalModule } from '@equinor/fusion-framework-module-msal';
-
-import { createModuleProvider } from '@equinor/fusion-framework-react-module';
-
-export const ModuleProvider = createModuleProvider((config) => {
-    config.auth.configureDefault({
-        tenantId: 'MY_TENANT_ID',
-        clientId: 'MY_CLIENT_ID',
-        redirectUri: '/authentication/login-callback',
-    });
-    config.http.configureClient('foo', {
-        baseUri: 'https://foo.bar',
-        defaultScopes: ['FOO_CLIENT_ID/.default'],
-    });
-  },
-  [http, msal]
-)
+```mermaid
+flowchart TD
+    Config["ModulesConfigurator"] --> Factory["createModuleProvider"]
+    Factory --> Lazy["Lazy provider"]
+    Lazy --> Context["ModuleProvider context"]
+    Context --> Hook["useModule or useModules"]
+    Hook --> Consumer["Descendant React component"]
 ```
 
-### Create a app component (consumer)
+## Install
+
+```sh
+pnpm add @equinor/fusion-framework-react-module
+```
+
+React and React DOM 18 or 19, plus `@types/react` 18 or 19, are peer dependencies. This package
+provides React bindings; module definitions and initialization come from
+`@equinor/fusion-framework-module`.
+
+## Read modules from React
+
+Use these hooks beneath a `ModuleProvider` or a provider created by `createModuleProvider`.
+
 ```tsx
 import { useModule } from '@equinor/fusion-framework-react-module';
+import type { HttpModule } from '@equinor/fusion-framework-module-http';
 
-const AppComponent = () => {
-  const http = useModule('http');
-  const client = http.createClient('foo');
+export function HttpStatus() {
+  const http = useModule<HttpModule>('http');
+  const configured = http.hasClient('portal');
+  return <p>{configured ? 'Portal client is configured.' : 'Portal client is unavailable.'}</p>;
+}
+```
+
+`useModules<TModules>()` returns the current module instance map. `useModule<T>(key)` selects one
+registered module and uses the module key/type mapping for inference.
+
+> [!TIP]
+> **For newcomers:** Use the framework or app host's module provider when one is already available;
+> create a separate provider only for a deliberately isolated module scope.
+
+## Initialize modules asynchronously
+
+`createModuleProvider(configurator, ref?)` returns a promise for a lazy React component. Render that
+component under `<Suspense>` and keep its identity stable rather than creating it on every render.
+When using it, initialization/disposal is owned by the generated provider. `ModuleProvider` is the
+lower-level context provider for an already-initialized module instance.
+
+The root exports `createModuleProvider`, `ModuleProvider`, `useModules`, `useModule`, and the types
+`Modules`, `ModulesInstanceType`, `AnyModule`, and `ModulesInstance`.
+
+## Provider responsibilities
+
+| API | Responsibility |
+| --- | --- |
+| `createModuleProvider(configurator, ref?)` | Initializes modules and resolves a lazy provider component asynchronously. |
+| `ModuleProvider` | Exposes an already initialized module instance map to descendants. |
+| `useModules<TModules>()` | Reads the complete module instance map from React context. |
+| `useModule<T>(key)` | Reads one module by key from the same context. |
+
+The provider boundary determines which module instance a consumer sees. Nested providers can scope a
+different module collection to a subtree; make that boundary explicit when embedding isolated
+features, and do not assume modules in a sibling tree are visible.
+
+The module hooks return context values synchronously. Asynchronous initialization belongs to
+`createModuleProvider`; render its lazy component below Suspense and put an error boundary outside
+that boundary for initialization errors. Do not call `useModule` conditionally while waiting for a
+module, because it is a React hook and module presence is determined by the provider tree.
+
+```tsx
+import { Suspense } from 'react';
+import { createModuleProvider } from '@equinor/fusion-framework-react-module';
+import { ModulesConfigurator } from '@equinor/fusion-framework-module';
+import http from '@equinor/fusion-framework-module-http';
+
+const configurator = new ModulesConfigurator([http]);
+export const ModulesRoot = await createModuleProvider(configurator);
+
+export function Root() {
   return (
-    <button onClick={client.fetchAsync('/api/todo')}>Fetch todo</button>
+    <Suspense fallback={<p>Loading modules…</p>}>
+      <ModulesRoot><Feature /></ModulesRoot>
+    </Suspense>
   );
 }
 ```
 
-### Render App
-```tsx
-import ReactDOM from 'react-dom';
+In a host where top-level `await` is not available, resolve the provider during bootstrap and pass
+it into the rendered application.
 
-import { ModuleProvider } from './Provider';
-import { AppComponent } from './AppComponent';
+> [!NOTE]
+> **For experts:** Module context is scoped by the React tree. A provider in another root or sibling
+> tree cannot satisfy a hook here. Keep configurators and lazy provider identities stable.
 
-ReactDOM.render(
-  <Suspense fallback={<span>Loading framework</span>}>
-    <ModuleProvider>
-      <AppComponent />
-    </ModuleProvider>
-  </Suspense>,
-  document.getElementById('root')
-);
-```
+## FAQ
+
+### What does `useModule` return when a key is missing?
+
+The hook reads that key from the current module context. Register the module in the configurator and
+provide it above the component before accessing it.
+
+### Does `createModuleProvider` return a component immediately?
+
+It returns a `Promise` for a lazy component. Resolve it in the host setup, then render it beneath
+`Suspense`.
+
+### Who disposes initialized modules?
+
+The lazy provider created by `createModuleProvider` owns the initialized instance's disposal.
+Avoid disposing it independently while descendants still use it.
+
+### Does `ModuleProvider` initialize modules?
+
+No. It only provides a value. Use the module system's configurator/initializer for initialization.
+
+## Further reading
+
+- [Provider setup, Suspense, and disposal](./docs/provider-lifecycle.md)
+- [Module system package](../../../modules/module/README.md)

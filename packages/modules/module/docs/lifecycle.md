@@ -10,6 +10,10 @@ Calling `ModulesConfigurator.initialize()` runs a deterministic lifecycle pipeli
 
 This means it is always safe to inspect another module's config inside `postConfigure`, and always safe to access another module's provider inside `postInitialize`. The framework enforces these boundaries so you do not have to reason about timing.
 
+> [!IMPORTANT]
+> Use `postConfigure` for peer config and `postInitialize` for peer providers;
+> `initialize` hooks run concurrently with no global ordering.
+
 ```mermaid
 sequenceDiagram
     participant App as Application
@@ -195,6 +199,10 @@ for diagnostic and event providers, not for expressing dependencies between ordi
 modules. There are no numeric priorities or additional phases after event shutdown.
 An unsupported phase supplied at runtime emits a warning, marks the host teardown
 as failed, and runs that provider's cleanup in the default phase rather than skipping it.
+
+> [!NOTE]
+> **For experts:** The `diagnostics` and `events` phases are infrastructure
+> boundaries, not a way to sequence ordinary module dependencies.
 
 Repeated disposal joins the same promise rather than rerunning hooks. The host's
 terminal disposal measurement ends after ordinary module/plugin teardown and excludes

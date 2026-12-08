@@ -1,0 +1,1123 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ecosystemLinks } from '../lib/sidebar';
+import { withBase } from '../lib/site-base';
+
+const stats = [
+  { value: '58', label: 'Published packages' },
+  { value: '25+', label: 'Runnable cookbooks' },
+  { value: '168', label: 'Documentation pages' },
+  { value: '100%', label: 'Strict TypeScript' },
+];
+
+const stackLayers = [
+  {
+    index: '01',
+    name: 'Portal Host',
+    pkg: '@equinor/fusion-framework-react',
+    detail: 'Shared shell, MSAL auth session, service discovery, and telemetry pipeline.',
+    href: '/guide/portal/',
+  },
+  {
+    index: '02',
+    name: 'Framework Core',
+    pkg: '@equinor/fusion-framework',
+    detail: 'Deterministic module configurator, dependency graph, and disposal lifecycle.',
+    href: '/modules/',
+  },
+  {
+    index: '03',
+    name: 'Domain Modules',
+    pkg: '@equinor/fusion-framework-module-*',
+    detail: 'Opt-in HTTP, Context, Navigation, Roles, Feature Flags, SignalR, and Analytics.',
+    href: '/modules/',
+  },
+  {
+    index: '04',
+    name: 'App Runtime & Tooling',
+    pkg: '@equinor/fusion-framework-cli',
+    detail: 'Typed React hooks, instant Vite dev-portal, OpenAPI mocks, and Vitest helpers.',
+    href: '/guide/app/',
+  },
+];
+
+const directory = [
+  {
+    index: '01',
+    title: 'Composable Modules',
+    description:
+      'Opt-in HTTP, MSAL Auth, Context, Navigation, State, Feature Flags, Roles, and Telemetry.',
+    area: 'Core',
+    href: '/modules/',
+  },
+  {
+    index: '02',
+    title: 'React & Vanilla App SDK',
+    description: 'Typed hooks, suspense-ready providers, and zero-boilerplate portal integration.',
+    area: 'Apps',
+    href: '/guide/app/',
+  },
+  {
+    index: '03',
+    title: 'Fusion CLI & Dev Server',
+    description:
+      'Instant Vite dev portal, OpenAPI mock server, service-discovery overrides, and bundling.',
+    area: 'CLI',
+    href: '/cli/',
+  },
+  {
+    index: '04',
+    title: 'Hermetic Testing Stack',
+    description: 'Vitest browser mode, OpenAPI mocks, and Playwright recipes out of the box.',
+    area: 'Testing',
+    href: '/guide/testing/',
+  },
+  {
+    index: '05',
+    title: 'Runnable Cookbooks',
+    description:
+      '25+ production-patterned example apps covering routing, bookmarks, AG Grid, charts, and roles.',
+    area: 'Examples',
+    href: '/cookbooks/',
+  },
+  {
+    index: '06',
+    title: 'Vite & Framework Plugins',
+    description:
+      'Extend SPA builds, API proxying, context navigation, and AG Grid with first-class plugins.',
+    area: 'Plugins',
+    href: '/plugins/',
+  },
+];
+---
+
+<BaseLayout title="Fusion Framework Documentation" currentRoute="/">
+  <main class="landing">
+    <section class="hero-band">
+      <div class="band-inner hero-grid">
+        <div class="hero-copy">
+          <div class="section-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span>EQUINOR FUSION · TYPESCRIPT SDK</span>
+          </div>
+
+          <h1 class="hero-title">
+            Build Fusion apps from composable modules.
+          </h1>
+
+          <p class="hero-subtitle">
+            Strict TypeScript modules, React primitives, Vite dev-portal tooling, and hermetic
+            testing for resilient Equinor web applications and portals.
+          </p>
+
+          <div class="hero-actions">
+            <fwc-link-button variant="contained" color="primary" href={withBase('/guide/app/')}>
+              Get Started
+            </fwc-link-button>
+            <a class="hero-text-link" href={withBase('/modules/')}>
+              <span>Explore Modules</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="install-row" id="install-widget" aria-label="Quick install">
+            <div class="install-row-top">
+              <div class="install-controls">
+                <fwc-segmented-control id="install-target" value="app" size="sm" label="Target">
+                  <fwc-segmented-control-item value="app">App</fwc-segmented-control-item>
+                  <fwc-segmented-control-item value="portal">Portal</fwc-segmented-control-item>
+                </fwc-segmented-control>
+                <fwc-segmented-control id="install-flavor" value="react" size="sm" label="Flavor">
+                  <fwc-segmented-control-item value="react">React</fwc-segmented-control-item>
+                  <fwc-segmented-control-item value="vanilla">Vanilla</fwc-segmented-control-item>
+                </fwc-segmented-control>
+              </div>
+              <fwc-button id="install-copy-btn" variant="ghost" size="sm">Copy</fwc-button>
+            </div>
+            <div class="install-cmd-line">
+              <span class="cmd-prompt" aria-hidden="true">$</span>
+              <code id="install-cmd-text">pnpm add @equinor/fusion-framework-react-app</code>
+              <span class="cmd-cursor" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-workbench" aria-label="Live configuration preview">
+          <div class="workbench-chrome">
+            <div class="workbench-tabs" role="tablist" aria-label="Preview file">
+              <button
+                type="button"
+                class="wb-tab is-active"
+                role="tab"
+                aria-selected="true"
+                data-wb-file="config"
+              >
+                config.ts
+              </button>
+              <button
+                type="button"
+                class="wb-tab"
+                role="tab"
+                aria-selected="false"
+                data-wb-file="entry"
+              >
+                App.tsx
+              </button>
+            </div>
+            <span class="wb-meta" id="wb-target-label">APP · REACT</span>
+          </div>
+
+          <div class="workbench-modules" aria-label="Toggle Fusion modules">
+            <span class="wb-modules-label">Modules</span>
+            <button type="button" class="wb-chip is-active" data-wb-mod="http" aria-pressed="true">
+              HTTP
+            </button>
+            <button type="button" class="wb-chip is-active" data-wb-mod="context" aria-pressed="true">
+              Context
+            </button>
+            <button type="button" class="wb-chip" data-wb-mod="flags" aria-pressed="false">
+              Feature Flags
+            </button>
+            <button type="button" class="wb-chip" data-wb-mod="roles" aria-pressed="false">
+              Roles
+            </button>
+          </div>
+
+          <pre class="workbench-code"><code id="wb-code-output"></code></pre>
+
+          <div class="workbench-status">
+            <span><span class="status-dot" aria-hidden="true"></span>Strict TypeScript · Zero boilerplate</span>
+            <a href={withBase('/guide/app/getting-started/')}>App guide →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-band" aria-label="Framework at a glance">
+      <div class="band-inner stats-grid">
+        {stats.map((item) => (
+          <div class="stat-cell">
+            <span class="stat-value">{item.value}</span>
+            <span class="stat-label">{item.label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="ecosystem-callout-band" aria-labelledby="fusion-suite-title">
+      <div class="band-inner ecosystem-split">
+        <div class="ecosystem-intro">
+          <div class="section-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span>FUSION SUITE</span>
+          </div>
+          <h2 id="fusion-suite-title" class="ecosystem-heading">
+            Companion sites across Equinor Fusion.
+          </h2>
+          <p class="ecosystem-callout-lede">
+            Platform guides, EDS v2 web components, and architecture decks.
+          </p>
+        </div>
+
+        <div class="ecosystem-grid">
+          {ecosystemLinks.map((item, idx) => (
+            <a
+              class="ecosystem-cell"
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="eco-bg-art" aria-hidden="true">
+                {idx === 0 && (
+                  <svg class="eco-svg eco-svg--docs" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <radialGradient id="eco-docs-glow" cx="0.78" cy="0.12" r="0.75">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.22" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:0" />
+                      </radialGradient>
+                      <linearGradient id="eco-docs-top" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.26" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.07" />
+                      </linearGradient>
+                      <linearGradient id="eco-docs-side" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.18" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.02" />
+                      </linearGradient>
+                      <radialGradient id="eco-docs-shadow" cx="0.5" cy="0.5" r="0.5">
+                        <stop offset="0" stop-color="currentColor" stop-opacity=".14" />
+                        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <rect width="260" height="180" fill="url(#eco-docs-glow)" stroke="none" />
+                    <ellipse cx="164" cy="120" rx="78" ry="16" fill="url(#eco-docs-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back" opacity=".55">
+                      <polygon points="164,10 244,50 184,80 104,40" stroke-dasharray="2 3" opacity=".6" />
+                      <line x1="148" y1="19" x2="138" y2="14" stroke-width=".75" />
+                      <line x1="88" y1="49" x2="78" y2="44" stroke-width=".75" />
+                      <line x1="140" y1="15" x2="80" y2="45" stroke-width=".75" />
+                      <line x1="137" y1="17" x2="143" y2="13" />
+                      <line x1="77" y1="47" x2="83" y2="43" />
+                      <text class="eco-text" x="104" y="27" transform="rotate(-26.57 104 27)" stroke="none">§ 01</text>
+                    </g>
+
+                    <g class="eco-layer-mid">
+                      <polygon points="90,50 170,90 170,106 90,66" fill="url(#eco-docs-side)" style="stroke:var(--eco-hue)" stroke-opacity=".5" />
+                      <polygon points="230,60 170,90 170,106 230,76" fill="url(#eco-docs-side)" style="stroke:var(--eco-hue)" stroke-opacity=".7" />
+                      <g stroke-width=".75" opacity=".35">
+                        <polyline points="90,54 170,94 230,64" /><polyline points="90,58 170,98 230,68" /><polyline points="90,62 170,102 230,72" />
+                      </g>
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="150,20 230,60 170,90 90,50" fill="url(#eco-docs-top)" style="stroke:var(--eco-hue)" />
+                      <line x1="150" y1="30" x2="180" y2="45" style="stroke:var(--eco-hue)" stroke-width="2.2" />
+                      <line x1="140" y1="35" x2="190" y2="60" stroke-width=".9" opacity=".7" />
+                      <line x1="132" y1="39" x2="188" y2="67" stroke-width=".75" opacity=".5" />
+                      <line x1="124" y1="43" x2="164" y2="63" stroke-width=".75" opacity=".45" />
+                      <line x1="116" y1="47" x2="164" y2="71" stroke-width=".75" opacity=".35" />
+                      <path d="M212 69 L218 66 L218 92 L215 88 L212 95 Z" fill="var(--signal)" stroke="none" opacity=".88" />
+                      <line x1="191" y1="59" x2="232" y2="33" stroke-width=".75" stroke-dasharray="2 2" opacity=".6" />
+                      <circle cx="238" cy="28" r="7" style="stroke:var(--eco-hue)" stroke-dasharray="2 2" />
+                      <circle cx="238" cy="28" r="2.2" style="fill:var(--eco-hue)" stroke="none" />
+                    </g>
+                  </svg>
+                )}
+                {idx === 1 && (
+                  <svg class="eco-svg eco-svg--comp" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <radialGradient id="eco-comp-glow" cx="0.8" cy="0.15" r="0.75">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.22" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:0" />
+                      </radialGradient>
+                      <linearGradient id="eco-comp-plane" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.24" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.05" />
+                      </linearGradient>
+                      <radialGradient id="eco-comp-shadow" cx="0.5" cy="0.5" r="0.5">
+                        <stop offset="0" stop-color="currentColor" stop-opacity=".14" />
+                        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <rect width="260" height="180" fill="url(#eco-comp-glow)" stroke="none" />
+                    <ellipse cx="182" cy="160" rx="72" ry="12" fill="url(#eco-comp-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back">
+                      <g stroke-dasharray="2 3" stroke-width=".75" opacity=".45">
+                        <line x1="120" y1="43" x2="120" y2="111" /><line x1="190" y1="78" x2="190" y2="146" /><line x1="240" y1="53" x2="240" y2="121" />
+                      </g>
+                      <polygon points="170,86 240,121 190,146 120,111" fill="url(#eco-comp-plane)" opacity=".8" />
+                      <g stroke="none" style="fill:var(--eco-hue)">
+                        <ellipse cx="172" cy="99" rx="4" ry="2" opacity=".9" /><ellipse cx="186" cy="106" rx="4" ry="2" opacity=".7" />
+                        <ellipse cx="200" cy="113" rx="4" ry="2" opacity=".5" /><ellipse cx="214" cy="120" rx="4" ry="2" opacity=".3" />
+                        <ellipse cx="159" cy="105.5" rx="4" ry="2" opacity=".7" /><ellipse cx="187" cy="119.5" rx="4" ry="2" opacity=".4" />
+                        <ellipse cx="201" cy="126.5" rx="4" ry="2" opacity=".25" /><ellipse cx="146" cy="112" rx="4" ry="2" opacity=".5" />
+                        <ellipse cx="160" cy="119" rx="4" ry="2" opacity=".35" /><ellipse cx="188" cy="133" rx="4" ry="2" opacity=".2" />
+                      </g>
+                      <ellipse cx="173" cy="112.5" rx="4" ry="2" fill="var(--signal)" stroke="none" opacity=".88" />
+                      <ellipse cx="174" cy="126" rx="4" ry="2" stroke-width=".75" opacity=".4" />
+                      <text class="eco-text" x="114" y="113" text-anchor="end" stroke="none">01 tokens</text>
+                    </g>
+
+                    <g class="eco-layer-mid">
+                      <polygon points="170,52 240,87 190,112 120,77" fill="url(#eco-comp-plane)" style="stroke:var(--eco-hue)" stroke-opacity=".55" />
+                      <polygon points="170,62 200,77 190,82 160,67" style="stroke:var(--eco-hue)" />
+                      <ellipse cx="187" cy="75.5" rx="4" ry="2" style="fill:var(--eco-hue)" stroke="none" />
+                      <polygon points="210,82 218,86 210,90 202,86" opacity=".7" />
+                      <line x1="146" y1="74.5" x2="191" y2="97" stroke-width=".9" opacity=".55" />
+                      <ellipse cx="164" cy="83.5" rx="3.5" ry="1.75" style="fill:var(--eco-hue)" stroke="none" opacity=".8" />
+                      <text class="eco-text" x="114" y="79" text-anchor="end" stroke="none">02 primitives</text>
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="170,18 240,53 190,78 120,43" fill="url(#eco-comp-plane)" style="stroke:var(--eco-hue)" />
+                      <line x1="168" y1="29" x2="203" y2="46.5" stroke-width="1.8" opacity=".85" />
+                      <line x1="162" y1="32" x2="212" y2="57" stroke-width=".75" opacity=".5" />
+                      <line x1="156" y1="35" x2="194" y2="54" stroke-width=".75" opacity=".4" />
+                      <polygon points="150,38 180,53 170,58 140,43" style="fill:var(--eco-hue);stroke:var(--eco-hue)" fill-opacity=".35" />
+                      <text class="eco-text" x="114" y="45" text-anchor="end" stroke="none">03 component</text>
+                    </g>
+                  </svg>
+                )}
+                {idx === 2 && (
+                  <svg class="eco-svg eco-svg--slides" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <radialGradient id="eco-slides-glow" cx="0.85" cy="0.05" r="0.8">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.24" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:0" />
+                      </radialGradient>
+                      <linearGradient id="eco-slides-beam" x1="1" y1="0" x2="0.3" y2="0.8">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.28" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:0" />
+                      </linearGradient>
+                      <linearGradient id="eco-slides-face" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.26" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.07" />
+                      </linearGradient>
+                      <radialGradient id="eco-slides-shadow" cx="0.5" cy="0.5" r="0.5">
+                        <stop offset="0" stop-color="currentColor" stop-opacity=".16" />
+                        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <rect width="260" height="180" fill="url(#eco-slides-glow)" stroke="none" />
+                    <polygon points="254,4 128,36 204,124" fill="url(#eco-slides-beam)" stroke="none" />
+                    <circle cx="252" cy="6" r="3" style="fill:var(--eco-hue)" stroke="none" opacity=".7" />
+                    <ellipse cx="158" cy="168" rx="50" ry="9" fill="url(#eco-slides-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back">
+                      <polygon points="138,16 228,61 228,116 138,71" stroke-width=".75" opacity=".3" />
+                      <polygon points="124,23 214,68 214,123 124,78" fill="url(#eco-slides-face)" fill-opacity=".5" stroke-width=".75" opacity=".55" />
+                    </g>
+
+                    <g class="eco-layer-mid" opacity=".6">
+                      <line x1="155" y1="108" x2="155" y2="150" />
+                      <line x1="155" y1="150" x2="138" y2="172" /><line x1="155" y1="150" x2="176" y2="170" /><line x1="155" y1="150" x2="160" y2="176" />
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="110,30 200,75 200,130 110,85" fill="url(#eco-slides-face)" style="stroke:var(--eco-hue)" />
+                      <line x1="120" y1="47" x2="156" y2="65" stroke-width="2" opacity=".85" />
+                      <polygon points="124,85 130,88 130,74 124,71" opacity=".55" />
+                      <polygon points="134,90 140,93 140,71 134,68" opacity=".55" />
+                      <polygon points="144,95 150,98 150,80 144,77" opacity=".55" />
+                      <polygon points="154,100 160,103 160,73 154,70" style="fill:var(--eco-hue);stroke:var(--eco-hue)" fill-opacity=".45" />
+                      <line x1="168" y1="83" x2="192" y2="95" stroke-width=".9" opacity=".6" />
+                      <line x1="168" y1="91" x2="186" y2="100" stroke-width=".75" opacity=".45" />
+                      <line x1="168" y1="99" x2="180" y2="105" stroke-width=".75" opacity=".35" />
+                      <line x1="110" y1="82" x2="200" y2="127" stroke-width=".75" opacity=".3" />
+                      <line x1="110" y1="82" x2="146" y2="100" style="stroke:var(--eco-hue)" stroke-width="1.6" />
+                      <circle cx="157" cy="71.5" r="5.5" stroke="var(--signal)" stroke-width=".75" opacity=".5" />
+                      <circle cx="157" cy="71.5" r="2.2" fill="var(--signal)" stroke="none" />
+                    </g>
+                  </svg>
+                )}
+              </div>
+
+              <div class="ecosystem-meta">
+                <span class="eco-eyebrow">
+                  {['01 · Platform', '02 · Design System', '03 · Decks'][idx]}
+                </span>
+                <div class="ecosystem-title-row">
+                  <h3 class="ecosystem-title">{item.text}</h3>
+                  <span class="row-arrow" aria-hidden="true">↗</span>
+                </div>
+                <p class="ecosystem-desc">{item.description}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="arch-band" aria-labelledby="arch-title">
+      <div class="band-inner arch-header">
+        <div>
+          <div class="section-kicker">§01 / ARCHITECTURE</div>
+          <h2 id="arch-title" class="section-heading">Built in layers, adopted incrementally.</h2>
+          <p class="section-lede">
+            Start with a single module or adopt the full portal runtime. Every layer exposes typed
+            configurators and explicit disposal hooks.
+          </p>
+        </div>
+      </div>
+
+      <div class="arch-grid-wrap">
+        <div class="arch-grid">
+          {stackLayers.map((layer, idx) => (
+            <a class="arch-card" href={withBase(layer.href)}>
+              <div class="arch-art" aria-hidden="true">
+                {idx === 0 && (
+                  <svg class="eco-svg eco-svg--arch-portal" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <linearGradient id="arch-portal-top" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.24" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.05" />
+                      </linearGradient>
+                      <linearGradient id="arch-portal-side" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.18" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.02" />
+                      </linearGradient>
+                      <radialGradient id="arch-portal-shadow" cx="0.5" cy="0.5" r="0.5">
+                        <stop offset="0" stop-color="currentColor" stop-opacity=".14" />
+                        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <ellipse cx="164" cy="146" rx="76" ry="15" fill="url(#arch-portal-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back" opacity=".6">
+                      <polygon points="164,84 236,120 164,156 92,120" stroke-dasharray="2 3" opacity=".55" />
+                      <line x1="92" y1="74" x2="92" y2="120" stroke-dasharray="2 3" opacity=".45" />
+                      <line x1="236" y1="74" x2="236" y2="120" stroke-dasharray="2 3" opacity=".45" />
+                      <line x1="164" y1="110" x2="164" y2="156" stroke-dasharray="2 3" opacity=".45" />
+                    </g>
+
+                    <g class="eco-layer-mid">
+                      <polygon points="164,38 236,74 164,110 92,74" fill="url(#arch-portal-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="92,74 164,110 164,122 92,86" fill="url(#arch-portal-side)" style="stroke:var(--eco-hue)" stroke-opacity=".55" />
+                      <polygon points="236,74 164,110 164,122 236,86" fill="url(#arch-portal-side)" style="stroke:var(--eco-hue)" stroke-opacity=".75" />
+                      <polyline points="122,74 164,95 206,74" opacity=".45" />
+                      <line x1="164" y1="53" x2="164" y2="95" stroke-width=".75" opacity=".35" />
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="164,18 206,39 164,60 122,39" fill="url(#arch-portal-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="122,39 164,60 164,74 122,53" fill="url(#arch-portal-side)" style="stroke:var(--eco-hue)" stroke-opacity=".6" />
+                      <polygon points="206,39 164,60 164,74 206,53" fill="url(#arch-portal-side)" style="stroke:var(--eco-hue)" stroke-opacity=".8" />
+                      <ellipse cx="164" cy="39" rx="18" ry="9" style="stroke:var(--eco-hue)" stroke-dasharray="2 2" opacity=".75" />
+                      <circle cx="164" cy="39" r="5" stroke="var(--signal)" stroke-width=".85" opacity=".55" />
+                      <circle cx="164" cy="39" r="2.3" fill="var(--signal)" stroke="none" />
+                      <text class="eco-text" x="104" y="42" text-anchor="end" stroke="none">host shell</text>
+                    </g>
+                  </svg>
+                )}
+                {idx === 1 && (
+                  <svg class="eco-svg eco-svg--arch-core" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <linearGradient id="arch-core-top" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.26" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.06" />
+                      </linearGradient>
+                      <linearGradient id="arch-core-side" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.2" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.02" />
+                      </linearGradient>
+                      <radialGradient id="arch-core-shadow" cx="0.5" cy="0.5" r="0.5">
+                        <stop offset="0" stop-color="currentColor" stop-opacity=".14" />
+                        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <ellipse cx="168" cy="148" rx="68" ry="14" fill="url(#arch-core-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back" opacity=".6">
+                      <ellipse cx="168" cy="86" rx="70" ry="34" stroke-dasharray="2 3" opacity=".55" />
+                      <line x1="98" y1="86" x2="132" y2="86" stroke-dasharray="2 2" opacity=".5" />
+                      <line x1="204" y1="86" x2="238" y2="86" stroke-dasharray="2 2" opacity=".5" />
+                      <circle cx="98" cy="86" r="3" style="fill:var(--eco-hue)" stroke="none" opacity=".7" />
+                      <circle cx="238" cy="86" r="3" style="fill:var(--eco-hue)" stroke="none" opacity=".7" />
+                      <circle cx="168" cy="52" r="2.5" style="fill:var(--eco-hue)" stroke="none" opacity=".6" />
+                      <circle cx="168" cy="120" r="2.5" style="fill:var(--eco-hue)" stroke="none" opacity=".6" />
+                    </g>
+
+                    <g class="eco-layer-mid">
+                      <polygon points="168,42 212,64 168,86 124,64" fill="url(#arch-core-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="124,64 168,86 168,124 124,102" fill="url(#arch-core-side)" style="stroke:var(--eco-hue)" stroke-opacity=".55" />
+                      <polygon points="212,64 168,86 168,124 212,102" fill="url(#arch-core-side)" style="stroke:var(--eco-hue)" stroke-opacity=".8" />
+                      <line x1="124" y1="83" x2="168" y2="105" stroke-width=".75" opacity=".45" />
+                      <line x1="212" y1="83" x2="168" y2="105" stroke-width=".75" opacity=".45" />
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="168,24 192,36 168,48 144,36" fill="url(#arch-core-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="144,36 168,48 168,62 144,50" fill="url(#arch-core-side)" style="stroke:var(--eco-hue)" />
+                      <polygon points="192,36 168,48 168,62 192,50" fill="url(#arch-core-side)" style="stroke:var(--eco-hue)" />
+                      <circle cx="168" cy="36" r="5" stroke="var(--signal)" stroke-width=".85" opacity=".55" />
+                      <circle cx="168" cy="36" r="2.3" fill="var(--signal)" stroke="none" />
+                      <text class="eco-text" x="116" y="42" text-anchor="end" stroke="none">configurator</text>
+                    </g>
+                  </svg>
+                )}
+                {idx === 2 && (
+                  <svg class="eco-svg eco-svg--arch-modules" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <linearGradient id="arch-mod-top" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.26" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.06" />
+                      </linearGradient>
+                      <linearGradient id="arch-mod-side" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.2" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.03" />
+                      </linearGradient>
+                      <radialGradient id="arch-mod-shadow" cx="0.5" cy="0.5" r="0.5">
+                        <stop offset="0" stop-color="currentColor" stop-opacity=".14" />
+                        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <ellipse cx="168" cy="148" rx="74" ry="14" fill="url(#arch-mod-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back" opacity=".6">
+                      <polygon points="168,78 238,113 168,148 98,113" fill="url(#arch-mod-top)" fill-opacity=".35" stroke-dasharray="2 3" opacity=".7" />
+                      <line x1="133" y1="95.5" x2="203" y2="130.5" stroke-width=".75" opacity=".4" />
+                      <line x1="203" y1="95.5" x2="133" y2="130.5" stroke-width=".75" opacity=".4" />
+                    </g>
+
+                    <g class="eco-layer-mid">
+                      <polygon points="134,54 158,66 134,78 110,66" fill="url(#arch-mod-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="110,66 134,78 134,94 110,82" fill="url(#arch-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".55" />
+                      <polygon points="158,66 134,78 134,94 158,82" fill="url(#arch-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".75" />
+
+                      <polygon points="202,54 226,66 202,78 178,66" fill="url(#arch-mod-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="178,66 202,78 202,94 178,82" fill="url(#arch-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".55" />
+                      <polygon points="226,66 202,78 202,94 226,82" fill="url(#arch-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".75" />
+
+                      <polygon points="168,80 192,92 168,104 144,92" fill="url(#arch-mod-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="144,92 168,104 168,120 144,108" fill="url(#arch-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".6" />
+                      <polygon points="192,92 168,104 168,120 192,108" fill="url(#arch-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".8" />
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="168,20 192,32 168,44 144,32" fill="url(#arch-mod-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="144,32 168,44 168,60 144,48" fill="url(#arch-mod-side)" style="stroke:var(--eco-hue)" />
+                      <polygon points="192,32 168,44 168,60 192,48" fill="url(#arch-mod-side)" style="stroke:var(--eco-hue)" />
+                      <line x1="168" y1="60" x2="168" y2="80" stroke-dasharray="2 2" style="stroke:var(--eco-hue)" />
+                      <circle cx="168" cy="32" r="5" stroke="var(--signal)" stroke-width=".85" opacity=".55" />
+                      <circle cx="168" cy="32" r="2.3" fill="var(--signal)" stroke="none" />
+                      <text class="eco-text" x="114" y="38" text-anchor="end" stroke="none">opt-in</text>
+                    </g>
+                  </svg>
+                )}
+                {idx === 3 && (
+                  <svg class="eco-svg eco-svg--arch-tooling" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <linearGradient id="arch-tool-top" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.26" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.06" />
+                      </linearGradient>
+                      <linearGradient id="arch-tool-side" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.18" />
+                        <stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.02" />
+                      </linearGradient>
+                      <radialGradient id="arch-tool-shadow" cx="0.5" cy="0.5" r="0.5">
+                        <stop offset="0" stop-color="currentColor" stop-opacity=".14" />
+                        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <ellipse cx="168" cy="148" rx="74" ry="14" fill="url(#arch-tool-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back" opacity=".55">
+                      <polygon points="168,74 238,109 168,144 98,109" stroke-dasharray="2 3" opacity=".6" />
+                      <line x1="112" y1="102" x2="182" y2="137" stroke-width=".75" opacity=".35" />
+                      <line x1="126" y1="95" x2="196" y2="130" stroke-width=".75" opacity=".35" />
+                    </g>
+
+                    <g class="eco-layer-mid">
+                      <polygon points="168,34 234,67 168,100 102,67" fill="url(#arch-tool-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="102,67 168,100 168,112 102,79" fill="url(#arch-tool-side)" style="stroke:var(--eco-hue)" stroke-opacity=".55" />
+                      <polygon points="234,67 168,100 168,112 234,79" fill="url(#arch-tool-side)" style="stroke:var(--eco-hue)" stroke-opacity=".75" />
+                      <polyline points="136,64 148,70 136,76" style="stroke:var(--eco-hue)" stroke-width="1.4" />
+                      <line x1="154" y1="76" x2="180" y2="76" style="stroke:var(--eco-hue)" stroke-width="1.4" opacity=".8" />
+                      <line x1="146" y1="54" x2="196" y2="79" stroke-width=".75" opacity=".4" />
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="196,24 232,42 196,60 160,42" fill="url(#arch-tool-top)" style="stroke:var(--eco-hue)" />
+                      <line x1="184" y1="40" x2="206" y2="51" stroke-width="1.4" opacity=".85" />
+                      <line x1="180" y1="44" x2="196" y2="52" stroke-width=".85" opacity=".55" />
+                      <circle cx="212" cy="42" r="5" stroke="var(--signal)" stroke-width=".85" opacity=".55" />
+                      <circle cx="212" cy="42" r="2.3" fill="var(--signal)" stroke="none" />
+                      <text class="eco-text" x="148" y="34" text-anchor="end" stroke="none">vite · vitest</text>
+                    </g>
+                  </svg>
+                )}
+              </div>
+
+              <div class="arch-card-meta">
+                <code class="arch-pkg">{layer.pkg}</code>
+                <div class="arch-title-row">
+                  <h3 class="arch-card-title">{layer.name}</h3>
+                  <span class="row-arrow" aria-hidden="true">↗</span>
+                </div>
+                <p class="arch-card-desc">{layer.detail}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="directory-band" aria-labelledby="doc-index-title">
+      <div class="band-inner directory-header">
+        <div>
+          <div class="section-kicker">§02 / DOCUMENTATION INDEX</div>
+          <h2 id="doc-index-title" class="section-heading">Everything you need to ship.</h2>
+        </div>
+      </div>
+
+      <div class="directory-list-wrap">
+        <div class="directory-list" role="list">
+          {directory.map((item, idx) => (
+            <a class="directory-row" href={withBase(item.href)} role="listitem">
+              <div class="dir-row-inner">
+                <div class="dir-art" aria-hidden="true">
+                {idx === 0 && (
+                  <svg class="eco-svg eco-svg--mod" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <radialGradient id="dir-mod-glow" cx="0.78" cy="0.14" r="0.75"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.22" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:0" /></radialGradient>
+                      <linearGradient id="dir-mod-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.26" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.07" /></linearGradient>
+                      <linearGradient id="dir-mod-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.18" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.02" /></linearGradient>
+                      <radialGradient id="dir-mod-shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="currentColor" stop-opacity=".14" /><stop offset="1" stop-color="currentColor" stop-opacity="0" /></radialGradient>
+                    </defs>
+                    <ellipse cx="170" cy="132" rx="80" ry="14" fill="url(#dir-mod-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back" opacity=".55">
+                      <polygon points="222,14 240,23 222,32 204,23" stroke-dasharray="2 3" />
+                      <polygon points="204,23 222,32 222,46 204,37" stroke-dasharray="2 3" opacity=".6" />
+                      <polygon points="222,32 240,23 240,37 222,46" stroke-dasharray="2 3" opacity=".6" />
+                      <line x1="222" y1="50" x2="222" y2="60" stroke-dasharray="1.5 2" />
+                      <polyline points="219,57 222,61 225,57" stroke-width=".75" />
+                      <text class="eco-text" x="104" y="74" transform="rotate(-26.57 104 74)" stroke="none">core · bus</text>
+                    </g>
+
+                    <g class="eco-layer-mid">
+                      <polygon points="170,58 244,95 170,132 96,95" fill="url(#dir-mod-top)" style="stroke:var(--eco-hue)" stroke-opacity=".6" />
+                      <polygon points="96,95 170,132 170,138 96,101" fill="url(#dir-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".5" />
+                      <polygon points="170,132 244,95 244,101 170,138" fill="url(#dir-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".7" />
+                      <g stroke-width=".75" opacity=".5" stroke-dasharray="3 2">
+                        <line x1="135" y1="97" x2="164" y2="111" />
+                        <line x1="205" y1="97" x2="176" y2="111" />
+                        <line x1="170" y1="79" x2="170" y2="106" />
+                      </g>
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="135,63 153,72 135,81 117,72" fill="url(#dir-mod-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="117,72 135,81 135,97 117,88" fill="url(#dir-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".6" />
+                      <polygon points="135,81 153,72 153,88 135,97" fill="url(#dir-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".8" />
+                      <polygon points="205,63 223,72 205,81 187,72" fill="url(#dir-mod-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="187,72 205,81 205,97 187,88" fill="url(#dir-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".6" />
+                      <polygon points="205,81 223,72 223,88 205,97" fill="url(#dir-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".8" />
+                      <polygon points="170,45 188,54 170,63 152,54" fill="url(#dir-mod-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="152,54 170,63 170,79 152,70" fill="url(#dir-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".6" />
+                      <polygon points="170,63 188,54 188,70 170,79" fill="url(#dir-mod-side)" style="stroke:var(--eco-hue)" stroke-opacity=".8" />
+                      <line x1="164" y1="51" x2="176" y2="57" stroke-width=".75" opacity=".6" />
+                      <circle cx="170" cy="110" r="6.5" style="stroke:var(--eco-hue)" stroke-dasharray="2 2" />
+                      <circle cx="170" cy="110" r="2.8" fill="var(--signal)" stroke="none" opacity=".9" />
+                    </g>
+                  </svg>
+                )}
+                {idx === 1 && (
+                  <svg class="eco-svg eco-svg--sdk" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <radialGradient id="dir-sdk-glow" cx="0.78" cy="0.14" r="0.75"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.22" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:0" /></radialGradient>
+                      <linearGradient id="dir-sdk-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.26" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.07" /></linearGradient>
+                      <linearGradient id="dir-sdk-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.18" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.02" /></linearGradient>
+                      <radialGradient id="dir-sdk-shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="currentColor" stop-opacity=".14" /><stop offset="1" stop-color="currentColor" stop-opacity="0" /></radialGradient>
+                    </defs>
+                    <ellipse cx="170" cy="126" rx="76" ry="14" fill="url(#dir-sdk-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back" opacity=".55">
+                      <g stroke-width=".75" stroke-dasharray="1.5 2.5">
+                        <line x1="140" y1="30" x2="140" y2="60" /><line x1="196" y1="38" x2="196" y2="80" />
+                        <line x1="176" y1="48" x2="176" y2="96" /><line x1="132" y1="50" x2="132" y2="74" />
+                      </g>
+                      <text class="eco-text" x="206" y="20" stroke="none">02 hooks</text>
+                    </g>
+
+                    <g class="eco-layer-mid">
+                      <polygon points="160,50 240,90 180,120 100,80" fill="url(#dir-sdk-top)" style="stroke:var(--eco-hue)" stroke-opacity=".7" />
+                      <polygon points="100,80 180,120 180,128 100,88" fill="url(#dir-sdk-side)" style="stroke:var(--eco-hue)" stroke-opacity=".5" />
+                      <polygon points="180,120 240,90 240,98 180,128" fill="url(#dir-sdk-side)" style="stroke:var(--eco-hue)" stroke-opacity=".7" />
+                      <polygon points="160,58 224,90 180,112 116,80" style="stroke:var(--eco-hue)" stroke-opacity=".8" />
+                      <line x1="124" y1="84" x2="168" y2="62" stroke-width=".9" opacity=".7" />
+                      <g stroke-width=".75" opacity=".4">
+                        <line x1="150" y1="84" x2="186" y2="102" /><line x1="160" y1="80" x2="200" y2="100" />
+                        <line x1="170" y1="76" x2="204" y2="93" />
+                      </g>
+                      <circle cx="164" cy="67" r="4.5" stroke="var(--signal)" stroke-width=".75" opacity=".5" />
+                      <circle cx="164" cy="67" r="2" fill="var(--signal)" stroke="none" opacity=".95" />
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="160,36 208,60 180,74 132,50" fill="url(#dir-sdk-top)" style="stroke:var(--eco-hue)" />
+                      <line x1="150" y1="48" x2="178" y2="62" stroke-width=".75" opacity=".6" />
+                      <polygon points="160,20 196,38 176,48 140,30" fill="url(#dir-sdk-top)" style="stroke:var(--eco-hue)" stroke-dasharray="3 2" />
+                      <line x1="160" y1="28" x2="176" y2="36" style="stroke:var(--eco-hue)" stroke-width="2" />
+                      <text class="eco-text" x="200" y="50" transform="rotate(-26.57 200 50)" stroke="none">use()</text>
+                    </g>
+                  </svg>
+                )}
+                {idx === 2 && (
+                  <svg class="eco-svg eco-svg--cli" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <radialGradient id="dir-cli-glow" cx="0.78" cy="0.14" r="0.75"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.22" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:0" /></radialGradient>
+                      <linearGradient id="dir-cli-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.26" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.07" /></linearGradient>
+                      <linearGradient id="dir-cli-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.18" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.02" /></linearGradient>
+                      <radialGradient id="dir-cli-shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="currentColor" stop-opacity=".14" /><stop offset="1" stop-color="currentColor" stop-opacity="0" /></radialGradient>
+                    </defs>
+                    <ellipse cx="172" cy="134" rx="78" ry="13" fill="url(#dir-cli-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back" opacity=".55">
+                      <polygon points="218,22 246,36 218,50 190,36" stroke-dasharray="2 3" opacity=".6" />
+                      <text class="eco-text" x="206" y="16" stroke="none">:3000</text>
+                    </g>
+
+                    <g class="eco-layer-mid">
+                      <polygon points="218,30 238,40 218,50 198,40" fill="url(#dir-cli-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="198,40 218,50 218,90 198,80" fill="url(#dir-cli-side)" style="stroke:var(--eco-hue)" stroke-opacity=".6" />
+                      <polygon points="218,50 238,40 238,80 218,90" fill="url(#dir-cli-side)" style="stroke:var(--eco-hue)" stroke-opacity=".8" />
+                      <g stroke-width=".75" opacity=".5">
+                        <line x1="198" y1="50" x2="218" y2="60" /><line x1="198" y1="60" x2="218" y2="70" /><line x1="198" y1="70" x2="218" y2="80" />
+                      </g>
+                      <circle cx="210" cy="62" r="1.8" fill="var(--signal)" stroke="none" opacity=".95" />
+                      <circle cx="210" cy="62" r="4" stroke="var(--signal)" stroke-width=".6" opacity=".45" />
+                      <path d="M186 100 q5 -7 10 -4 t10 -4 t10 -4 t10 -4" style="stroke:var(--eco-hue)" stroke-dasharray="2 2" opacity=".8" />
+                      <path d="M186 108 q5 -7 10 -4 t10 -4 t10 -4 t10 -4" stroke-width=".75" stroke-dasharray="2 2" opacity=".45" />
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="100,40 106,37 186,77 180,80" fill="url(#dir-cli-top)" style="stroke:var(--eco-hue)" stroke-opacity=".7" />
+                      <polygon points="180,80 186,77 186,137 180,140" fill="url(#dir-cli-side)" style="stroke:var(--eco-hue)" stroke-opacity=".7" />
+                      <polygon points="100,40 180,80 180,140 100,100" fill="url(#dir-cli-side)" style="stroke:var(--eco-hue)" />
+                      <line x1="100" y1="48" x2="180" y2="88" style="stroke:var(--eco-hue)" stroke-width=".9" />
+                      <circle cx="105" cy="46" r="1" style="fill:var(--eco-hue)" stroke="none" />
+                      <circle cx="110" cy="48.5" r="1" style="fill:var(--eco-hue)" stroke="none" />
+                      <circle cx="115" cy="51" r="1" style="fill:var(--eco-hue)" stroke="none" />
+                      <text class="eco-text" x="106" y="61" transform="rotate(26.57 106 61)" stroke="none">$ ffc dev</text>
+                      <g stroke-width=".75">
+                        <line x1="106" y1="70" x2="150" y2="92" opacity=".6" />
+                        <line x1="106" y1="78" x2="164" y2="107" opacity=".45" />
+                        <line x1="106" y1="86" x2="138" y2="102" opacity=".35" />
+                        <line x1="106" y1="94" x2="112" y2="97" style="stroke:var(--eco-hue)" stroke-width="2" />
+                      </g>
+                    </g>
+                  </svg>
+                )}
+                {idx === 3 && (
+                  <svg class="eco-svg eco-svg--test" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <radialGradient id="dir-test-glow" cx="0.78" cy="0.14" r="0.75"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.22" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:0" /></radialGradient>
+                      <linearGradient id="dir-test-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.26" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.07" /></linearGradient>
+                      <linearGradient id="dir-test-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.18" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.02" /></linearGradient>
+                      <radialGradient id="dir-test-shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="currentColor" stop-opacity=".14" /><stop offset="1" stop-color="currentColor" stop-opacity="0" /></radialGradient>
+                    </defs>
+                    <ellipse cx="170" cy="134" rx="78" ry="13" fill="url(#dir-test-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back" opacity=".55">
+                      <polygon points="150,80 244,127 194,150 100,105" stroke-dasharray="2 3" opacity=".6" />
+                      <line x1="150" y1="20" x2="150" y2="80" stroke-dasharray="2 3" opacity=".5" />
+                      <line x1="244" y1="67" x2="244" y2="127" stroke-dasharray="2 3" opacity=".5" />
+                      <line x1="150" y1="20" x2="244" y2="67" stroke-dasharray="2 3" opacity=".5" />
+                      <text class="eco-text" x="196" y="22" stroke="none">isolated</text>
+                    </g>
+
+                    <g class="eco-layer-mid">
+                      <path d="M218 50 L234 58 L234 74 Q234 88 218 96 Q202 88 202 74 L202 58 Z" fill="url(#dir-test-side)" style="stroke:var(--eco-hue)" />
+                      <path d="M218 58 L228 63 L228 74 Q228 83 218 88 Q208 83 208 74 L208 63 Z" stroke-width=".75" opacity=".5" />
+                      <text class="eco-text" x="210" y="77" stroke="none">mock</text>
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="104,34 184,74 184,130 104,90" fill="url(#dir-test-side)" style="stroke:var(--eco-hue)" />
+                      <line x1="104" y1="44" x2="184" y2="84" style="stroke:var(--eco-hue)" stroke-width=".9" />
+                      <circle cx="109" cy="41" r="1" style="fill:var(--eco-hue)" stroke="none" />
+                      <circle cx="114" cy="43.5" r="1" style="fill:var(--eco-hue)" stroke="none" />
+                      <g style="stroke:var(--eco-hue)">
+                        <polygon points="114,58 122,62 122,70 114,66" fill="url(#dir-test-top)" />
+                        <polyline points="116,63 118,66 121,62" stroke-width="1.1" />
+                        <polygon points="114,72 122,76 122,84 114,80" fill="url(#dir-test-top)" />
+                        <polyline points="116,77 118,80 121,76" stroke-width="1.1" />
+                        <polygon points="114,86 122,90 122,98 114,94" fill="url(#dir-test-top)" />
+                        <polyline points="116,91 118,94 121,90" stroke-width="1.1" />
+                      </g>
+                      <g stroke-width=".75" opacity=".5">
+                        <line x1="128" y1="65" x2="170" y2="86" /><line x1="128" y1="79" x2="166" y2="98" /><line x1="128" y1="93" x2="160" y2="109" />
+                      </g>
+                      <line x1="170" y1="98" x2="170" y2="91" stroke="var(--signal)" stroke-width="1" />
+                      <circle cx="170" cy="89" r="2.8" fill="var(--signal)" stroke="none" opacity=".92" />
+                    </g>
+                  </svg>
+                )}
+                {idx === 4 && (
+                  <svg class="eco-svg eco-svg--cook" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <radialGradient id="dir-cook-glow" cx="0.78" cy="0.14" r="0.75"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.22" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:0" /></radialGradient>
+                      <linearGradient id="dir-cook-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.26" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.07" /></linearGradient>
+                      <linearGradient id="dir-cook-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.18" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.02" /></linearGradient>
+                      <radialGradient id="dir-cook-shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="currentColor" stop-opacity=".14" /><stop offset="1" stop-color="currentColor" stop-opacity="0" /></radialGradient>
+                    </defs>
+                    <ellipse cx="166" cy="120" rx="74" ry="14" fill="url(#dir-cook-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back" opacity=".6">
+                      <polygon points="170,24 234,56 194,76 130,44" fill="url(#dir-cook-top)" style="stroke:var(--eco-hue)" stroke-dasharray="2 3" />
+                      <g stroke-width=".75" opacity=".6"><line x1="160" y1="36" x2="196" y2="54" /><line x1="152" y1="40" x2="180" y2="54" /></g>
+                      <text class="eco-text" x="200" y="22" stroke="none">25+ recipes</text>
+                    </g>
+
+                    <g class="eco-layer-mid">
+                      <polygon points="160,40 224,72 184,92 120,60" fill="url(#dir-cook-top)" style="stroke:var(--eco-hue)" stroke-opacity=".75" />
+                      <g stroke-width=".75" opacity=".5"><line x1="150" y1="52" x2="190" y2="72" /><line x1="142" y1="56" x2="170" y2="70" /></g>
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="110,76 174,108 174,111 110,79" fill="url(#dir-cook-side)" style="stroke:var(--eco-hue)" stroke-opacity=".6" />
+                      <polygon points="174,108 214,88 214,91 174,111" fill="url(#dir-cook-side)" style="stroke:var(--eco-hue)" stroke-opacity=".8" />
+                      <polygon points="150,56 214,88 174,108 110,76" fill="url(#dir-cook-top)" style="stroke:var(--eco-hue)" />
+                      <line x1="140" y1="64" x2="164" y2="76" style="stroke:var(--eco-hue)" stroke-width="2" />
+                      <polygon points="132,70 152,80 144,84 124,74" stroke-width=".75" opacity=".55" />
+                      <line x1="156" y1="82" x2="176" y2="92" stroke-width=".75" opacity=".45" />
+                      <line x1="148" y1="86" x2="164" y2="94" stroke-width=".75" opacity=".35" />
+                      <polygon points="184,80 196,86 184,90" fill="var(--signal)" stroke="none" opacity=".92" />
+                    </g>
+                  </svg>
+                )}
+                {idx === 5 && (
+                  <svg class="eco-svg eco-svg--plug" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+                    <defs>
+                      <radialGradient id="dir-plug-glow" cx="0.78" cy="0.14" r="0.75"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.22" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:0" /></radialGradient>
+                      <linearGradient id="dir-plug-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.26" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.07" /></linearGradient>
+                      <linearGradient id="dir-plug-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--eco-hue);stop-opacity:.18" /><stop offset="1" style="stop-color:var(--eco-hue);stop-opacity:.02" /></linearGradient>
+                      <radialGradient id="dir-plug-shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="currentColor" stop-opacity=".14" /><stop offset="1" stop-color="currentColor" stop-opacity="0" /></radialGradient>
+                    </defs>
+                    <ellipse cx="166" cy="118" rx="76" ry="13" fill="url(#dir-plug-shadow)" stroke="none" />
+
+                    <g class="eco-layer-back" opacity=".55">
+                      <line x1="92" y1="38" x2="108" y2="46" stroke-dasharray="2 3" />
+                      <line x1="232" y1="111" x2="246" y2="118" stroke-dasharray="2 3" />
+                      <polyline points="240,112 246,118 238,119" stroke-width=".75" />
+                      <text class="eco-text" x="150" y="30" transform="rotate(26.57 150 30)" stroke="none">vite.config</text>
+                    </g>
+
+                    <g class="eco-layer-mid">
+                      <polygon points="110,50 230,110 218,116 98,56" fill="url(#dir-plug-top)" style="stroke:var(--eco-hue)" stroke-opacity=".7" />
+                      <polygon points="98,56 218,116 218,124 98,64" fill="url(#dir-plug-side)" style="stroke:var(--eco-hue)" stroke-opacity=".5" />
+                      <polygon points="218,116 230,110 230,118 218,124" fill="url(#dir-plug-side)" style="stroke:var(--eco-hue)" stroke-opacity=".7" />
+                      <polygon points="194,93 204,98 194,103 184,98" style="stroke:var(--eco-hue)" stroke-dasharray="2 2" />
+                      <line x1="194" y1="85" x2="194" y2="91" stroke-dasharray="1.5 2" />
+                    </g>
+
+                    <g class="eco-layer-front">
+                      <polygon points="134,45 144,50 134,55 124,50" fill="url(#dir-plug-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="124,50 134,55 134,73 124,68" fill="url(#dir-plug-side)" style="stroke:var(--eco-hue)" stroke-opacity=".6" />
+                      <polygon points="134,55 144,50 144,68 134,73" fill="url(#dir-plug-side)" style="stroke:var(--eco-hue)" stroke-opacity=".8" />
+                      <polygon points="164,60 174,65 164,70 154,65" fill="url(#dir-plug-top)" style="stroke:var(--eco-hue)" />
+                      <polygon points="154,65 164,70 164,88 154,83" fill="url(#dir-plug-side)" style="stroke:var(--eco-hue)" stroke-opacity=".6" />
+                      <polygon points="164,70 174,65 174,83 164,88" fill="url(#dir-plug-side)" style="stroke:var(--eco-hue)" stroke-opacity=".8" />
+                      <polygon points="167,74 171,72 171,78 167,80" fill="var(--signal)" stroke="none" opacity=".92" />
+                      <polygon points="194,55 204,60 194,65 184,60" fill="url(#dir-plug-top)" style="stroke:var(--eco-hue)" stroke-dasharray="3 2" />
+                      <polygon points="184,60 194,65 194,83 184,78" fill="url(#dir-plug-side)" style="stroke:var(--eco-hue)" stroke-opacity=".5" stroke-dasharray="3 2" />
+                      <polygon points="194,65 204,60 204,78 194,83" fill="url(#dir-plug-side)" style="stroke:var(--eco-hue)" stroke-opacity=".7" stroke-dasharray="3 2" />
+                    </g>
+                  </svg>
+                )}
+              </div>
+
+                <div class="dir-copy">
+                  <h3 class="dir-title">{item.title}</h3>
+                  <p class="dir-desc">{item.description}</p>
+                </div>
+                <span class="dir-area">{item.area}</span>
+                <span class="row-arrow" aria-hidden="true">↗</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script is:inline>
+    (() => {
+      const commands = {
+        app: {
+          react: 'pnpm add @equinor/fusion-framework-react-app',
+          vanilla: 'pnpm add @equinor/fusion-framework-app',
+        },
+        portal: {
+          react: 'pnpm add @equinor/fusion-framework-react',
+          vanilla: 'pnpm add @equinor/fusion-framework',
+        },
+      };
+
+      let target = 'app';
+      let flavor = 'react';
+      let activeFile = 'config';
+      const activeMods = new Set(['http', 'context']);
+
+      const cmdEl = document.getElementById('install-cmd-text');
+      const copyBtn = document.getElementById('install-copy-btn');
+      const targetCtrl = document.getElementById('install-target');
+      const flavorCtrl = document.getElementById('install-flavor');
+      const codeOutput = document.getElementById('wb-code-output');
+      const targetLabel = document.getElementById('wb-target-label');
+      const fileTabs = document.querySelectorAll('[data-wb-file]');
+      const modChips = document.querySelectorAll('[data-wb-mod]');
+
+      const esc = (s) =>
+        s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+      const hl = (line) => {
+        let out = esc(line);
+        out = out.replace(/('[^']*')/g, '<span class="tok-str">$1</span>');
+        out = out.replace(
+          /\b(import|export|const|async|await|type|return|from|function)\b/g,
+          '<span class="tok-kw">$1</span>',
+        );
+        out = out.replace(
+          /\b(enableContext|enableFeatureFlagging|enableRoles|configureHttpClient|useHttpClient|useCurrentContext|useFeature|useRoles|configure)\b/g,
+          '<span class="tok-fn">$1</span>',
+        );
+        out = out.replace(/(\/\/.*)$/g, '<span class="tok-cm">$1</span>');
+        return out;
+      };
+
+      const buildCode = () => {
+        const isReact = flavor === 'react';
+        const isPortal = target === 'portal';
+        const entryPkg = isPortal
+          ? isReact
+            ? '@equinor/fusion-framework-react'
+            : '@equinor/fusion-framework'
+          : isReact
+            ? '@equinor/fusion-framework-react-app'
+            : '@equinor/fusion-framework-app';
+
+        if (activeFile === 'config') {
+          const imports = [
+            `import type { ${isPortal ? 'FrameworkConfigurator' : 'AppModuleInitiator'} } from`,
+            `  '${entryPkg}';`,
+          ];
+          const body = [];
+          if (activeMods.has('context')) {
+            imports.push(
+              "import { enableContext } from '@equinor/fusion-framework-module-context';",
+            );
+            body.push(
+              "  enableContext(configurator, (b) => b.setContextType(['ProjectMaster']));",
+            );
+          }
+          if (activeMods.has('http')) {
+            body.push("  configurator.configureHttpClient('api', {");
+            body.push("    baseUri: 'https://api.fusion.equinor.com',");
+            body.push('  });');
+          }
+          if (activeMods.has('flags')) {
+            imports.push(
+              "import { enableFeatureFlagging } from '@equinor/fusion-framework-module-feature-flag';",
+            );
+            body.push(
+              "  enableFeatureFlagging(configurator, (b) => b.addFeature({ key: 'live-grid' }));",
+            );
+          }
+          if (activeMods.has('roles')) {
+            imports.push("import { enableRoles } from '@equinor/fusion-framework-module-roles';");
+            body.push('  enableRoles(configurator);');
+          }
+          if (body.length === 0) {
+            body.push('  // Toggle modules above to compose capabilities');
+          }
+          return [
+            ...imports,
+            '',
+            `export const configure${isPortal ? ': (c: FrameworkConfigurator) => void' : ': AppModuleInitiator'} = (configurator) => {`,
+            ...body,
+            '};',
+          ];
+        }
+
+        if (isReact) {
+          const hooks = [];
+          const imports = [];
+          if (activeMods.has('http')) {
+            imports.push(`import { useHttpClient } from '${entryPkg}/http';`);
+            hooks.push("  const client = useHttpClient('api');");
+          }
+          if (activeMods.has('context')) {
+            imports.push(`import { useCurrentContext } from '${entryPkg}/context';`);
+            hooks.push('  const { currentContext } = useCurrentContext();');
+          }
+          if (activeMods.has('flags')) {
+            imports.push(`import { useFeature } from '${entryPkg}/feature-flag';`);
+            hooks.push("  const { feature } = useFeature('live-grid');");
+          }
+          if (activeMods.has('roles')) {
+            imports.push("import { useRoles } from '@equinor/fusion-framework-react-module-roles';");
+            hooks.push('  const { activeRoles } = useRoles();');
+          }
+          if (hooks.length === 0) {
+            hooks.push('  // Ready to consume typed Fusion modules');
+          }
+          return [
+            ...imports,
+            '',
+            'export function App() {',
+            ...hooks,
+            '  return <main>{currentContext?.title ?? "Fusion Ready"}</main>;',
+            '}',
+          ];
+        }
+
+        return [
+          "import { configure } from './config';",
+          `import { ${isPortal ? 'init' : 'configureModules'} } from '${entryPkg}';`,
+          '',
+          `const modules = await ${isPortal ? 'init' : 'configureModules'}(configure);`,
+          activeMods.has('http')
+            ? "const client = modules.http.createClient('api');"
+            : '// Access initialized modules directly',
+          'console.log(modules);',
+        ];
+      };
+
+      const render = () => {
+        if (cmdEl) cmdEl.textContent = commands[target][flavor];
+        if (targetLabel) targetLabel.textContent = `${target.toUpperCase()} · ${flavor.toUpperCase()}`;
+        const entryTab = document.querySelector('[data-wb-file="entry"]');
+        if (entryTab) entryTab.textContent = flavor === 'react' ? 'App.tsx' : 'main.ts';
+        if (codeOutput) {
+          const lines = buildCode();
+          codeOutput.innerHTML = lines
+            .map(
+              (line, i) =>
+                `<span class="wb-line"><span class="wb-ln">${String(i + 1).padStart(2, '0')}</span><span class="wb-src">${hl(line) || ' '}</span></span>`,
+            )
+            .join('');
+        }
+      };
+
+      targetCtrl?.addEventListener('change', (event) => {
+        const value = event.detail?.value;
+        if (value === 'app' || value === 'portal') {
+          target = value;
+          render();
+        }
+      });
+
+      flavorCtrl?.addEventListener('change', (event) => {
+        const value = event.detail?.value;
+        if (value === 'react' || value === 'vanilla') {
+          flavor = value;
+          render();
+        }
+      });
+
+      fileTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeFile = tab.getAttribute('data-wb-file') ?? 'config';
+          fileTabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          render();
+        });
+      });
+
+      modChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const mod = chip.getAttribute('data-wb-mod');
+          if (!mod) return;
+          if (activeMods.has(mod)) activeMods.delete(mod);
+          else activeMods.add(mod);
+          const on = activeMods.has(mod);
+          chip.classList.toggle('is-active', on);
+          chip.setAttribute('aria-pressed', String(on));
+          render();
+        });
+      });
+
+      copyBtn?.addEventListener('click', async () => {
+        if (!cmdEl) return;
+        try {
+          await navigator.clipboard.writeText(cmdEl.textContent ?? '');
+          copyBtn.textContent = 'Copied';
+          window.setTimeout(() => {
+            copyBtn.textContent = 'Copy';
+          }, 1600);
+        } catch {
+          copyBtn.textContent = 'Failed';
+        }
+      });
+
+      render();
+    })();
+  </script>
+</BaseLayout>

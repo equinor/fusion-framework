@@ -1,0 +1,27 @@
+{
+  "name": "@equinor/fusion-framework-docs",
+  "version": "0.5.0",
+  "description": "Fusion Framework documentation site built with Astro",
+  "type": "module",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/equinor/fusion-framework.git",
+    "directory": "site"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "astro": "^7.4.14",
+    "mermaid": "^12.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "catalog:vitest"
+  },
+  "dependencies": {
+    "@equinor/fusion-components-web": "0.1.0-preview.3"
+  }
+}

@@ -9,7 +9,7 @@ on:
       - synchronize
     paths-ignore:
       - ".changeset/**"
-      - "vue-press/**"
+      - "site/**"
   workflow_dispatch:
     inputs:
       head_sha:

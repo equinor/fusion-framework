@@ -1,180 +1,129 @@
 # `@equinor/fusion-framework-module-msal`
 
-`@equinor/fusion-framework-module-msal` provides secure Azure AD authentication for browser applications using Microsoft's MSAL (Microsoft Authentication Library). Perfect for web applications, SPAs, and React apps that need to authenticate with Microsoft services.
+`@equinor/fusion-framework-module-msal` integrates MSAL Browser authentication with Fusion Framework. Use it in browser applications that need Entra ID sign-in and access tokens. It is not the Node.js authentication package; use `@equinor/fusion-framework-module-msal-node` for command-line and server processes.
 
-> **Version**: This package now uses **MSAL Browser v4**, providing the latest security improvements and features from Microsoft.
+## Authentication flow
 
-## Features
+```mermaid
+sequenceDiagram
+  participant App as "Fusion application"
+  participant Module as "MSAL module"
+  participant Entra as "Microsoft identity platform"
+  participant API as "Protected API"
+  App->>Module: initialize auth provider
+  Module->>Entra: process redirect or silent request
+  Entra-->>Module: account and token result
+  App->>Module: acquireAccessToken(scopes)
+  Module-->>App: access token or undefined
+  App->>API: authenticated request
+```
 
-- **Single Sign-On (SSO)** support for Microsoft Azure AD and Azure AD B2C
-- **Token Management** with automatic refresh and secure caching
-- **Module Hoisting** for shared authentication state across application scopes
-- **Silent Authentication** for seamless user experience
-- **Popup & Redirect Flows** for different authentication scenarios
-- **Zero Configuration** with sensible defaults and optional customization
-- **MSAL v4 Compatibility** with v2 proxy layer for backward compatibility
+The module handles MSAL client initialization and pending redirect results. `setRequiresAuth(true)` asks initialization to establish an authenticated account; leave it false when authentication should be initiated by the application.
 
-## Quick Start
+## Install
 
-```bash
+```sh
 pnpm add @equinor/fusion-framework-module-msal
 ```
 
-```typescript
-import { enableMSAL, initialize, type IMsalProvider } from '@equinor/fusion-framework-module-msal';
+## Configure and acquire a token
+
+```ts
 import { ModulesConfigurator } from '@equinor/fusion-framework-module';
+import { enableMSAL } from '@equinor/fusion-framework-module-msal';
 
-// 1. Configure the module
 const configurator = new ModulesConfigurator();
-
 enableMSAL(configurator, (builder) => {
   builder.setClientConfig({
     auth: {
       clientId: 'your-client-id',
       tenantId: 'your-tenant-id',
-      redirectUri: 'https://your-app.com/callback'
-    }
+    },
   });
-  // With requiresAuth=true, the module will attempt automatic login during initialization
-  // and await a valid authenticated account before initialization completes
-  builder.setRequiresAuth(true);
+  builder.setRequiresAuth(false);
 });
 
-// 2. Initialize the framework (auto-initializes auth provider)
-const framework = await initialize(configurator);
-const auth: IMsalProvider = framework.auth;
-
-// 3. Optional: Handle authentication redirect manually (auto-called during initialization)
-const redirectResult = await auth.handleRedirect();
-if (redirectResult?.account) {
-  console.log('Authenticated:', redirectResult.account.username);
-}
-
-// 4. Use authentication
-// Option A: Token acquisition (v4 format - recommended)
-const token = await auth.acquireAccessToken({ 
-  request: { scopes: ['api://your-app-id/.default'] } 
+const modules = await configurator.initialize();
+const accessToken = await modules.auth.acquireAccessToken({
+  request: { scopes: ['User.Read'] },
 });
+```
 
-// Option B: Legacy format (still supported via v2 proxy)
-const legacyToken = await auth.acquireAccessToken({ 
-  scopes: ['api://your-app-id/.default'] 
+The example uses the `auth` provider from the initialized modules map. `acquireAccessToken` returns a token string or `undefined`; `login` returns the full login result for interactive flows.
+
+> [!TIP]
+> **For newcomers:** Configure the client once, initialize the module set, then request a token for the exact resource scopes your API requires.
+
+## Common authentication patterns
+
+### Request a token
+
+Pass scopes in the modern MSAL request shape:
+
+```ts
+const token = await modules.auth.acquireAccessToken({
+  request: { scopes: ['api://your-api-id/.default'] },
 });
-
-// Option C: Silent authentication with fallback
-try {
-  const result = await auth.login({ 
-    request: { scopes: ['api://your-app-id/.default'] },
-    silent: true  // Attempts SSO first
-  });
-} catch {
-  // Fallback to interactive if silent fails
-  await auth.login({ 
-    request: { scopes: ['api://your-app-id/.default'] },
-    behavior: 'popup'
-  });
-}
 ```
 
-> [!IMPORTANT]
-> The `@equinor/fusion-framework-app` enables this package by default, so applications using the app package do not need to enable this module manually.
+The legacy top-level `scopes` option remains supported for compatibility; new code should use `request.scopes`.
 
-## Documentation
+### Start an interactive login
 
-| Guide | Covers |
-| --- | --- |
-| [Configuration](./docs/api-reference.md) | `enableMSAL`, builder methods, `IMsalProvider`, and type definitions |
-| [Backend-Issued Auth Code Flow](./docs/auth-code-flow.md) | Signing a user in from a backend-issued SPA auth code, without an interactive prompt |
-| [Testing](./docs/testing.md) | The `/mock` entry point: in-process authentication, deterministic tokens, and spying |
-| [Version Management](./docs/version-management.md) | Version resolution, compatibility checking, and related errors |
-| [Migration v2 to v4](./docs/migration-v2-to-v4.md) | Moving from MSAL Browser v2 to v4, including the compatibility proxy |
-| [Troubleshooting](./docs/troubleshooting.md) | Common failures and where to get help |
+`login` accepts a request and optional `behavior` (`'popup'` or `'redirect'`). Silent acquisition may be attempted first; choose the interactive behavior according to the host application's navigation model.
 
-## Configuration
-
-### Required Settings
-
-| Setting | Description | Required |
-|---------|-------------|----------|
-| `auth.clientId` | Azure AD application client ID | ✅ |
-| `auth.tenantId` | Azure AD tenant ID | ✅ |
-| `auth.redirectUri` | Authentication callback URL | Optional |
-
-### Optional Settings
-
-| Setting | Description | Default |
-|---------|-------------|---------|
-| `requiresAuth` | Auto-authenticate on initialization | `false` |
-| `version` | Force specific MSAL version | `Latest` |
-
-### Environment Variables
-
-```bash
-# Required
-AZURE_CLIENT_ID=your-client-id
-AZURE_TENANT_ID=your-tenant-id
-
-# Optional
-AZURE_REDIRECT_URI=https://your-app.com/callback
+```ts
+const result = await modules.auth.login({
+  request: { scopes: ['User.Read'] },
+  behavior: 'popup',
+});
 ```
 
-## Operational telemetry
+### Handle redirect completion
 
-When the telemetry module is available, the provider records safe terminal outcomes as
-`fusion.msal.<operation>.duration` metrics: `acquire-token`, `login`, `logout`,
-`handle-redirect` and `exchange-auth-code`. Outcomes are `success`, `failure` or
-`cancelled`; MSAL's `user_cancelled` error and a suppressed acquisition in MSAL's hidden
-iframe are cancellations. A failure adds one sanitized `.failure` exception, and a failed
-silent login before the interactive fallback adds a `fusion.msal.silent-login-fallback`
-warning. Tokens, scopes, accounts, usernames, login hints, auth codes and original errors
-are never recorded. Return values and thrown errors are unchanged. Token acquisition for a
-telemetry export request, marked with `markTelemetryExportRequest`, is not recorded, so an
-exporter using an authenticated Fusion HTTP client does not generate records to export.
+The module processes pending redirect state during provider initialization. `handleRedirect()` is also available on `IMsalProvider` for applications that explicitly manage that step.
 
-These records replace the legacy `module-msal.acquireToken` measurement and the
-`acquireToken-failed`, `logout.failed`, `handleRedirect.failed`,
-`initialize.auth-code-exchange-failed` and `login.silent-failed` exceptions. Remaining
-legacy `module-msal.*` events no longer include `username`, requested or default `scopes`,
-or the logout `redirectUri`, and `canLoginSilently` is a boolean.
+## Public entry points
 
-## Testing
+| Import path | Main exports | Use |
+|---|---|---|
+| `@equinor/fusion-framework-module-msal` | `enableMSAL`, `configureMsal`, `module`, `MsalClient`, `IMsalProvider`, `IMsalClient`, `MsalModuleVersion`, `AccountInfo`, `AuthenticationResult` | Browser auth setup and provider APIs |
+| `@equinor/fusion-framework-module-msal/v4` | `createProxyProvider` and v4 compatibility types | Proxy a v5 implementation for v4-compatible callers |
+| `@equinor/fusion-framework-module-msal/mock` | `enableMsalMock`, `MsalMockClient`, `MsalMockConfigurator`, `createMsalMockClient`, `createMockToken`, `decodeJwtSegment` | Deterministic authentication tests |
 
-Import from `@equinor/fusion-framework-module-msal/mock` to authenticate in-process instead of against Entra ID. The real configurator, provider and schema validation still run — only the client that would contact Entra ID is substituted.
+See [API reference](./docs/api-reference.md) for the builder and provider surface.
 
-```typescript
-import { enableMsalMock } from '@equinor/fusion-framework-module-msal/mock';
+> [!NOTE]
+> **For experts:** The module registers as `auth`. Child module scopes can reuse a compatible parent provider; explicitly configure a local provider only when you intend to replace that inherited authentication context.
 
-enableMsalMock(configurator);
-```
+## FAQ
 
-A user named `Test User` is signed in, and tokens are real JWTs minted in-process with a fixed issue time, so they are identical across runs and machines.
+### Should I enable MSAL in every application scope?
 
-The entry point has **no test-runner dependency**, and ships no mocking API of its own — spying on a call is your test runner's job.
+Usually not. A child scope may inherit the host's provider. Add local MSAL configuration only when the child intentionally owns a separate authentication provider.
 
-See [Testing](./docs/testing.md) for choosing the signed-in user, signed-out behaviour and runner guidance, or [`@equinor/fusion-framework/mock`](../../framework/docs/testing.md) to mock every framework boundary at once.
+### What should happen when silent token acquisition needs interaction?
 
-## Module Hoisting
+Handle the failure at the application boundary and call `login` with an interactive behavior when appropriate. Do not assume a token is always returned; `acquireAccessToken` can resolve to `undefined`.
 
-The module implements a hoisting pattern where the authentication provider is created once at the root level and shared across all sub-modules. This ensures consistent authentication state throughout your application while maintaining security and performance.
+### Does this package handle API authorization?
 
-> [!IMPORTANT]
-> **Configure the auth module only in the root Fusion Framework instance** - Sub-instances will automatically inherit the authentication configuration from the parent.
+No. It obtains tokens for requested scopes. The protected API must validate tokens and enforce authorization.
 
-## Additional Resources
+### How do I test without contacting Entra ID?
 
-### Official Documentation
-- 🔐 [Azure AD App Registration Guide](https://docs.microsoft.com/en-us/azure/active-directory/develop/quickstart-register-app)
-- 📚 [MSAL Browser Documentation](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-browser)
-- 🏗️ [Fusion Framework Documentation](https://github.com/equinor/fusion-framework)
-- 🌐 [Microsoft Identity Platform Overview](https://docs.microsoft.com/en-us/azure/active-directory/develop/)
+Import test helpers from `/mock`. The mock keeps the production module/provider path while substituting the external identity client.
 
-### Learning Resources
-- 📖 [MSAL Cookbook Examples](https://github.com/equinor/fusion-framework/tree/main/cookbooks/app-react-msal)
-- 🎯 [OAuth 2.0 Scopes Explained](https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-permissions-and-consent)
-- 🛠️ [MSAL Troubleshooting Guide](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-browser/docs/errors.md)
-- 📖 [Azure AD API Permissions Guide](https://docs.microsoft.com/en-us/azure/active-directory/develop/scenario-protected-web-api-app-registration)
+### What does `/v4` change?
 
-### Support
-- 💬 For questions: [Fusion Framework Discussions](https://github.com/equinor/fusion-framework/discussions)
-- 🐛 Report bugs: [Fusion Framework Issues](https://github.com/equinor/fusion-framework/issues)
-- 📧 Contact: Equinor Fusion Framework Team
+It is the explicit native-v4 compatibility entry point. The root entry point includes the framework module and compatibility surfaces; consult the migration guide before changing imports.
+
+## Further reading
+
+- [Configuration and provider API](./docs/api-reference.md)
+- [Backend-issued authorization-code flow](./docs/auth-code-flow.md)
+- [Testing with the mock entry point](./docs/testing.md)
+- [Version management](./docs/version-management.md)
+- [Migration from MSAL v2 to v4](./docs/migration-v2-to-v4.md)
+- [Troubleshooting](./docs/troubleshooting.md)
+- [Operational telemetry and privacy](./docs/telemetry.md)

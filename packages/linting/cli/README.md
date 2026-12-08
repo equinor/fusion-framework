@@ -5,6 +5,13 @@ lint rules used by the VS Code extension against TypeScript source files from th
 or CI. No project config is required: `fusion-lint` ships with `recommendedRules` and
 `recommendedConfig` from `@equinor/fusion-framework-lint-config` baked in.
 
+Use it for terminal/CI linting alongside, not instead of, TypeScript type-checking and formatting.
+
+```mermaid
+flowchart LR
+    A["Files and config"] --> B["fusion-lint"] --> C["LintEngine"] --> D["Reporter"]
+```
+
 ## When to use this package
 
 - You want lint diagnostics in a terminal, pre-commit hook, or CI pipeline without an editor.
@@ -35,6 +42,9 @@ fusion-lint "src/**/*.{ts,tsx}"
 
 `fusion-lint` is shorthand for `fusion-lint lint` — `lint` is the default command, so the
 sub-command name can be omitted.
+
+> [!TIP]
+> **For newcomers:** `pnpm exec fusion-lint src` uses bundled recommended rules; no config is required.
 
 ## Commands
 
@@ -91,8 +101,9 @@ fusion-lint changed --staged
 fusion-lint changed --against origin/main
 ```
 
-`changed` only considers `.ts`/`.tsx`/`.mts`/`.cts` files and always excludes files git
-itself ignores (`git ls-files --exclude-standard`), so it has no `--skip-gitignore` flag.
+`changed` only considers `.ts`/`.tsx`/`.mts`/`.cts` files. Its default mode includes untracked
+files that Git does not ignore; staged and `--against` modes use the corresponding Git diff.
+It has no `--skip-gitignore` flag.
 
 ## Rule configuration
 
@@ -108,7 +119,7 @@ one is found. Severity resolution, lowest to highest precedence:
 3. `--rule <id>=<severity>` overrides, which always win
 
 ```bash
-fusion-lint src --rule require-intent-comment=error --rule require-tsdoc=off
+fusion-lint src --rule require-intent-comment/flow=error --rule require-tsdoc=off
 ```
 
 See [`@equinor/fusion-framework-lint-config`](../config/) for the supported config file
@@ -176,7 +187,7 @@ import { LintEngine, recommendedRules, recommendedConfig } from '@equinor/fusion
 
 const engine = new LintEngine(recommendedRules, {
   ...recommendedConfig,
-  'require-intent-comment': 'error',
+  'require-intent-comment/flow': 'error',
 });
 
 const diagnostics = engine.lint(source, filePath);
@@ -184,4 +195,26 @@ const diagnostics = engine.lint(source, filePath);
 
 `Diagnostic`, `Rule`, `Severity`, and `LintConfig` types, plus the `formatAnnotations` /
 `formatPretty` / `formatSummary` formatters, are also exported for reuse.
+
+> [!NOTE]
+> **For experts:** Config discovery stops at the repository root; explicit `--rule` flags win.
+
+## FAQ
+
+### Does the CLI lint JavaScript or declaration files?
+
+It accepts `.ts`, `.tsx`, `.mts`, and `.cts` files. `.d.ts` files and `node_modules` are skipped.
+
+### How do I lint staged files only?
+
+Run `fusion-lint changed --staged` for staged TypeScript files; default `changed` also includes untracked, non-ignored files.
+
+### How does the CLI find `fusion-lint.config.*`?
+
+It walks upward from the current directory to the directory containing `.git`; `--rule` overrides
+apply last.
+
+## Further reading
+
+- [Config file formats and presets](../config/README.md) · [Built-in rule catalogue](../rules/README.md)
 

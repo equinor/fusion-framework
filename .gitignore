@@ -109,8 +109,9 @@ packages/linting/cli/bin/fusion-lint
 # https://nextjs.org/blog/next-9-1#public-directory-support
 # public
 
-# vuepress build output
-.vuepress/dist
+# Astro docs site build output and generated types
+site/.astro/
+site/dist/
 
 # Serverless directories
 .serverless/

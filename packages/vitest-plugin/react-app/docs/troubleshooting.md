@@ -48,10 +48,10 @@ If this test fails, fix project or app-file resolution before adding module-spec
 
 ## Keep tests offline
 
-Fusion mocks replace known external boundaries, but an HTTP middleware is an ordered chain.
-Returning `next(uri, init)` delegates to the next middleware and eventually `fetch`. A test
-that must never use the network should register middleware for every expected request and
-fail deliberately on unexpected requests.
+> [!WARNING]
+> Fusion HTTP middleware is an ordered chain: returning `next(uri, init)` delegates to the next
+> middleware and eventually `fetch`. Register middleware for every expected request and fail
+> deliberately on unexpected requests when a test must stay offline.
 
 Use `createOpenApiMockMiddleware` from
 `@equinor/fusion-framework-module-http/mock` when an OpenAPI document describes many routes.

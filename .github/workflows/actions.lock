@@ -41,6 +41,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'azure/login@v3.1.0'
         - 'changesets/action@v2.1.2'
+    '.github/workflows/releases-feed.yml': []
     '.github/workflows/visual-checks.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'

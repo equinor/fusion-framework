@@ -1,6 +1,7 @@
 # @equinor/fusion-openapi-mock
 
-Fakes OpenAPI 3 responses straight from a spec document, so testing an API-shaped client needs no hand-written mock data until a specific edge case needs one.
+`@equinor/fusion-openapi-mock` generates OpenAPI-shaped test responses from a spec. Use the
+mock-server package for HTTP and enforce production authorization in the real service.
 
 ## When to use this package
 
@@ -8,10 +9,16 @@ Fakes OpenAPI 3 responses straight from a spec document, so testing an API-shape
 - You want most operations faked automatically, but a handful overridden for specific test scenarios (a `404`, a particular id, a boundary value).
 - You want to wire generated mocks into an HTTP mock router (e.g. `@equinor/fusion-framework-module-http`'s `mock` entry point), `openapi-backend`, Express, or a hand-rolled server — this package has no opinion on any of them.
 
+```mermaid
+flowchart LR
+    A["OpenAPI document"] --> B["Match request"] --> C["Mock response"]
+    D["Schema, seed, fields, overrides"] --> C
+```
+
 ## Installation
 
 ```bash
-pnpm add @equinor/fusion-openapi-mock
+pnpm add -D @equinor/fusion-openapi-mock
 ```
 
 ## Quick start
@@ -37,6 +44,9 @@ import openapi from './openapi.json' with { type: 'json' };
 
 const mock = createOpenApiMock(openapi);
 ```
+
+> [!TIP]
+> **For newcomers:** Start with `createOpenApiMock()`; override only specific test cases.
 
 ## Key concepts
 
@@ -165,6 +175,11 @@ export default {
 
 ## API reference
 
+| Import path | Purpose |
+|---|---|
+| `@equinor/fusion-openapi-mock` | Browser-safe mock generation, schema helpers, fetch helper, and types. |
+| `@equinor/fusion-openapi-mock/node` | Node-only `loadFakerMap()` and `LoadFakerMapOptions` for sidecars on disk. |
+
 | Export                  | Description |
 | ------------------------ | ----------- |
 | `createOpenApiMock(document, options?)` | Builds an `OpenApiMock` for one parsed OpenAPI document. `options.seed` makes faked output repeatable, `options.fields` applies a `FieldFakerMap`. |
@@ -182,3 +197,24 @@ export default {
 - Operations without an `operationId` are not routable or overridable — they're skipped entirely, since there's nothing to key an override on.
 - A path parameter (`{petId}`) always matches exactly one path segment, matching OpenAPI's own path templating.
 - A schema that (indirectly) references itself would recurse forever when faked; the second time one `$ref` is seen along a branch, `dereferenceSchema` substitutes an empty (permissive) schema instead.
+
+> [!NOTE]
+> **For experts:** Root is browser-safe; filesystem sidecars belong on `/node`.
+
+## FAQ
+
+### Does this package start an HTTP server?
+
+No. `resolve()` matches in-process; use [`@equinor/fusion-openapi-mock-server`](../openapi-mock-server/README.md) for HTTP.
+
+### How do I return a particular response for one operation?
+
+Set `overrides[operationId]` at construction or call `mock.register()` later; the operation needs an `operationId`.
+
+### Can browser tests load a TypeScript faker sidecar from disk?
+
+No. `loadFakerMap()` is Node-only; import the sidecar directly in browser tests and pass its map to the root entry.
+
+## Further reading
+
+- [HTTP server getting started](../openapi-mock-server/docs/getting-started.md) · [Playwright setup and egress guidance](../openapi-mock-server/docs/testing-with-playwright.md)

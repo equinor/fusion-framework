@@ -2,7 +2,8 @@
 
 The bookmark module allows applications to save and restore application state.
 
-> **Important:** Import `enableBookmark` from the app-level package, not from
+> [!IMPORTANT]
+> Import `enableBookmark` from the app-level package, not from
 > `@equinor/fusion-framework-module-bookmark` directly.
 
 ```ts

@@ -43,9 +43,11 @@ test('renders the app', async ({ render }) => {
 ```
 
 The `/test` entry point resolves the app's manifest, `app.config.ts`, and module configurator
-through the registered Vite plugin. Always await `render`, `renderHook`,
-`renderAppComponent`, and `renderAppHook`; Fusion module initialization completes before the
-first render.
+through the registered Vite plugin.
+
+> [!IMPORTANT]
+> Always await `render`, `renderHook`, `renderAppComponent`, and `renderAppHook` before querying
+> the page; Fusion module initialization completes asynchronously.
 
 ## Run
 
@@ -57,10 +59,14 @@ pnpm exec vitest run
 The first command watches for changes. The second performs one run for CI. A successful run
 reports one passing test and requires no portal, credentials, or backend service.
 
+> [!TIP]
+> **For newcomers:** Use `pnpm exec vitest run` for a one-off run; plain `pnpm exec vitest` stays
+> in watch mode.
+
 ## Next steps
 
 - [Configure the test project and app-file resolution](configuration.md)
 - [Resolve common setup, browser, and network failures](troubleshooting.md)
 - [Seed Fusion module dependencies](module-mocks.md)
 - [Choose between app, framework, module, and HTTP test layers](../../../framework/docs/testing-choosing-a-layer.md)
-- [Seed authentication, context, service discovery, and HTTP](../README.md#overview)
+- [Seed authentication, context, service discovery, and HTTP](module-mocks.md)

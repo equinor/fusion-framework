@@ -1,0 +1,110 @@
+name: 📣 Update Release Notes Feed
+
+on:
+  discussion:
+    types: [created, edited, deleted, category_changed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  discussions: read
+
+concurrency:
+  group: releases-feed
+  cancel-in-progress: true
+
+jobs:
+  publish-feed:
+    # Run on manual dispatch, Releases category changes, or category moves (in or out of Releases).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.action == 'category_changed' ||
+      github.event.discussion.category.slug == 'releases'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch latest Releases discussions and push releases-feed branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          OWNER="${REPO%%/*}"
+          NAME="${REPO##*/}"
+
+          CATEGORY_ID=$(gh api graphql \
+            -f owner="$OWNER" \
+            -f name="$NAME" \
+            -f query='query($owner: String!, $name: String!) {
+              repository(owner: $owner, name: $name) {
+                discussionCategory(slug: "releases") { id }
+              }
+            }' \
+            --jq '.data.repository.discussionCategory.id // empty')
+
+          if [ -z "$CATEGORY_ID" ]; then
+            echo "Discussion category 'releases' not found in ${REPO}" >&2
+            exit 1
+          fi
+
+          WORK_DIR=$(mktemp -d)
+          trap 'rm -rf "$WORK_DIR"' EXIT
+
+          gh api graphql \
+            -f owner="$OWNER" \
+            -f name="$NAME" \
+            -f categoryId="$CATEGORY_ID" \
+            -f query='query($owner: String!, $name: String!, $categoryId: ID!) {
+              repository(owner: $owner, name: $name) {
+                discussions(first: 6, categoryId: $categoryId, orderBy: { field: CREATED_AT, direction: DESC }) {
+                  nodes {
+                    number
+                    title
+                    url
+                    createdAt
+                    bodyText
+                    author { login }
+                  }
+                }
+              }
+            }' | node -e '
+              const fs = require("node:fs");
+              const raw = JSON.parse(fs.readFileSync(0, "utf8"));
+              const nodes = raw?.data?.repository?.discussions?.nodes ?? [];
+              const summarize = (text) => {
+                const lines = String(text ?? "")
+                  .split(/\r?\n/)
+                  .map((line) => line.trim())
+                  .filter((line) => line && !/^🤖\s*Drafted with\b/i.test(line));
+                const compact = lines
+                  .join(" ")
+                  .replace(/\s+/g, " ")
+                  .replace(/^TL;DR:\s*/i, "")
+                  .trim();
+                const chars = [...compact];
+                if (chars.length <= 200) return compact;
+                return `${chars.slice(0, 197).join("").trimEnd()}…`;
+              };
+              const feed = {
+                generatedAt: new Date().toISOString(),
+                categoryUrl: `https://github.com/${process.env.REPO}/discussions/categories/releases`,
+                items: nodes.map((d) => ({
+                  number: d.number,
+                  title: d.title,
+                  url: d.url,
+                  publishedAt: d.createdAt,
+                  excerpt: summarize(d.bodyText),
+                  author: d.author?.login ?? null,
+                })),
+              };
+              fs.writeFileSync(process.argv[1], `${JSON.stringify(feed, null, 2)}\n`);
+            ' "$WORK_DIR/releases.json"
+
+          cd "$WORK_DIR"
+          git init --initial-branch=releases-feed
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releases.json
+          git commit -m "chore(docs): update releases feed"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git push --force origin HEAD:refs/heads/releases-feed

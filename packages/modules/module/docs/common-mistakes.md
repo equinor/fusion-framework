@@ -66,6 +66,10 @@ initialize: async ({ requireInstance }) => {
 
 **Why it breaks:** A waits for B. B waits for A. Both promises hang forever — a classic deadlock. The framework does not detect or break cycles.
 
+> [!WARNING]
+> Circular `requireInstance` calls deadlock initialization. Move one side of the
+> wiring to `postInitialize`.
+
 **Correct:** Break the cycle by moving one direction of the wiring to `postInitialize`. By that point, both providers exist:
 
 ```typescript

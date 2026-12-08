@@ -4,6 +4,10 @@ Prefix filtering, batching, and sync tuning tips for `@equinor/fusion-framework-
 
 ## Optimization Tips
 
+> [!TIP]
+> **For newcomers:** Filter by key prefix before loading a large collection; add
+> `limit` and `skip` when you only need a page.
+
 1. **Use prefix filtering** for large datasets:
    ```typescript
    // Good: Filter by prefix for better performance

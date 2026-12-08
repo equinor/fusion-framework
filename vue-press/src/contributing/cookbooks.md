@@ -1,1 +1,0 @@
-<!-- @include: ../../../contributing/cookbooks.md -->

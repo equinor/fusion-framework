@@ -2,6 +2,13 @@
 
 This guide covers migrating an app that uses `react-router` directly to the Fusion Framework router integration.
 
+```mermaid
+flowchart TD
+    Existing["Existing React Router routes"] --> Fusion["Fusion navigation and Router"]
+    Fusion --> Context["Fusion modules in loaders and components"]
+    Fusion --> DSL["Optional file-route DSL and Vite transform"]
+```
+
 ## Why migrate?
 
 The Fusion router wraps React Router v7 and adds:
@@ -10,6 +17,9 @@ The Fusion router wraps React Router v7 and adds:
 - Typed `fusion` context injected into every loader, action, and component — no prop drilling or extra React contexts.
 - A file-style route DSL (`layout`, `index`, `route`, `prefix`) that replaces hand-built `RouteObject` trees.
 - Route schema generation for portals, manifests, and documentation tooling.
+
+> [!TIP]
+> **For newcomers:** You can migrate incrementally: switch to Fusion's `<Router>` and imports first, then replace existing `RouteObject[]` definitions with the DSL if useful.
 
 ## Step 1 — Replace the router setup
 
@@ -129,6 +139,9 @@ import { useNavigate, useParams, useLocation } from '@equinor/fusion-framework-r
 ## Step 6 — Remove `react-router` from your dependencies
 
 Once all imports are updated, remove `react-router` from your `package.json`. It is bundled as a direct dependency of `@equinor/fusion-framework-react-router` and will always be present — adding it separately risks bundling two copies of the router.
+
+> [!WARNING]
+> Keep a single router package instance in the app. A separate direct `react-router` dependency can bundle a second copy and break router context.
 
 ```bash
 pnpm remove react-router

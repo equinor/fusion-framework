@@ -2,6 +2,13 @@
 
 Access framework-level (portal/host) context and services from within your app.
 
+```mermaid
+flowchart TD
+    Host["Portal framework provider"] --> App["Fusion React application"]
+    App --> Hook["useFramework or framework hooks"]
+    Hook --> Services["Host-scoped modules and services"]
+```
+
 **Import:**
 
 ```ts

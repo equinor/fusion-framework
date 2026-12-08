@@ -1,224 +1,124 @@
-# @equinor/fusion-framework-module
+# `@equinor/fusion-framework-module`
 
-Core module system for Fusion Framework. This package defines the contracts, base classes, and orchestration logic that every Fusion Framework module relies on.
+`@equinor/fusion-framework-module` provides the module contracts and lifecycle orchestrator used by Fusion Framework. Use it to author modules or compose a module set; ordinary application code usually consumes a host package such as `@equinor/fusion-framework-react` instead.
 
-Use this package when you are **authoring a new module** or need to understand how the module lifecycle works. Application developers typically consume modules through higher-level packages such as `@equinor/fusion-framework-react`.
+## Architecture and lifecycle
 
-## Key Concepts
+```mermaid
+flowchart LR
+  A["Register modules and callbacks"] --> B["Configure"]
+  B --> C["Post-configure"]
+  C --> D["Initialize modules"]
+  D --> E["Post-initialize"]
+  E --> F["Run plugins"]
+  F --> G["Use module providers"]
+  G --> H["Dispose providers and plugin resources"]
+```
 
-### Module
+The configurator owns composition and lifecycle ordering. A module descriptor owns its configuration builder and provider creation; providers own runtime resources and should release them from `dispose`.
 
-A `Module` is a plain object that declares a name, an optional configuration factory, an `initialize` method, and optional lifecycle hooks (`postConfigure`, `postInitialize`, `dispose`). Modules are the building blocks of a Fusion application.
-
-### ModulesConfigurator
-
-`ModulesConfigurator` orchestrates the full module lifecycle:
-
-1. **Configure** – each module's `configure()` factory creates a config builder; registered callbacks mutate it; `postConfigure()` hooks run.
-2. **Initialize** – modules are initialized concurrently; cross-module dependencies are resolved through `requireInstance()`.
-3. **Post-initialize** – `postInitialize()` hooks and `onInitialized` callbacks run.
-4. **Plugins** – registered plugins connect host-level side effects after every module is ready.
-
-The result is a sealed `ModulesInstance` whose property names match the module keys and whose values are the initialized providers.
-
-### BaseConfigBuilder
-
-An abstract class for building module configuration declaratively. Subclasses expose typed setter methods (e.g. `setBaseUrl`) that register callbacks. During initialization the framework collects all registered callbacks, resolves them, and merges the results into a single configuration object.
-
-### BaseModuleProvider
-
-Abstract base class for module providers (the runtime instances returned by `initialize()`). It manages a `Subscription` container for automatic teardown and exposes a `SemanticVersion` for compatibility checks.
-
-## Documentation
-
-| Topic | Description |
-|---|---|
-| [Concepts](./docs/concepts.md) | Module system overview, roles, and mental model |
-| [Lifecycle](./docs/lifecycle.md) | Configure → initialize → post-initialize → dispose phase sequence |
-| [Configuration](./docs/configuration.md) | How to register modules and use `addConfig` / `configure` |
-| [Cross-Module Dependencies](./docs/cross-module-deps.md) | `requireInstance` pattern for inter-module dependencies |
-| [Plugins](./docs/plugins.md) | `registerPlugin`, `createPlugin`, plugin teardown, and host-level side effects |
-| [Events](./docs/events.md) | `event$` observable and event naming conventions |
-| [Authoring Modules](./docs/authoring-modules.md) | Step-by-step guide for creating a custom module |
-| [Common Mistakes](./docs/common-mistakes.md) | FAQ-style pitfalls and how to avoid them |
-
-## Installation
+## Install
 
 ```sh
 pnpm add @equinor/fusion-framework-module
 ```
 
-## Quick Start — Defining a Module
+## Define and initialize a module
 
-```typescript
+This minimal module has no configuration phase. `ModulesConfigurator.initialize()` returns a modules object keyed by each module's `name`.
+
+```ts
 import {
+  ModulesConfigurator,
   type Module,
-  BaseConfigBuilder,
-  type ConfigBuilderCallback,
 } from '@equinor/fusion-framework-module';
-import { BaseModuleProvider } from '@equinor/fusion-framework-module/provider';
 
-// 1. Define the configuration shape
-interface GreeterConfig {
-  greeting: string;
-}
+type Greeter = { greet(name: string): string };
 
-// 2. Create a config builder
-class GreeterConfigurator extends BaseConfigBuilder<GreeterConfig> {
-  setGreeting(cb: ConfigBuilderCallback<string>) {
-    this._set('greeting', cb);
-  }
-}
-
-// 3. Create a provider
-class GreeterProvider extends BaseModuleProvider<GreeterConfig> {
-  #config: GreeterConfig;
-
-  greet(name: string): string {
-    return `${this.#config.greeting}, ${name}!`;
-  }
-
-  constructor(args: { version: string; config: GreeterConfig }) {
-    super(args);
-    this.#config = args.config;
-  }
-}
-
-// 4. Define the module
-export const greeterModule: Module<'greeter', GreeterProvider, GreeterConfigurator> = {
+const greeterModule = {
   name: 'greeter',
-  configure: () => new GreeterConfigurator(),
-  initialize: async ({ config }) => {
-    const resolved = await config.createConfigAsync({
-      config: {},
-      hasModule: () => false,
-      requireInstance: () => Promise.reject('no modules'),
-    });
-    return new GreeterProvider({ version: '1.0.0', config: resolved });
-  },
-};
-```
-
-## Exports
-
-### Main Entry Point (`@equinor/fusion-framework-module`)
-
-| Export | Kind | Description |
-|---|---|---|
-| `Module` | type | Interface describing a module's structure and lifecycle hooks |
-| `ModulesConfigurator` | class | Orchestrates configure → initialize → plugin → dispose for a set of modules |
-| `IModulesConfigurator` | interface | Public contract for the modules configurator |
-| `IModuleConfigurator` | interface | Descriptor for registering a single module with lifecycle hooks |
-| `BaseConfigBuilder` | class | Abstract config builder with dot-path targeting and observable pipelines |
-| `ConfigBuilderCallback` | type | Callback signature used by config builder setters |
-| `ConfigBuilderCallbackArgs` | type | Arguments passed to config builder callbacks |
-| `ModuleConfigBuilder` | class | *Deprecated* – use `BaseConfigBuilder` instead |
-| `initializeModules` | function | Convenience wrapper around `configurator.initialize()` |
-| `SemanticVersion` | class | Extended `SemVer` with a `satisfies()` method |
-| `ModuleConsoleLogger` | class | Styled console logger with module-name formatting |
-| `IModuleConsoleLogger` | interface | Logger interface with `formatModuleName` |
-| `DotPath`, `DotPathType`, `DotPathUnion` | types | Recursive dot-notation path utilities |
-
-### Configurator Sub-path (`@equinor/fusion-framework-module/configurator`)
-
-| Export | Kind | Description |
-|---|---|---|
-| `ModuleConfiguratorEventBaseName` | const | Shared `ModuleConfigurator` base segment for configurator lifecycle event names |
-| `ModuleConfiguratorEventName` | object | Map of `ModuleConfigurator.{name}.{state}` event names for filtering `event$` without hard-coded strings |
-
-### Plugins Sub-path (`@equinor/fusion-framework-module/plugins`)
-
-| Export | Kind | Description |
-|---|---|---|
-| `createPlugin` | function | Creates a named plugin callback for stable lifecycle diagnostics |
-| `FrameworkPluginArgs` | type | Arguments passed to inline plugin callbacks: initialized modules and optional ref |
-| `FrameworkPluginCallback` | type | Callback accepted by `IModulesConfigurator.registerPlugin` |
-| `FrameworkPluginTeardown` | type | Cleanup callback or disposable object returned by a plugin |
-| `FrameworkPluginRegistration` | type | Plugin return type: teardown or `undefined` |
-| `FrameworkPlugin` | interface | Named plugin callback returned by `createPlugin` |
-| `FrameworkPluginInitializer` | type | Developer-facing callback signature used by `createPlugin` |
-
-### Provider Sub-path (`@equinor/fusion-framework-module/provider`)
-
-| Export | Kind | Description |
-|---|---|---|
-| `IModuleProvider` | interface | Contract every module provider must satisfy |
-| `BaseModuleProvider` | class | Abstract base with version, subscription management, and dispose |
-| `BaseModuleProviderCtorArgs` | type | Constructor arguments for `BaseModuleProvider` |
-
-## Module Lifecycle
-
-```
-┌─────────────────────────────────────────────────────┐
-│                  ModulesConfigurator                 │
-├──────────┬──────────────────────────┬────────────────┤
-│ Phase    │ Module Hook              │ Consumer Hook  │
-├──────────┼──────────────────────────┼────────────────┤
-│ Configure│ module.configure()       │ addConfig()    │
-│          │ module.postConfigure()   │ onConfigured() │
-├──────────┼──────────────────────────┼────────────────┤
-│ Init     │ module.initialize()      │                │
-│          │ module.postInitialize()  │ onInitialized()│
-├──────────┼──────────────────────────┼────────────────┤
-│ Plugin   │                          │ registerPlugin │
-├──────────┼──────────────────────────┼────────────────┤
-│ Dispose  │ module.dispose()         │ instance.      │
-│          │                          │  dispose()     │
-└──────────┴──────────────────────────┴────────────────┘
-```
-
-### Cross-module dependencies with requireInstance
-
-Modules initialize concurrently. Use `requireInstance(name, timeout?)` inside `initialize` to wait for a dependency:
-
-```typescript
-initialize: async ({ config, requireInstance, hasModule }) => {
-  // Wait for the event module (with optional timeout in ms)
-  const event = await requireInstance('event', 5000);
-  return new MyProvider(config, event);
-},
-```
-
-`requireInstance` returns a promise that resolves when the requested module finishes initializing. If the module is not registered, the promise rejects.
-
-### postInitialize and the full modules map
-
-`postInitialize` runs after **all** modules are initialized. It receives the full `modules` map, making it the right place for cross-module wiring that depends on every module being ready:
-
-```typescript
-postInitialize: async ({ instance, modules }) => {
-  // All modules are available here
-  modules.event.addEventListener('onContextChanged', (e) => {
-    instance.handleContextChange(e.detail);
-  });
-},
-```
-
-`configure` and `initialize` are the two required hooks. `postConfigure`, `postInitialize`, and `dispose` are optional.
-
-### Plugins and host-level side effects
-
-Use `registerPlugin` for application-owned wiring that needs the complete module instance before render. Plugins run after `postInitialize` and `onInitialized`, but before `initialize()` resolves. Return a teardown callback to clean up subscriptions, global listeners, timers, or telemetry bindings during dispose.
-
-```typescript
-import { createPlugin } from '@equinor/fusion-framework-module/plugins';
-
-const contextTelemetryPlugin = createPlugin<[typeof eventModule, typeof telemetryModule]>(
-  'contextTelemetry',
-  (modules) => modules.event.addEventListener('context:changed', (event) => {
-    modules.telemetry.track('context.changed', event.detail);
+  initialize: () => ({
+    greet: (name: string) => `Hello, ${name}!`,
   }),
-);
+} satisfies Module<'greeter', Greeter, void>;
 
-configurator.registerPlugin(contextTelemetryPlugin);
+const configurator = new ModulesConfigurator<[typeof greeterModule]>([greeterModule]);
+const modules = await configurator.initialize();
+modules.greeter.greet('Ada');
 ```
 
-See [Plugins](./docs/plugins.md) for teardown rules, failure behavior, and API reference.
+> [!TIP]
+> **For newcomers:** A module is a named descriptor. Its `initialize` hook creates the runtime provider that appears under the same name in the initialized modules map.
 
-Events are emitted on `configurator.event$` throughout the lifecycle for telemetry and debugging.
+## Module composition patterns
 
-## Related Packages
+### Configure a module
 
-- `@equinor/fusion-framework-react` – React bindings and hooks for consuming modules
-- `@equinor/fusion-framework-module-http` – HTTP client module built on this system
-- `@equinor/fusion-framework-module-service-discovery` – Service discovery module
+`addConfig({ module, configure })` registers a callback against that module's descriptor. The descriptor's `configure` factory creates its typed builder; the callback uses that module's public setters. Setter names belong to the module being configured, not this core package.
+
+### Declare and wait for dependencies
+
+Initialization may run concurrently. Inside `initialize`, use `hasModule` to test for an optional module and `requireInstance(name, timeout?)` to await a registered dependency. A missing required module rejects the promise.
+
+```ts
+initialize: async ({ requireInstance, hasModule }) => {
+  const http = await requireInstance('http');
+  const telemetry = hasModule('telemetry')
+    ? await requireInstance('telemetry')
+    : undefined;
+  return new MyProvider(http, telemetry);
+},
+```
+
+Use `postInitialize` when wiring needs every initialized provider; its `modules` argument is the complete module map. `registerPlugin` is for host-level side effects after module initialization. Return a teardown callback or disposable object from a plugin so the configurator can clean it up.
+
+### Provider resources
+
+Extend `BaseModuleProvider` when a provider needs package-version handling and subscription teardown. Import it from `@equinor/fusion-framework-module/provider`. Register subscriptions and other teardown logic using the protected `_addTeardown` method; the framework calls `dispose()` as part of module disposal.
+
+## Public entry points
+
+| Import path | Main exports | Use |
+|---|---|---|
+| `@equinor/fusion-framework-module` | `Module`, `ModulesConfigurator`, `BaseConfigBuilder`, `ConfigBuilderCallback`, `initializeModules`, `SemanticVersion`, `ModuleConfigBuilder` | Module contracts and common configuration/lifecycle APIs |
+| `@equinor/fusion-framework-module/provider` | `IModuleProvider`, `BaseModuleProvider`, `BaseModuleProviderCtorArgs` | Provider contract and base implementation |
+| `@equinor/fusion-framework-module/configurator` | `ModulesConfigurator`, configurator interfaces, `RequiredModuleTimeoutError`, `createPlugin`, plugin and lifecycle event types | Advanced composition and lifecycle events |
+| `@equinor/fusion-framework-module/plugins` | `createPlugin`, `FrameworkPlugin` and related plugin types | Typed plugin callbacks and teardown |
+
+`ModuleConfigBuilder` is retained for compatibility; prefer `BaseConfigBuilder` for new module configurators.
+
+> [!NOTE]
+> **For experts:** `ModulesConfigurator` runs setup phases in order, initializes modules concurrently, and exposes `requireInstance` for dependencies. Use `postInitialize` or a plugin for wiring that needs the complete module map.
+
+## FAQ
+
+### Do modules initialize in registration order?
+
+No. Initialization is concurrent. Use `requireInstance` for a dependency rather than relying on array order.
+
+### Where should I connect two initialized providers?
+
+Use `postInitialize` when the module owns the relationship and needs the complete `modules` map. Use a registered plugin for host-owned wiring.
+
+### Who disposes providers and plugins?
+
+Dispose the initialized module set through its configurator. The configurator invokes module disposal hooks and plugin teardowns; module providers should release owned subscriptions and resources from `dispose`.
+
+### When should I use a subpath import?
+
+Use `/provider` for `BaseModuleProvider` and `/plugins` for plugin APIs. `/configurator` exposes advanced configurator APIs; most consumers can import from the root entry point.
+
+### How should lifecycle behavior be tested?
+
+Test a module through `ModulesConfigurator` and assert both the initialized provider behavior and teardown. For module-specific mocks, prefer the package's own `/mock` entry point when available.
+
+## Further reading
+
+- [Module concepts](./docs/concepts.md)
+- [Lifecycle phases](./docs/lifecycle.md)
+- [Configuration](./docs/configuration.md)
+- [Cross-module dependencies](./docs/cross-module-deps.md)
+- [Plugins and teardown](./docs/plugins.md)
+- [Module events](./docs/events.md)
+- [Authoring modules](./docs/authoring-modules.md)
+- [Common mistakes](./docs/common-mistakes.md)

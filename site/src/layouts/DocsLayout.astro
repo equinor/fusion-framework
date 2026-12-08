@@ -1,0 +1,212 @@
+---
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { MarkdownHeading } from 'astro';
+
+import SidebarTree from '../components/SidebarTree.astro';
+import { loadPackagesIndex, packageCategories } from '../lib/packages-index';
+import {
+  getBreadcrumbs,
+  getPrevNextLinks,
+  getSidebarForRoute,
+  type SidebarItem,
+} from '../lib/sidebar';
+import { withBase } from '../lib/site-base';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  currentRoute: string;
+  sourceRepoPath: string;
+  headings: readonly MarkdownHeading[];
+}
+
+const { title, description, currentRoute, sourceRepoPath, headings } = Astro.props;
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(__dirname, '../../..');
+const allPackages = loadPackagesIndex(repoRoot);
+const matchedPackage = allPackages.find((pkg) => pkg.docsRoute === currentRoute);
+
+let fallbackSidebar: readonly SidebarItem[] = [];
+if (currentRoute.startsWith('/packages/')) {
+  fallbackSidebar = [
+    { text: '← All Packages', link: '/build/' },
+    ...packageCategories
+      .map((cat) => ({
+        text: cat.label,
+        children: allPackages
+          .filter((pkg) => pkg.category === cat.id && pkg.docsRoute)
+          .map((pkg) => ({
+            text: pkg.name.replace(/^@equinor\/fusion-framework-?/, '') || 'framework',
+            link: pkg.docsRoute,
+            children:
+              pkg.subDocs.length > 0
+                ? [
+                    { text: 'Overview', link: pkg.docsRoute },
+                    ...pkg.subDocs.map((doc) => ({ text: doc.title, link: doc.route })),
+                  ]
+                : undefined,
+          })),
+      }))
+      .filter((group) => group.children.length > 0),
+  ];
+}
+
+const sidebarItems = getSidebarForRoute(currentRoute, fallbackSidebar);
+const breadcrumbs = getBreadcrumbs(currentRoute, fallbackSidebar);
+const { prev, next } = getPrevNextLinks(currentRoute, fallbackSidebar);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const hasMarkdownH1 = headings.some((h) => h.depth === 1);
+const editUrl = `https://github.com/equinor/fusion-framework/edit/main/${sourceRepoPath}`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  currentRoute={currentRoute}
+  showMenuButton={sidebarItems.length > 0}
+>
+  <div class="docs-shell">
+    <aside id="docs-sidebar" class="docs-sidebar" aria-label="Section navigation">
+      <div class="sidebar-sticky">
+        {sidebarItems.length > 0 && (
+          <SidebarTree items={sidebarItems} currentRoute={currentRoute} />
+        )}
+      </div>
+    </aside>
+
+    <main class="docs-main">
+      <div class="docs-content">
+        {breadcrumbs.length > 0 && (
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            {breadcrumbs.map((crumb, idx) => (
+              <>
+                {idx > 0 && <span class="breadcrumb-sep" aria-hidden="true">/</span>}
+                <a
+                  class="breadcrumb-link"
+                  href={withBase(crumb.link)}
+                  aria-current={crumb.link === currentRoute ? 'page' : undefined}
+                >
+                  {crumb.text}
+                </a>
+              </>
+            ))}
+          </nav>
+        )}
+
+        {!hasMarkdownH1 && (
+          <header class="doc-header">
+            <h1 class="doc-title">{title}</h1>
+            {description && <p class="doc-lede">{description}</p>}
+          </header>
+        )}
+
+        {matchedPackage && (
+          <div class="pkg-meta-bar" aria-label="Package links">
+            <div class="pkg-meta-id">
+              <code>{matchedPackage.name}</code>
+              {matchedPackage.version && (
+                <span class="pkg-meta-version">v{matchedPackage.version}</span>
+              )}
+            </div>
+            <div class="pkg-meta-links">
+              <a
+                href={matchedPackage.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Source <span aria-hidden="true">↗</span>
+              </a>
+              {matchedPackage.npmUrl && (
+                <a
+                  href={matchedPackage.npmUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  npm <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+
+        <article class="prose">
+          <slot />
+        </article>
+
+        <div class="page-meta">
+          <a class="edit-link" href={editUrl} target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            Edit this page on GitHub
+          </a>
+          <code class="source-path">{sourceRepoPath}</code>
+        </div>
+
+        {(prev || next) && (
+          <nav class="pager" aria-label="Page navigation">
+            {prev ? (
+              <a class="pager-item pager-prev" href={withBase(prev.link)} data-nav-prev>
+                <span class="pager-label">← Previous</span>
+                <span class="pager-title">{prev.text}</span>
+              </a>
+            ) : (
+              <div />
+            )}
+            {next && (
+              <a class="pager-item pager-next" href={withBase(next.link)} data-nav-next>
+                <span class="pager-label">Next →</span>
+                <span class="pager-title">{next.text}</span>
+              </a>
+            )}
+          </nav>
+        )}
+
+        <section class="giscus-wrap" aria-label="Comments">
+          <script
+            is:inline
+            src="https://giscus.app/client.js"
+            data-repo="equinor/fusion-framework"
+            data-repo-id="MDEwOlJlcG9zaXRvcnkzNzEyODUwMzk="
+            data-category="Documentation"
+            data-category-id="DIC_kwDOFiFcL84CSoOm"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="bottom"
+            data-theme="preferred_color_scheme"
+            data-lang="en"
+            data-loading="lazy"
+            crossorigin="anonymous"
+            async
+          ></script>
+        </section>
+      </div>
+    </main>
+
+    <aside class="docs-toc" aria-label="On this page">
+      {tocHeadings.length > 0 && (
+        <div class="toc-sticky">
+          <div class="toc-head">
+            <p class="toc-title">On this page</p>
+            <span class="toc-progress" id="toc-progress" aria-hidden="true">
+              01/{String(tocHeadings.length).padStart(2, '0')}
+            </span>
+          </div>
+          <ul class="toc-list">
+            {tocHeadings.map((heading) => (
+              <li class={`toc-depth-${heading.depth}`}>
+                <a class="toc-link" href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </aside>
+  </div>
+</BaseLayout>

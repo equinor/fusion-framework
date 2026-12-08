@@ -68,13 +68,14 @@ FUSION_DEV_SERVER_OTLP_ENDPOINT=http://localhost:4318 pnpm exec ffc app dev
 | Precedence | Any explicitly registered app telemetry adapter, including a console adapter, takes precedence over the dev-server fallback for that app's records. Metadata, scopes, and filters alone do not suppress the fallback. Existing adapters and relay behavior are preserved. |
 | Collector failure | Requests time out after five seconds. Network errors and unsuccessful HTTP statuses produce a single terminal error per dev-server instance; later records can still be delivered if the collector recovers. The browser exporter reports its first failure as a warning. |
 
-The SPA bootstrap configures `OtlpAdapter` from
-`@equinor/fusion-framework-module-telemetry/otlp-adapter` as a fallback on the framework telemetry
-provider. App telemetry already relays there with its manifest metadata. The adapter uses the
-standard `@opentelemetry/exporter-logs-otlp-http` exporter. The browser sends logs and spans to
-`/@fusion-telemetry/v1/logs` and `/@fusion-telemetry/v1/traces`; Node forwards them to the
-collector's corresponding signal paths, so the collector does not need browser CORS support.
-No authentication is added.
+> [!NOTE]
+> **For experts:** The SPA bootstrap configures `OtlpAdapter` from
+> `@equinor/fusion-framework-module-telemetry/otlp-adapter` as a fallback on the framework telemetry
+> provider. App telemetry already relays there with its manifest metadata. The adapter uses the
+> standard `@opentelemetry/exporter-logs-otlp-http` exporter. The browser sends logs and spans to
+> `/@fusion-telemetry/v1/logs` and `/@fusion-telemetry/v1/traces`; Node forwards them to the
+> collector's corresponding signal paths, so the collector does not need browser CORS support.
+> No authentication is added.
 
 Logs and spans use bounded OpenTelemetry batch processors: up to 128 records per batch,
 a 2,048-record queue, and a one-second scheduled export delay. This keeps bootstrap bursts
@@ -184,6 +185,6 @@ const options: DevServerOptions = {
 };
 ```
 
-> [!TIP]
-> This empty type import activates TypeScript declaration merging: it adds `mockServer` to
-> `DevServerOptions` for type checking without producing a runtime import.
+> [!NOTE]
+> **For experts:** This empty type import activates TypeScript declaration merging: it adds
+> `mockServer` to `DevServerOptions` for type checking without producing a runtime import.

@@ -1,140 +1,55 @@
-This CLI enables secure authentication and persistent token caching by storing credentials in your system's keychain. It uses [`@azure/msal-node`](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-node) for authentication, which relies on the [`keytar`](https://github.com/atom/node-keytar) module for secure credential storage.
+# Credential-store requirements for MSAL Node
 
-> **What is `libsecret`?**
-> [`libsecret`](https://wiki.gnome.org/Projects/Libsecret) is a library for storing and retrieving passwords and secrets. On Linux, `keytar` depends on `libsecret` to access the system keyring.
+`@equinor/fusion-framework-module-msal-node` uses the optional `@azure/msal-node-extensions` package to persist the MSAL cache for the current operating-system user. The extension relies on native credential-store support; Linux environments commonly need `libsecret` and a running, unlocked desktop keyring.
 
-> **Common Issue: `Cannot find module '../build/Release/keytar.node'`**
-> This error occurs when the `keytar` native module isn't properly built or installed. It can happen on any platform (Windows, macOS, Linux) and usually indicates missing build tools or failed native compilation.
+This requirement applies to modes that create a persistent MSAL client with `setClientConfig` (interactive, device-code, and silent). `token_only` does not load the cache extension.
 
-## Platform Requirements
+> [!NOTE]
+> Headless Linux services may not have a desktop keyring. Use a deployment-supported credential store or a non-caching authentication mode rather than assuming a keyring is available.
 
-- **Windows:** No additional dependencies. `keytar` uses the Windows Credential Manager.
-- **macOS:** No additional dependencies. `keytar` uses the macOS Keychain. If you encounter unusual issues (rare), you can optionally try installing `libsecret`:
-  ```bash
-  brew install libsecret
-  ```
-- **Linux:** You must install `libsecret` for secure credential storage. See below for instructions.
+## Linux prerequisites
 
-> [!CAUTION]
-> "Linux is supported for cache persistence, but not yet for native brokering."
-> https://github.com/AzureAD/microsoft-authentication-library-for-js/issues/8035
+Install the system development libraries required by the native credential-store dependency. Package names vary by distribution:
 
-## Windows Installation
+| Distribution | Packages |
+|---|---|
+| Debian or Ubuntu | `libsecret-1-0`, `libsecret-1-dev` |
+| Fedora | `libsecret`, `libsecret-devel` |
+| Arch Linux | `libsecret` |
 
-While Windows doesn't require `libsecret`, you may encounter `keytar` native module issues. Ensure you have the necessary build tools:
+For Debian or Ubuntu:
 
-### Prerequisites
-- **Visual Studio Build Tools** or **Visual Studio Community** with C++ workload
-- **Python** (for node-gyp)
-- **Node.js** with npm/yarn
-
-### Installation Steps
-1. Install Visual Studio Build Tools:
-   - Download from [Microsoft Visual Studio](https://visualstudio.microsoft.com/downloads/)
-   - Select "C++ build tools" workload
-   - Or install via command line:
-     ```bash
-     # Using winget
-     winget install Microsoft.VisualStudio.2022.BuildTools
-     ```
-
-2. Install Python (if not already installed):
-   ```bash
-   # Using winget
-   winget install Python.Python.3.11
-   ```
-
-3. Rebuild keytar:
-   ```bash
-   npm rebuild keytar
-   # or
-   yarn rebuild keytar
-   ```
-
-## Linux Installation
-Install the `libsecret` library based on your distribution:
-
-- **Ubuntu/Debian**:
-  ```bash
-  sudo apt-get update
-  sudo apt-get install -y libsecret-1-0 libsecret-1-dev
-  ```
-  > Both runtime and development packages are required for building native modules.
-- **Fedora**:
-  ```bash
-  sudo dnf install -y libsecret libsecret-devel
-  ```
-  > Install both runtime and development packages if you plan to build native modules.
-- **Arch Linux**:
-  ```bash
-  sudo pacman -S --noconfirm libsecret
-  ```
-
-## Verifying Installation
-After installing `libsecret`, rebuild `keytar` to ensure it links correctly:
-
-```bash
-npm rebuild keytar
+```sh
+sudo apt-get update
+sudo apt-get install -y libsecret-1-0 libsecret-1-dev
 ```
 
-You can verify that `keytar` is working by running your CLI and checking for credential storage warnings. Alternatively, you can test with a simple script:
+Then install the project dependencies with pnpm:
 
-```js
-const keytar = require('keytar');
-keytar.setPassword('test-service', 'test-account', 'test-password')
-  .then(() => keytar.getPassword('test-service', 'test-account'))
-  .then(console.log)
-  .catch(console.error);
+```sh
+pnpm install
 ```
-If you see errors related to `keytar` or `libsecret`, see troubleshooting below.
 
-## Troubleshooting
+If the optional native package was present but its build did not complete, rebuild it after installing the system libraries:
 
-### Common Issues
+```sh
+pnpm rebuild @azure/msal-node-extensions
+```
 
-#### `Cannot find module '../build/Release/keytar.node'`
-This error occurs on all platforms when the `keytar` native module isn't properly built.
+The OS keyring service must also be running and unlocked for the current user. This is often not true in containers, minimal Linux images, or non-interactive service accounts.
 
-**Windows:**
-- Ensure Visual Studio Build Tools are installed with C++ workload
-- Install Python for node-gyp
-- Rebuild keytar: `npm rebuild keytar` or `yarn rebuild keytar`
+## Windows and macOS
 
-**macOS:**
-- Ensure Xcode Command Line Tools are installed: `xcode-select --install`
-- Rebuild keytar: `npm rebuild keytar`
+Windows Credential Manager and macOS Keychain are the expected native credential stores. If the optional extension reports a native-module load error, verify the project uses a supported Node.js runtime and that the package's native install completed. On macOS, Xcode Command Line Tools may be needed to build native dependencies from source.
 
-**Linux:**
-- Install libsecret development packages (see Linux Installation section)
-- Rebuild keytar: `npm rebuild keytar`
+## Diagnose failures
 
-#### Missing `libsecret` errors (Linux only)
-- Ensure you have installed both the runtime and development packages (e.g., `libsecret-1-0` and `libsecret-1-dev` on Ubuntu/Debian).
+If authentication fails while constructing the cache-backed client:
 
-#### General Solutions
-- **Rebuild keytar:**
-  ```bash
-  npm rebuild keytar
-  # or
-  yarn rebuild keytar
-  ```
-- **Clean install:**
-  ```bash
-  rm -rf node_modules package-lock.json
-  npm install
-  # or
-  rm -rf node_modules yarn.lock
-  yarn install
-  ```
+1. Confirm `@azure/msal-node-extensions` is installed as the optional dependency.
+2. Confirm the OS credential store is available to the process user.
+3. On Linux, install the distribution's `libsecret` runtime and development packages and ensure a keyring service is active.
+4. Re-run `pnpm install` or `pnpm rebuild @azure/msal-node-extensions`.
+5. For CI without an interactive keychain, use `token_only` if the pipeline supplies a token, or use an approved external credential provider.
 
-#### Still having issues?
-- **Windows:** Check that Visual Studio Build Tools are properly installed and Python is in your PATH
-- **macOS:** Verify Xcode Command Line Tools are installed and up to date
-- **Linux:** Ensure your system keyring (e.g., GNOME Keyring or KWallet) is running and unlocked. On some headless or minimal Linux environments, you may need to start or configure the keyring daemon manually.
-- See the [`keytar` troubleshooting guide](https://github.com/atom/node-keytar#troubleshooting).
-- Consult your distribution's documentation for keyring setup.
-
-## Resources
-- [`keytar` documentation](https://github.com/atom/node-keytar)
-- [`libsecret` project page](https://wiki.gnome.org/Projects/Libsecret)
-- [@azure/msal-node](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-node)
+The module reports a contextual load error when the optional extension cannot be imported. Do not log token cache contents or access tokens while diagnosing this failure.

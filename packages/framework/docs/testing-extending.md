@@ -66,6 +66,9 @@ class AppMockConfigurator extends FrameworkMockConfigurator<[InvoiceModule]> {
 
 `event` is not pinned at all, deliberately: its `configure` factory reads `ref` to wire event bubbling to a parent event provider when `FrameworkMockConfigurator` is hoisted inside a host framework. Pinning would call `configure()` with `ref` always `undefined`, silently breaking that bubbling — so it is left to build the normal way, from the module system's own configure phase, where `ref` is actually known.
 
+> [!NOTE]
+> **For experts:** Keep `event` on the normal configure path when adding mock configurator accessors; pinning it without the parent `ref` silently removes event bubbling.
+
 ## `.http`
 
 `.http` is the real `HttpClientConfigurator` built from `@equinor/fusion-framework-module-http` — there is no separate mock client. Register a short-circuiting middleware through `addMiddleware` to answer requests without touching the network:
