@@ -53,7 +53,7 @@
     "directory": "packages/modules/msal"
   },
   "dependencies": {
-    "@azure/msal-browser": "^5.0.2"
+    "@azure/msal-browser": "^5.31.0"
   },
   "devDependencies": {
     "@equinor/fusion-framework-module": "workspace:^",
