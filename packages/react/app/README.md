@@ -85,8 +85,8 @@ The paths below match the package's public `exports` map.
 | `/http` and `/http/selectors` | HTTP hook and response selector utilities. |
 | `/msal` | `useCurrentAccount`, `useAccessToken`, `useToken`. |
 | `/navigation` | `useNavigationModule`, `useRouter`. |
-| `/roles` | `useAccessRole`, `useHasAccessRole`, Roles V2 hook types. |
-| `/routing` | React Router integration exports and route schema types. |
+| `/roles` | `useAccessRole`, `useHasAccessRole`, and the optional `requireRoles` route guard. |
+| `/routing` | React Router v8 integration, `createMiddleware`, and route schema types. |
 | `/settings` | `useAppSetting`, `useAppSettings`, `AppSettings`. |
 | `/state` | `enableAppState`, `useAppState`, `useStateSyncEvents`. |
 | `/ag-grid`, `/ag-grid/community`, `/ag-grid/enterprise`, `/ag-grid/theme`, `/ag-grid/testing` | App-facing AG Grid exports, types, theme, and testing utilities. |

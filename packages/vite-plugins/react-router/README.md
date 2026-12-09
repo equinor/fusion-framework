@@ -38,11 +38,9 @@ export default defineConfig({
 });
 ```
 
-The route DSL import may come from
-`@equinor/fusion-framework-react-router` or its `/routes` subpath. The plugin
+Import DSL helpers from `@equinor/fusion-framework-react-router/routes`. The plugin
 recognizes `route`, `index`, `layout`, and `prefix` calls and reads route module
-exports such as `default`, `clientLoader`, `action`, `handle`, and
-`ErrorElement`.
+exports such as `default`, `clientLoader`, `action`, `handle`, and `middleware`.
 
 > [!TIP]
 > **For newcomers:** add the runtime router package to the app and this Vite
@@ -66,11 +64,9 @@ one route helper call. It inspects the referenced module before generating
 imports, so a missing route export is not silently invented by the plugin.
 Keep route modules inside the configured project root.
 
-The recognized DSL helpers are `route`, `index`, `layout`, and `prefix`.
-Referenced modules can contribute the route component and supported data or
-metadata exports (`clientLoader`, `action`, `handle`, and `ErrorElement`).
-The generated route object remains a React Router runtime concern; this
-package does not host routes or start a dev server.
+The transform passes supported exports through to React Router v8 data routes,
+including explicit named re-exports. See the [route module contract](../../react/router/docs/route-contract.md)
+for the full list. The runtime router executes middleware; the plugin only wires the export.
 Keep this transform enabled in the production Vite config as well as local
 development so both bundles use the same generated route structure.
 Author the DSL using the helpers exported by `@equinor/fusion-framework-react-router`.

@@ -1,6 +1,7 @@
 # Interop entry point — `@equinor/fusion-framework-react-router/interop`
 
-The `/interop` entry point re-exports symbols from `react-router` that are not part of the standard Fusion router surface area. These exports exist as an interop bridge for teams mid-migration and **will be removed in a future major version**.
+The `/interop` entry point re-exports a subset of React Router v8 not exposed by the Fusion router
+root. These exports are a migration bridge and **will be removed in a future major version**.
 
 > [!WARNING]
 > **Do not use these in new code.** The `/interop` exports are a migration bridge and will be removed in a future major version.
@@ -23,7 +24,7 @@ import {
   RouterProvider,
   createMemoryRouter,
 
-  // React Router v6 JSX-based routing (replaced by RouteObject DSL)
+  // JSX-based route declarations
   Routes,
   Route,
 } from '@equinor/fusion-framework-react-router/interop';
@@ -74,7 +75,8 @@ await render(<RouterProvider router={router} />);
 
 ### `Routes` and `Route`
 
-JSX-based route components from React Router v6. These are provided for codebases that have not yet migrated to the `RouteObject` DSL.
+These are React Router's JSX-based route components. Existing JSX routes do not need to be rewritten
+to upgrade to v8.
 
 ```tsx
 import { Routes, Route } from '@equinor/fusion-framework-react-router/interop';
@@ -86,10 +88,11 @@ import { Routes, Route } from '@equinor/fusion-framework-react-router/interop';
 </Routes>
 ```
 
-Migrate to `RouteObject[]` passed to `<Router>` or the Fusion DSL (`layout`, `index`, `route`, `prefix`) from `/routes`.
+If you adopt Fusion's data router, pass `RouteObject[]` or use the optional Fusion DSL from `/routes`.
 
 ## Why are these deprecated?
 
 These utilities belong to `react-router` and are intentionally not part of the Fusion router's main public API surface. Exposing them here avoids teams adding `react-router` as a separate dependency — which would risk bundling two copies of the router — while they complete their migration to the Fusion patterns.
 
-Once your codebase no longer uses this entry point, remove the import. The symbols remain available from `react-router`, which is bundled as a direct dependency of `@equinor/fusion-framework-react-router`.
+For upstream APIs, use a compatible direct dependency on `react-router`. Do not rely on the Fusion
+router's transitive dependency for direct imports. See the [v7 to v8 migration checklist](./migration.md).

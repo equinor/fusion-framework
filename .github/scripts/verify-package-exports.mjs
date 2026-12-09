@@ -23,7 +23,8 @@ const publishExceptions = new Map([
   ],
   ['@equinor/fusion-framework-lint-lsp', ['bin/fusion-lint-server.mjs', 'dist']],
   ['@equinor/fusion-lint', ['bin/fusion-lint.mjs', 'dist']],
-  // Preserve the consumer README's migration and screenshot links without publishing sources.
+  // Preserve consumer README links to packaged guides and screenshots.
+  ['@equinor/fusion-framework-react-router', ['dist', 'docs']],
   [
     '@equinor/fusion-framework-react-components-roles',
     ['dist', 'docs/migration.md', 'docs/images'],

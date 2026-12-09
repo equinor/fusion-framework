@@ -344,6 +344,10 @@ export const sidebarConfig: Readonly<Record<string, readonly SidebarItem[]>> = {
           link: '/modules/react/router/',
           children: [
             { text: 'Getting Started', link: '/modules/react/router/getting-started/' },
+            { text: 'Route Modules and Context', link: '/modules/react/router/route-contract/' },
+            { text: 'Route Middleware', link: '/modules/react/router/middleware/' },
+            { text: 'Role-gated Routes', link: '/modules/react/router/require-roles/' },
+            { text: 'Manifest Sitemaps', link: '/modules/react/router/route-sitemap/' },
             { text: 'Migration Guide', link: '/modules/react/router/migration/' },
             { text: 'Interop Entry Point', link: '/modules/react/router/interop/' },
           ],

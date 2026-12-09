@@ -801,6 +801,26 @@ export const repoDocsManifest: readonly RepoDocEntry[] = [
       '<ModuleBadge module="react/router" package="@equinor/fusion-framework-react-router" />',
   },
   {
+    id: 'modules/react/router/route-contract',
+    source: 'packages/react/router/docs/route-contract.md',
+    title: 'Route Modules and Context',
+  },
+  {
+    id: 'modules/react/router/middleware',
+    source: 'packages/react/router/docs/middleware.md',
+    title: 'Route Middleware',
+  },
+  {
+    id: 'modules/react/router/require-roles',
+    source: 'packages/react/router/docs/require-roles.md',
+    title: 'Role-gated Routes',
+  },
+  {
+    id: 'modules/react/router/route-sitemap',
+    source: 'packages/react/router/docs/route-sitemap.md',
+    title: 'Manifest Sitemaps',
+  },
+  {
     id: 'modules/roles',
     source: 'packages/modules/roles/README.md',
     title: 'Roles Module',

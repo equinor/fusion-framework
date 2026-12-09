@@ -9,22 +9,25 @@ flowchart TD
     Plugin --> Router["Fusion Router data route"]
     Router --> Loader["Loader or action with fusion context"]
     Router --> Error["Hydration fallback and error element"]
-    Route["handle.route metadata"] --> Schema["toRouteSchema"]
+    Router --> Middleware["Client middleware before loaders and actions"]
+    Route["handle.route metadata"] --> Schema["CLI static sitemap"]
 ```
 
 ## Supported route module exports
 
 | Export | Purpose |
 | --- | --- |
-| `default` | Required route component. |
+| `default` | Route component, when the module renders UI. |
 | `clientLoader` | Loads route data before rendering; receives `fusion`. |
 | `action` | Handles route mutations and form submissions. |
 | `handle` | Route metadata, including optional `handle.route` schema details. |
 | `ErrorElement` | Renders route loader or rendering errors. |
 | `HydrateFallback` | Renders while route hydration data is pending. |
 | `shouldRevalidate` | Controls loader revalidation after navigation or an action. |
+| `middleware` | Typed client middleware for the matched route. See [execution and cancellation](./middleware.md). |
 
-Other named exports are ignored by the plugin and can be co-located as utilities. A file route
+Named exports can be declared inline, aliased, or explicitly re-exported. Other names are ignored.
+Use `action`, not `clientAction`, and `middleware`, not `clientMiddleware`. A file route
 contains only a file path until the Vite transform runs; without the plugin the DSL's component and
 loader fields are not wired.
 
@@ -33,7 +36,8 @@ loader fields are not wired.
 
 ## Fusion router context
 
-Every loader, action, and route component receives Fusion modules through `fusion.modules`. Extend
+Loaders, actions, route components, and typed middleware receive Fusion modules through
+`fusion.modules`. Extend
 the public `RouterContext` interface through TypeScript module augmentation to type additional
 host-owned values passed with the `context` prop:
 
@@ -57,15 +61,17 @@ query client supplied through `context`.
 
 ## Generate a route schema
 
-`toRouteSchema` reads `handle.route` metadata from the route tree and returns a flat schema that
-portals and documentation tools can consume. It does not infer a manifest from arbitrary React
-component exports. Use the `/schema` entry point:
+`toRouteSchema` reads `handle.route` metadata from a route tree and can import referenced page
+modules. Use the `/schema` entry point when that is acceptable:
 
 ```ts
 import { toRouteSchema } from '@equinor/fusion-framework-react-router/schema';
 
 const schema = await toRouteSchema(routes);
 ```
+
+For packaging, the CLI uses a separate [static sitemap resolver](./route-sitemap.md). It does not
+execute registry or page code, and validates the sitemap before including it as `routes.json`.
 
 See [Getting started](./getting-started.md) for navigation module setup, route DSL basics, and the
 Vite plugin configuration.
