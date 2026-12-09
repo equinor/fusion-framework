@@ -1,31 +1,31 @@
 # @equinor/fusion-framework-cli-plugin-ai-index
 
-AI indexing plugin for the Fusion Framework CLI that chunks TypeScript, Markdown, and MDX source files, generates embeddings via Azure OpenAI, and upserts them into an Azure AI Search vector store.
+`@equinor/fusion-framework-cli-plugin-ai-index` adds document indexing,
+embedding, search, and Azure AI Search index management under `ffc ai index`.
+It processes Markdown, MDX, TypeScript, and TSX source using the Fusion AI
+service and supports Git-diff workflows for incremental updates.
 
-## Features
+## Indexing pipeline
 
-- **Markdown / MDX chunking** — splits documents by heading hierarchy with YAML frontmatter extraction.
-- **TypeScript / TSX TSDoc extraction** — extracts documented declarations (functions, classes, interfaces, types, enums) into individual vector-store documents.
-- **Raw-file passthrough** — index files as-is when chunking is not needed.
-- **Semantic search** — query the vector store to validate indexed content.
-- **Git-diff workflow mode** — process only files changed since a base ref (`--diff`).
-- **Dry-run mode** — preview what would be indexed without writing to the vector store.
-- **Document removal** — remove stale documents by source path or OData filter.
-- **Package & git metadata** — optionally resolve `package.json` info and git commit/permalink metadata per document.
-- **Configurable patterns** — define file globs, ignore lists, chunk sizes, and custom attribute processors in `fusion-ai.config.ts`.
-
-## Installation
-
-```sh
-pnpm add -D @equinor/fusion-framework-cli-plugin-ai-index
+```mermaid
+flowchart LR
+  Files["Markdown and TypeScript files"] --> Collect["Patterns or Git diff"]
+  Collect --> Parse["Chunk and attach metadata"]
+  Parse --> Embed["Fusion AI embedding model"]
+  Embed --> Store["AI Search index"]
+  Store --> Query["Search or remove documents"]
 ```
 
-## Usage
+## Install
 
-### Register the plugin
+```sh
+pnpm add -D @equinor/fusion-framework-cli \
+  @equinor/fusion-framework-cli-plugin-ai-index
+```
+
+Register the plugin in `fusion-cli.config.ts`:
 
 ```ts
-// fusion-cli.config.ts
 import { defineFusionCli } from '@equinor/fusion-framework-cli';
 
 export default defineFusionCli(() => ({
@@ -33,118 +33,93 @@ export default defineFusionCli(() => ({
 }));
 ```
 
-### Add documents to the index
+## Add and search documents
 
 ```sh
-# Index all files matching default patterns
-ffc ai index add
-
-# Index specific globs
-ffc ai index add "packages/**/*.ts" "packages/**/*.md"
-
-# Preview without writing (dry-run)
-ffc ai index add --dry-run
-
-# Process only files changed since origin/main
-ffc ai index add --diff --base-ref origin/main
-
-# Wipe the vector store before re-indexing
-ffc ai index add --clean "**/*.ts"
+pnpm exec ffc ai index add --dry-run
+pnpm exec ffc ai index add --diff --base-ref origin/main
+pnpm exec ffc ai index search 'configure service discovery' --limit 5 --json
+pnpm exec ffc ai index remove --dry-run src/old-module.ts
 ```
 
-### Search the index
+The default add patterns are `**/*.ts`, `**/*.md`, and `**/*.mdx`. A
+`fusion-ai.config.ts` file can provide patterns, metadata processing,
+embedding chunk sizes, and the index name/model. Use `rawPatterns` for files
+that should bypass chunking.
 
-```sh
-# Semantic search
-ffc ai index search "how to configure modules"
+> [!TIP]
+> **For newcomers:** begin with `ffc ai index add --dry-run` to inspect which
+> files the current config will process.
 
-# Filter by package name
-ffc ai index search "hooks" --filter "metadata/attributes/any(a: a/key eq 'pkg_name' and a/value eq '@equinor/fusion-framework-react')"
+## Commands
 
-# JSON output
-ffc ai index search "API reference" --json --limit 5
-```
+| Command | Purpose |
+| --- | --- |
+| `ffc ai index add [patterns...]` | Add documents, with `--diff`, `--dry-run`, and `--clean` options |
+| `ffc ai index search <query>` | Search with `--limit`, `--search-type`, `--filter`, `--json`, and `--raw` |
+| `ffc ai index remove [source-paths...]` | Remove by source paths or `--filter`; `--dry-run` previews |
+| `ffc ai index embed <text>` | Generate and preview one embedding vector |
+| `ffc ai index create` | Create or update an index from configured schema |
+| `ffc ai index delete` | Permanently delete an index; prompts unless `--yes` is passed |
 
-### Remove documents from the index
+`--clean` removes all existing documents before reindexing. Use it only when
+you intend to replace the index contents. `remove` refuses an unbounded
+deletion; provide source paths or an OData filter.
 
-```sh
-# Remove by source paths
-ffc ai index remove src/old-module.ts src/legacy/helper.ts
-
-# Preview what would be removed
-ffc ai index remove --dry-run src/old-module.ts
-
-# Remove with a raw OData filter
-ffc ai index remove --filter "metadata/source eq 'src/old-module.ts'"
-```
-
-## Configuration
-
-Create a `fusion-ai.config.ts` at the project root to customise file patterns, metadata enrichment, and chunk sizing:
+## Configuration and exports
 
 ```ts
-import { configureFusionAI, type FusionAIConfigWithIndex } from '@equinor/fusion-framework-cli-plugin-ai-index';
+import {
+  configureFusionAI,
+  type FusionAIConfigWithIndex,
+} from '@equinor/fusion-framework-cli-plugin-ai-index';
 
 export default configureFusionAI((): FusionAIConfigWithIndex => ({
   index: {
-    patterns: ['packages/**/src/**/*.ts', 'packages/**/*.md'],
+    name: 'framework-docs',
+    model: 'text-embedding-3-large',
+    patterns: ['packages/**/*.ts', 'packages/**/*.md'],
     rawPatterns: ['packages/**/README.md'],
     ignore: ['**/dist/**', '**/node_modules/**'],
-    metadata: {
-      resolvePackage: true,
-      resolveGit: true,
-      attributeProcessor: (attributes, _document) => ({
-        ...attributes,
-        custom_tag: 'my-project',
-      }),
-    },
-    embedding: {
-      chunkSize: 2000,
-      chunkOverlap: 300,
-    },
+    embedding: { chunkSize: 2000, chunkOverlap: 300 },
   },
 }));
 ```
 
-### Environment variables
+The root entry point exports `registerAiPlugin`, `configureFusionAI`,
+`FusionAIConfig`, `FusionAIConfigWithIndex`, `IndexConfig`,
+`defineIndexSchema`, and `IndexSchemaConfig`. Internal utilities are not
+exported as package subpaths.
 
-Azure OpenAI and Azure AI Search credentials can be provided via CLI options or environment variables:
+> [!NOTE]
+> **For experts:** `index.schema` can promote frequently filtered metadata to
+> top-level search fields. Use `defineIndexSchema` when direct OData filtering
+> is preferable to the generic metadata attributes collection.
 
-| Variable | Description |
-|---|---|
-| `AZURE_OPENAI_API_KEY` | Azure OpenAI API key |
-| `AZURE_OPENAI_INSTANCE_NAME` | Azure OpenAI instance name |
-| `AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME` | Embedding model deployment name |
-| `AZURE_SEARCH_ENDPOINT` | Azure AI Search endpoint URL |
-| `AZURE_SEARCH_API_KEY` | Azure AI Search admin API key |
-| `AZURE_SEARCH_INDEX_NAME` | Target search index name |
+## FAQ
 
-## API Reference
+### Which files are indexed by default?
 
-### Entry point
+TypeScript, Markdown, and MDX files matched by the default patterns. Use
+`fusion-ai.config.ts` to change patterns or mark raw files.
 
-| Export | Description |
-|---|---|
-| `registerAiPlugin(program)` | Registers the `ai index` command with `add`, `search`, and `remove` subcommands on a Commander program. |
-| `configureFusionAI(fn)` | Re-exported helper to create a typed `fusion-ai.config.ts`. |
+### Does `--diff` require explicit file patterns?
 
-### Types
+No. It selects changed files against `--base-ref`; the default base is
+`HEAD~1`.
 
-| Type | Description |
-|---|---|
-| `FusionAIConfigWithIndex` | Full config interface including `index` settings. |
-| `IndexConfig` | Index-specific configuration (patterns, metadata, embedding). |
-| `CommandOptions` | Validated options for the `ai index add` command. |
-| `DeleteOptions` | Validated options for the `ai index remove` command. |
+### Can I filter search results?
 
-### Utilities (sub-path imports)
+Yes. Pass an OData expression to `--filter`; `--search-type` selects
+`similarity` (default) or `mmr`.
 
-| Function / Type | Module | Description |
-|---|---|---|
-| `generateChunkId(path, index?)` | `utils/generate-chunk-id` | Deterministic, URL-safe document ID from a file path. |
-| `parseMarkdown(content, source)` | `utils/markdown` | Chunk Markdown/MDX content into vector-store documents. |
-| `parseTsDocSync(content, opts?)` | `utils/ts-doc` | Extract TSDoc documents from a TypeScript string. |
-| `parseTsDocFromFileSync(file, opts?)` | `utils/ts-doc` | Extract TSDoc documents from a TypeScript file on disk. |
-| `resolvePackage(filePath)` | `utils/package-resolver` | Resolve the nearest `package.json` for a file path. |
-| `getChangedFiles(options)` | `utils/git` | List files changed between a base ref and HEAD. |
-| `extractGitMetadata(filePath)` | `utils/git` | Extract commit hash, date, and GitHub permalink for a file. |
+### How do I prevent accidental index deletion?
+
+`ffc ai index delete` prompts for the exact index name. Avoid `--yes` except
+in a controlled automation workflow.
+
+## Further reading
+
+- [Indexing and search reference](./docs/indexing-and-search.md)
+- [Shared AI options and authentication](../ai-base/docs/options-and-bootstrap.md)
+- [CLI AI command guide](../../cli/docs/ai-commands.md)

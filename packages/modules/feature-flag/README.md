@@ -1,293 +1,124 @@
-# @equinor/fusion-framework-module-feature-flag
+# `@equinor/fusion-framework-module-feature-flag`
 
-Fusion Framework module for managing feature flags in applications. Provides a plugin-based architecture for defining, persisting, and toggling feature flags from multiple sources such as local storage, URL query parameters, or a remote API.
+Fusion Framework module for defining, reading, and toggling typed feature flags. Plugins supply initial flags and can persist or react to changes.
 
-## Features
+Use this package when a feature's availability must be controlled at runtime. Do not treat client-side flags as authorization: enforce security-sensitive access on the server as well.
 
-- **Plugin architecture** — compose multiple flag sources (local storage, URL, API) into one provider.
-- **Local-storage persistence** — toggled flags survive page reloads via `createLocalStoragePlugin`.
-- **URL toggle** — enable or disable flags through query parameters with `createUrlPlugin`.
-- **Remote API** — fetch flags from an HTTP endpoint using `createApiPlugin`.
-- **Observable state** — subscribe to flag changes via RxJS observables.
-- **Framework events** — emits `onFeatureFlagToggle` (cancelable) and `onFeatureFlagsToggled` when the event module is present.
-- **Typed values** — flags can carry a generic typed payload (`IFeatureFlag<T>`).
+```mermaid
+flowchart LR
+  setup["enableFeatureFlagging"] --> builder["FeatureFlagConfigurator"]
+  builder --> plugins["Registered plugins"]
+  plugins --> initial["Initial flags"]
+  initial --> provider["FeatureFlagProvider"]
+  provider --> read["features and features$"]
+  provider --> toggle["toggleFeature(s)"]
+  toggle --> plugins
+  toggle --> event["Optional framework events"]
+```
 
-## Installation
+## Install
 
 ```sh
 pnpm add @equinor/fusion-framework-module-feature-flag
 ```
 
-## Usage
-
-### Register the module
+## Quick start
 
 ```ts
 import { enableFeatureFlagging } from '@equinor/fusion-framework-module-feature-flag';
-import {
-  createLocalStoragePlugin,
-  createUrlPlugin,
-} from '@equinor/fusion-framework-module-feature-flag/plugins';
+import { createLocalStoragePlugin } from '@equinor/fusion-framework-module-feature-flag/plugins';
 
 export const configure = (configurator) => {
   enableFeatureFlagging(configurator, (builder) => {
-    // Persist toggled state in localStorage
     builder.addPlugin(
       createLocalStoragePlugin([
-        { key: 'dark-mode', title: 'Dark mode' },
-        { key: 'beta-search', title: 'Beta search', enabled: false },
+        { key: 'dark-mode', title: 'Dark mode', enabled: false },
       ]),
     );
-    // Allow toggling via URL: ?beta-search=true
-    builder.addPlugin(createUrlPlugin(['beta-search']));
   });
 };
 ```
 
-### Read flags at runtime
+Read and toggle after initialization:
 
 ```ts
-const featureFlags = modules.featureFlag;
-
-// Check a single flag
-if (featureFlags.getFeature('dark-mode')?.enabled) {
+const flags = modules.featureFlag;
+if (flags.getFeature('dark-mode')?.enabled) {
   applyDarkTheme();
 }
+await flags.toggleFeature({ key: 'dark-mode', enabled: true });
+```
 
-// Observe changes
-featureFlags.features$.subscribe((features) => {
-  console.log('Current flags:', features);
+The provider exposes `features` and `features$`, `getFeature`, `getFeatures`, `hasFeature`, `toggleFeature`, `toggleFeatures`, `setFeatures`, and `onFeatureToggle`.
+
+| Method or property | Behavior |
+|---|---|
+| `getFeature(key)` / `hasFeature(key)` | Read one registered flag or check that it exists. |
+| `getFeatures(predicate)` | Return flags matching a predicate. |
+| `features$` | Observe the current flag map. |
+| `toggleFeature({ key, enabled })` | Request one enabled-state change. |
+| `toggleFeatures(items)` | Request several changes; toggle events may veto them. |
+| `setFeatures(items)` | Replace the provider's registered feature set. |
+
+Each `IFeatureFlag` has a unique `key` and optional `title`, `description`, `source`, `readonly`, `enabled`, and typed `value`. `readonly: true` prevents toggling. Flags are client-side behavior controls, not security boundaries.
+
+> [!TIP]
+> **For newcomers:** Add one plugin during configuration, then read a flag with `modules.featureFlag.getFeature('key')`.
+
+## Built-in plugins and exports
+
+| Import path | Export | Purpose |
+|---|---|---|
+| `@equinor/fusion-framework-module-feature-flag` | `enableFeatureFlagging`, `FeatureFlagConfigurator`, `FeatureFlagProvider`, `IFeatureFlag`, `FeatureFlagPlugin` | Configure and consume flags. |
+| `/plugins` | `createLocalStoragePlugin` | Load initial flags and persist enabled state in local or session storage. |
+| `/plugins` | `createUrlPlugin` | Toggle an allow-list of flags from URL query parameters; requires navigation. |
+| `/selectors` | `filterFeatures`, `findFeature` | Select flag arrays or one flag from `features$`. |
+| `/mock` | `enableFeatureFlagMock`, `FeatureFlagMockConfigurator` | Seed flags in memory for tests. |
+
+There is no built-in remote API plugin in the current `/plugins` entry point. Register a custom plugin through `FeatureFlagConfigurator.addPlugin`; see [Plugin lifecycle and custom sources](./docs/plugins.md).
+
+## Compose local and URL behavior
+
+`createLocalStoragePlugin` preserves enabled state between page loads using `localStorage` by default; `type: 'session'` selects `sessionStorage`. `createUrlPlugin` is an explicit allow-list and requires the navigation module:
+
+```ts
+import { enableFeatureFlagging } from '@equinor/fusion-framework-module-feature-flag';
+import { createUrlPlugin } from '@equinor/fusion-framework-module-feature-flag/plugins';
+
+enableFeatureFlagging(configurator, (builder) => {
+  builder.addPlugin(createUrlPlugin(['beta-search']));
 });
 ```
 
-### Toggle flags programmatically
+The URL plugin reads `?beta-search=true` as enabled and treats `"0"` or `"false"` as disabled. A custom `isFeatureEnabled` callback can change the parsing rule; see [Plugin details](./docs/plugins.md).
 
-```ts
-await featureFlags.toggleFeature({ key: 'dark-mode', enabled: true });
-```
+> [!NOTE]
+> **For experts:** Plugins are ordered sources. Later initial values with duplicate keys override earlier ones; keep plugin ordering and key ownership deliberate.
 
-### Fetch flags from an API
+## FAQ
 
-```ts
-import { createApiPlugin } from '@equinor/fusion-framework-module-feature-flag/plugins';
+### What happens when no plugin is configured?
 
-builder.addPlugin(
-  createApiPlugin({
-    httpClientName: 'my-api',
-    path: '/feature-flags',
-  }),
-);
-```
+The provider starts with an empty `features` map. No flags are assumed.
 
-## API Reference
+### Can a URL toggle any flag?
 
-### Main exports (`@equinor/fusion-framework-module-feature-flag`)
+No. `createUrlPlugin` accepts an explicit list of flag keys or flag objects. It also requires the navigation module.
 
-| Export | Description |
-| --- | --- |
-| `enableFeatureFlagging` | Registers the module on a configurator with an optional builder callback. |
-| `featureFlagModule` / `default` | Module descriptor for manual registration. |
-| `FeatureFlagProvider` | Manages flag state, toggling, and subscriptions. |
-| `FeatureFlagConfigurator` | Builder for registering plugins during configuration. |
-| `IFeatureFlag<T>` | Interface describing a single feature flag. |
-| `FeatureFlagPlugin` | Interface for plugins that supply and persist flags. |
+### How are conflicting initial flags resolved?
 
-### Plugin exports (`@equinor/fusion-framework-module-feature-flag/plugins`)
+Plugins are ordered by `order` (lower values first). Duplicate keys warn, and a later plugin's value overrides an earlier one.
 
-| Export | Description |
-| --- | --- |
-| `createLocalStoragePlugin` | Persists flag state in `localStorage` (or `sessionStorage`). |
-| `createUrlPlugin` | Reads flag state from URL query parameters on navigation. |
-| `createApiPlugin` | Fetches flags from a remote HTTP endpoint. |
+### What happens when a toggle is vetoed?
 
-### Selector exports (`@equinor/fusion-framework-module-feature-flag/selectors`)
+The optional `onFeatureFlagToggle` framework event is cancelable. A veto prevents that flag from being applied; details are in [Testing and events](./docs/testing.md).
 
-| Export | Description |
-| --- | --- |
-| `filterFeatures` | RxJS operator that filters an observable feature map by a selector function. |
-| `findFeature` | RxJS operator that emits a single flag matching a key or predicate. |
+### How do I test without browser storage?
 
-### Mock exports (`@equinor/fusion-framework-module-feature-flag/mock`)
+Use `enableFeatureFlagMock` from `/mock` to seed flags in memory and exercise the real provider; see [Testing](./docs/testing.md).
 
-| Export | Description |
-| --- | --- |
-| `enableFeatureFlagMock` | Registers the module with an in-memory `FeatureFlagMockConfigurator` instead of a real plugin. |
-| `featureFlagMockModule` | Module descriptor for manual registration. |
-| `FeatureFlagMockConfigurator` | Builder with `addFeature`/`setFeatures` for seeding flags in-memory. |
+## Further reading
 
-## Operational telemetry
-
-`IFeatureFlagProvider` extends `TelemetryConnectable`. The provider uses
-`telemetry.scope('feature-flag')`, with a lazy factory fallback for older custom providers;
-closing the handle cancels pending toggles once and prevents
-late reporting. Toggle summaries remain specific to this module.
-
-When the host registers telemetry, each `toggleFeature`/`toggleFeatures` call reports
-one `fusion.feature-flag.toggle.duration` outcome with `requested`, `applied`,
-`rejected` (unregistered or read-only) and `cancelled` (listener veto or superseded
-listener work) counts. Bulk toggles retain their existing latest-only application
-behavior; superseded listeners count as cancelled before the call's outcome is exported. A call
-whose applicable flags were all vetoed is `cancelled`; a toggle still awaiting listeners
-when the module is disposed is `cancelled` with reason `disposed`. The module now disposes
-its provider at host teardown, which also releases plugin connections. Reads such as `hasFeature` are
-never recorded, and feature keys and values are never exported. See [Operational telemetry](../telemetry/docs/operational-telemetry.md).
-
-## Testing
-
-Import from `@equinor/fusion-framework-module-feature-flag/mock` to seed flags in-memory instead of depending on `localStorage` or the URL. The real `FeatureFlagProvider`, toggling, and subscriptions still run — only the flag source is substituted.
-
-```ts
-import { enableFeatureFlagMock } from '@equinor/fusion-framework-module-feature-flag/mock';
-
-enableFeatureFlagMock(configurator, (mock) => {
-  mock.addFeature({ key: 'my-flag', enabled: true });
-});
-```
-
-### Defaults
-
-No flags are assumed by default. A test that seeds nothing gets an empty `features` object,
-matching the real module's zero-plugin behavior. `setFeatures` seeds several flags and
-`addFeature` adds or replaces one flag by key. Toggling still runs through the real
-`FeatureFlagProvider`; the mock substitutes only the initial flag source.
-
-## Configuration
-
-The module is configured through `enableFeatureFlagging(configurator, callback)`. Inside the callback you receive an `IFeatureFlagConfigurator` builder with the following methods:
-
-| Method | Description |
-| --- | --- |
-| `addPlugin(handler)` | Registers a custom plugin factory. |
-| `enableLocalFeatures(...args)` | Shortcut for `createLocalStoragePlugin` _(deprecated)_. |
-| `enableUrlToggle(...args)` | Shortcut for `createUrlPlugin`. |
-
-### Plugin lifecycle
-
-1. During configuration each plugin factory is registered via `addPlugin`.
-2. At module initialisation every factory is called with `ConfigBuilderCallbackArgs`.
-3. Each plugin returns its `initial()` flags and an optional `connect()` hook.
-4. The provider merges all initial flags and invokes `connect()` so plugins can subscribe to toggle events (e.g. to persist changes).
-10. the configurator return an instance of the config
-11. the module create a provider instance
-12. the provider connects the plugins
-13. the provider subscribes to toggle actions and connects plugin toggle handlers
-14. the module returns the feature flag module to the framework
-
-```ts
-export interface FeatureFlagPlugin {
-    /**
-     * connect the plugin to the provider
-     */
-    connect: (args: { provider: IFeatureFlagProvider }) => VoidFunction | Subscription;
-
-    /**
-     * generate initial value for the provider
-     */
-    initial?: () => ObservableInput<Array<IFeatureFlag>>;
-}
-```
-
-### Local Storage
-
-`import { createLocalStoragePlugin } from '@equinor/fusion-framework-module-feature-flag/plugins';`
-
-plugin for allowing to store the toggled state of a feature flag
-
-
-### Url
-
-`import { createUrlPlugin } from '@equinor/fusion-framework-module-feature-flag/plugins';`
-
-plugin for toggling features threw url search params
-
-### Custom
-
-__initial__
-
-async callback function which returns the initial feature flags of the plugin
-
-__connect__
-
-async callback which allows the plugin to connect to the feature flag provider
-
-```ts
-import { 
-  enableFeatureFlagging, 
-  type FeatureFlagPluginConfigCallback 
-} from '@equinor/fusion-framework-module-feature-flag';
-
-const customPlugin: FeatureFlagPluginConfigCallback = async (args) => {
-  const myModule = await args.requireModule('my-module');
-  return {
-    initial: () => fetch('/api/features')
-      .then(res => res.json())
-      .then(features => features.map(feature => feature.source = 'my-source')),
-    connect: ({provider}) => {
-      /** subscribe to changes of feature flags */
-      provider.onFeatureToggle: async({flags}) => {
-        await fetch(
-          '/api/me/features', 
-          { 
-            method: 'PATCH', 
-            body: flags.filter(feature => feature.source === 'my-source')
-          }
-        )
-      }
-      /** update feature flags */
-      signalR.received(data => {
-        provider.setFeatures(data.map(feature => feature.source = 'my-source'));
-      });
-    },
-  }
-}
-
-// ...configuration
-enableFeatureFlagging(builder => {
-  builder.addPlugin(customPlugin);
-})
-```
-
-## Selectors
-
-### Filter features
-
-Operator function for filtering out specific features 
-
-```ts
-import { filterFeatures } from '@equinor/fusion-framework-module-feature-flag/selectors';
-const features$ = modules.featureFlag.feature$.pipe(
-  filterFeatures(x => x.enabled = true);
-);
-```
-
-### Find feature
-
-Operator for selecting a specific feature
-
-> [!IMPORTANT]
-> The operator will not re-emit unless value or selector changes
-
-```ts
-import { findFeature } from '@equinor/fusion-framework-module-feature-flag/selectors';
-const feature$ = modules.featureFlag.feature$.pipe('my-key');
-```
-
-## Events
-
-### onFeatureFlagToggle
-
-Event fired before a feature is toggled
-
-### onFeatureFlagsToggled
-
-Event fired after features are toggled _(state updated)_
-
-## Usage
-
-
-```tsx
-// my-code.ts
-const provider = modules.featureFlag;
-const fooEnabled = provider.getFeatures('foo').enabled;
-console.log('feature foo is ', fooEnabled ? 'enabled' : 'disabled');
-```
+- [Plugins and custom sources](./docs/plugins.md)
+- [Testing, selectors, and events](./docs/testing.md)
+- [Operational telemetry](./docs/telemetry.md)

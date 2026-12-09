@@ -83,9 +83,8 @@ process is substituted.
 | An API described by OpenAPI | `createOpenApiMockMiddleware` | Generates deterministic responses for the whole specification |
 | An individual client call | `vi.spyOn` | Uses the test runner's call assertions and reset semantics |
 
-An HTTP middleware handles only matching requests. Calling `next(uri, init)` continues to the
-next middleware and eventually the real network. Tests intended to be fully offline should
-fail or answer every request they expect.
+> [!WARNING]
+> An HTTP middleware handles only matching requests. Calling `next(uri, init)` continues to the next middleware and eventually the real network, so fully offline tests must answer or reject every request they expect.
 
 ## Related package documentation
 

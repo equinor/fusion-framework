@@ -2,6 +2,20 @@
 
 Reactive state management utilities built on RxJS and Immer for Fusion Framework applications. Provides an action-driven, observable state container (`FlowSubject`), action creators, reducer builders, RxJS operators, and React hooks for subscribing to observable state.
 
+Use `@equinor/fusion-observable` when application state is naturally event-driven and needs to
+compose with RxJS. For simple local component state, use React's built-in hooks; for server-state
+caching and request lifecycle management, use `@equinor/fusion-query`.
+
+```mermaid
+flowchart LR
+    A["Action creator"] --> B["FlowSubject dispatch"]
+    B --> C["Reducer and Immer draft"]
+    C --> D["New state emission"]
+    D --> E["Observable subscribers"]
+    E --> F["React hooks or RxJS operators"]
+    G["Effect or Flow"] --> B
+```
+
 ## Features
 
 - **FlowSubject** — an observable state container that processes actions through a reducer, similar to Redux but fully reactive with RxJS.
@@ -126,48 +140,49 @@ action$.pipe(mapAction('fetchSuccess', (a) => a.payload.data)).subscribe(setData
 action$.pipe(switchMapAction('search', (a) => fetchResults(a.payload))).subscribe(setResults);
 ```
 
+> [!TIP]
+> **For newcomers:** Use `createState()` when you want action definitions, reducer wiring, and
+> bound dispatch methods from one call.
+
 ## API Reference
 
-### Core (`@equinor/fusion-observable`)
-
-| Export | Description |
+| Import path | Key exports |
 |---|---|
-| `FlowSubject<S, A>` | Observable state container driven by actions and a reducer |
-| `createReducer(initial, builder)` | Builds an Immer-powered reducer with builder pattern |
-| `createAction<P>(type)` | Creates a type-safe action creator |
-| `createAsyncAction(type, request, success, failure?)` | Creates request/success/failure action creators |
-| `createState(actions, reducer)` | Wires `FlowSubject` + actions + dispatch in one call |
-| `actionMapper(actions, subject)` | Binds action creators to a subject as dispatch functions |
-| `ActionError` | Error class linking an action to a causal error |
-| `ActionReducerMapBuilder` | Builder interface for defining case reducers |
-| `enableMapSet()` | Enables Immer support for drafting `Map` and `Set` values |
-| `isObservableInput(input)` | Type guard for RxJS `ObservableInput` values |
-| `toObservable(input, ...args)` | Converts values/functions/promises to `Observable` |
+| `@equinor/fusion-observable` | `FlowSubject`, `ReactiveObservable` (deprecated alias), `createState`, `createReducer`, `createAction`, `createAsyncAction`, `actionMapper`, `ActionError`, `isObservableInput`, `toObservable`, `castDraft`, and `enableMapSet`. |
+| `@equinor/fusion-observable/actions` | `ActionError`, action and payload types, `createAction`, `createAsyncAction`, `actionMapper`, `getBaseType`, and request/success/failure/complete predicates. |
+| `@equinor/fusion-observable/operators` | `filterAction`, `mapAction`, `switchMapAction`, and `mapProp`. |
+| `@equinor/fusion-observable/react` | `useObservable`, state/selector/effect/input/ref/subscription hooks, `useObservableFlow`, `useObservableEpic`, and `useDebounce`. |
 
-### Operators (`@equinor/fusion-observable/operators`)
+The root `types/index.ts` re-exports action, flow, observable, and reducer types. See the
+[complete public API reference](docs/api-reference.md) for all named exports and their owning
+subpaths.
 
-| Export | Description |
-|---|---|
-| `filterAction(...types)` | Filters an action stream by type(s) |
-| `mapAction(type, fn)` | Filters by type and maps the result |
-| `switchMapAction(type, fn)` | Filters by type and switchMaps to an inner observable |
-| `mapProp(path)` | Extracts a nested property via a dot-path string |
+> [!NOTE]
+> **For experts:** `FlowSubject` separates the action stream from its state stream. `addEffect()`
+> handles side effects for selected actions; `addFlow()` lets an RxJS pipeline emit new actions.
 
-### React hooks (`@equinor/fusion-observable/react`)
+## FAQ
 
-| Export | Description |
-|---|---|
-| `useObservable(reducer, initial?)` | Creates a memoised `FlowSubject` |
-| `useObservableState(subject, options?)` | Tracks value/error/complete of an observable |
-| `useObservableSelector(subject, selector)` | Derives a child observable with `distinctUntilChanged` |
-| `useObservableEffect(subject, effect)` | Attaches a side-effect to a `FlowSubject` |
-| `useObservableFlow(subject, flow)` | Attaches an epic-style flow to a `FlowSubject` |
-| `useObservableSubscription(obs, observer)` | Manages an observable subscription lifecycle |
-| `useObservableRef(subject)` | Keeps a ref synchronised with observable emissions |
-| `useObservableInput(input)` | Converts `ObservableInput` to `Observable` |
-| `useObservableInputState(input)` | Combines `useObservableInput` + `useObservableState` |
-| `useDebounce(fn, options)` | Debounces a function and exposes results as an observable |
+### When should I use `FlowSubject` instead of `useState`?
 
-### Actions (`@equinor/fusion-observable/actions`)
+Use `FlowSubject` when multiple consumers need the same action-driven state stream or when state
+updates should compose with RxJS. For state local to one component, `useState` is simpler.
 
-Re-exports action types, `ActionError`, and action creator utilities for consumers that only need the action layer.
+### How do I add asynchronous behavior?
+
+Use `addFlow()` to transform action streams with RxJS and emit follow-up actions. For an async
+request/success/failure action family, use `createAsyncAction()`.
+
+### How do I subscribe to one part of the state?
+
+Use `FlowSubject.select(selector)` or the React `useObservableSelector()` hook. Both emit selected
+values rather than requiring consumers to process the full state.
+
+### Is `ReactiveObservable` still the recommended name?
+
+No. It is a deprecated alias for `FlowSubject`; use `FlowSubject` in new code.
+
+## Further reading
+
+- [Complete subpath and export reference](docs/api-reference.md)
+- [Reactive query and cache lifecycle](../query/README.md)

@@ -2,6 +2,13 @@
 
 Save and restore application state snapshots using the Fusion bookmark module.
 
+```mermaid
+flowchart TD
+    Config["Enable bookmark module"] --> Provider["App bookmark provider"]
+    Provider --> Hook["useCurrentBookmark"]
+    Hook --> UI["Read or select current bookmark"]
+```
+
 **Import:**
 
 ```ts
@@ -87,7 +94,7 @@ const MyApp = () => {
 
 ## useBookmark (Deprecated)
 
-> [!CAUTION]
+> [!NOTE]
 > `useBookmark` is **deprecated**. Use `useCurrentBookmark` instead.
 
 `useBookmark` provides the full bookmark CRUD API (create, update, delete, list). For app development, `useCurrentBookmark` is sufficient — it handles app-scoping automatically and has a simpler interface.

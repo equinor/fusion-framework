@@ -64,5 +64,5 @@ The scales differ: `log.level` uses `0` None through `4` Debug, while browser
 `telemetry.consoleLevel` uses `0` Debug through `4` Critical.
 
 > [!TIP]
-> Start with `log.level: 4` for discovery and proxy failures. Add browser telemetry only when the
-> failure occurs after the page has loaded.
+> **For newcomers:** Start with `log.level: 4` for discovery and proxy failures. Add browser
+> telemetry only when the failure occurs after the page has loaded.

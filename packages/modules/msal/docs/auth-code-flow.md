@@ -6,6 +6,19 @@ Enable automatic sign-in using a backend-issued authorization code without inter
 
 When your backend authenticates a user and generates a short-lived SPA auth code, the MSAL module can exchange it for tokens during initialization, eliminating double-login issues and providing seamless authentication.
 
+```mermaid
+sequenceDiagram
+  participant Backend
+  participant App as "Browser application"
+  participant MSAL as "MSAL module"
+  participant Entra as "Microsoft identity platform"
+  Backend->>App: Inject short-lived SPA auth code
+  App->>MSAL: setAuthCode(code)
+  MSAL->>Entra: exchange auth code during initialization
+  Entra-->>MSAL: tokens and account
+  MSAL-->>App: initialized authenticated provider
+```
+
 ## Usage
 
 ```typescript
@@ -19,11 +32,13 @@ enableMSAL(configurator, (builder) => {
     }
   });
 
-  // Backend injects auth code as window.MSAL_AUTH_CODE during initial first page load
-  // This is the most secure approach - only available on first render, cleared after use
-  if (typeof window !== 'undefined' && window.MSAL_AUTH_CODE) {
-    builder.setAuthCode(window.MSAL_AUTH_CODE);
-    delete (window as any).MSAL_AUTH_CODE; // Clear after consuming
+  // The host injects the short-lived code for the initial page load only.
+  if (typeof window !== 'undefined') {
+    const browser = window as Window & { MSAL_AUTH_CODE?: string };
+    if (browser.MSAL_AUTH_CODE) {
+      builder.setAuthCode(browser.MSAL_AUTH_CODE);
+      delete browser.MSAL_AUTH_CODE;
+    }
   }
 
   builder.setRequiresAuth(true);
@@ -59,10 +74,13 @@ Pass `undefined` to clear/reset a previously configured auth code.
 **Example:**
 
 ```typescript
-// Best practice: Backend injects auth code on initial page load as window.MSAL_AUTH_CODE
-if (typeof window !== 'undefined' && window.MSAL_AUTH_CODE) {
-  builder.setAuthCode(window.MSAL_AUTH_CODE);
-  delete (window as any).MSAL_AUTH_CODE; // Clear after consuming to prevent reuse
+// Read the backend-issued code once and clear the global after registration.
+if (typeof window !== 'undefined') {
+  const browser = window as Window & { MSAL_AUTH_CODE?: string };
+  if (browser.MSAL_AUTH_CODE) {
+    builder.setAuthCode(browser.MSAL_AUTH_CODE);
+    delete browser.MSAL_AUTH_CODE;
+  }
 }
 
 // Clear/reset auth code when input is missing
@@ -70,6 +88,10 @@ builder.setAuthCode(undefined);
 ```
 
 ## Security
+
+> [!CAUTION]
+> An authorization code is a short-lived credential: transmit it securely, never
+> log it, and consume it once.
 
 - ✅ Auth codes: single-use, short-lived (5-10 min)
 - ✅ MSAL validates tokens from Microsoft authority

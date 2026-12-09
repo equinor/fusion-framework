@@ -3,10 +3,18 @@
 Development server primitives for Fusion Framework applications. The package combines Vite,
 React Fast Refresh, SPA environment injection, Fusion service discovery, and local API proxying.
 
-> [!TIP]
-> Most application developers should start with `ffc app dev`. Use this package directly when you
-> are building framework tooling, a custom development command, or a Vite integration that needs
-> control over server creation.
+## Development request flow
+
+```mermaid
+flowchart LR
+  Browser["Browser"] --> Spa["Vite SPA shell"]
+  Spa --> Discovery["/@fusion-services"]
+  Discovery --> Proxy["Dev-server API proxy"]
+  Proxy --> Upstream["Fusion service discovery"]
+  Browser --> Api["/@fusion-api service route"]
+  Api --> Proxy
+  Proxy --> Service["Upstream API service"]
+```
 
 ## Choose your entry point
 
@@ -33,8 +41,8 @@ const server = await createDevServer({
       portal: { id: 'my-portal' },
       title: 'My application',
       serviceDiscovery: {
-        url: 'https://service-discovery.example.com',
-        scopes: ['api://example.com/user_impersonation'],
+        url: '/@fusion-services',
+        scopes: ['api://discovery/.default'],
       },
       msal: {
         clientId: 'client-id',
@@ -42,20 +50,35 @@ const server = await createDevServer({
         redirectUri: '/authentication/login-callback',
         requiresAuth: 'true',
       },
+      serviceWorker: {
+        resources: [
+          {
+            url: '/@fusion-services',
+            scopes: ['api://discovery/.default'],
+          },
+        ],
+      },
     },
   },
-  api: { serviceDiscoveryUrl: 'https://service-discovery.example.com' },
+  api: { serviceDiscoveryUrl: 'https://service-discovery.example.com/services' },
 });
 
 await server.listen();
 server.printUrls();
 ```
 
-The browser receives `spa.templateEnv`. The Node development server uses
-`api.serviceDiscoveryUrl` to fetch service definitions and create same-origin proxy routes. These
-two URLs often point to the same endpoint, but they serve different consumers.
+The browser uses `spa.templateEnv.serviceDiscovery.url` to call the local
+`/@fusion-services` route. The Node development server uses
+`api.serviceDiscoveryUrl` as the upstream endpoint and creates same-origin
+proxy routes. These values have different roles: the browser URL is normally
+relative, while the upstream URL is the real service-discovery endpoint.
 
 Continue with [Getting started](docs/getting-started.md) for the complete mental model.
+
+> [!TIP]
+> **For newcomers:** Most application developers should start with `ffc app dev`. Use this package directly when you
+> are building framework tooling, a custom development command, or a Vite integration that needs
+> control over server creation.
 
 ## Send app telemetry to a local OTLP collector
 
@@ -108,7 +131,7 @@ help button opens the right article, see
 the analytics an app tracks, see
 [Test analytics locally](../utils/openapi-mock-server/docs/testing-analytics.md).
 
-## Learn in order
+## Further reading
 
 1. [Getting started](docs/getting-started.md) explains the server lifecycle and smallest useful setup.
 2. [Configure the dev server](docs/configuration.md) covers SPA environment, API proxying, and logging.
@@ -133,6 +156,35 @@ the analytics an app tracks, see
   local development traffic apart. Add more with `api.headers`; `ffc` adds `X-Fusion-Mock: true|false`.
 - The package configures development; it does not build or publish applications.
 - Mock-server installation and process lifecycle are optional and external to this package.
+
+> [!NOTE]
+> **For experts:** `spa.templateEnv.serviceDiscovery.url` is the browser-facing local route,
+> normally `'/@fusion-services'`. `api.serviceDiscoveryUrl` is the upstream
+> service-discovery endpoint contacted by the Node dev server.
+
+## FAQ
+
+### Which service-discovery URL goes in the browser config?
+
+Use the dev-server route, normally `'/@fusion-services'`, in
+`spa.templateEnv.serviceDiscovery.url`. Set the upstream endpoint in
+`api.serviceDiscoveryUrl`.
+
+### Does `createDevServer` start listening?
+
+No. It returns a configured `ViteDevServer`; call `listen()` and then
+`printUrls()` when you own the lifecycle.
+
+### How do I add an app API mock?
+
+Use `@equinor/fusion-framework-cli-plugin-mock-server` with
+`mocks/<service>.mock.ts` modules. Keep this package's `api.routes` for
+development-host endpoints.
+
+### Does this package build or publish the app?
+
+No. It configures local development. Use the Fusion CLI for app build,
+packaging, and publishing commands.
 
 ## License
 

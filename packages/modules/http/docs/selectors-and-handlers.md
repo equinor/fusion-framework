@@ -60,6 +60,9 @@ Handlers are sequential operator pipelines attached to each client instance.
 - returning `void` keeps the previous value flowing through the pipeline
 - operators run in insertion order
 
+> [!WARNING]
+> `add(key, operator)` throws when that key already exists; use `set(key, operator)` when you intend to replace an operator.
+
 The public handler types and utilities are exported from `@equinor/fusion-framework-module-http/operators`.
 
 ## Default Request Pipeline

@@ -77,3 +77,6 @@ class MyRemoteAdapter implements IAnalyticsAdapter {
 
 builder.setAdapter('remote', async () => new MyRemoteAdapter());
 ```
+
+> [!NOTE]
+> **For experts:** If a custom adapter owns listeners or transport resources, implement `[Symbol.dispose]` to release them.

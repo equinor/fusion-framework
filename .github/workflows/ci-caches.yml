@@ -1,0 +1,236 @@
+name: ⚡ CI Caches
+
+# Manages repository Actions caches in one place:
+# - Push to main: prime pnpm store, Turbo build, node_modules, and Playwright caches once,
+#   decoupled from CI jobs so concurrent workflows do not race to save the same cache key.
+# - Closed PR: purge PR-scoped caches immediately so they do not consume the 10GB quota.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types:
+      - closed
+
+concurrency:
+  group: ci-caches-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  # Only the latest push's lockfile matters for priming; closed-PR cleanups stay independent.
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+permissions:
+  actions: write # Required to delete stale main caches and closed PR caches
+  contents: read
+
+jobs:
+  prime-playwright-cache:
+    name: Save Playwright cache (${{ matrix.os }})
+    if: github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
+    runs-on: ${{ matrix.os }}
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/ms-playwright
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup node and install deps
+        id: node-setup
+        uses: $/.github/actions/node-setup
+        with:
+          cache-node-modules: "true"
+          cache-turbo: "false"
+
+      - name: Save node_modules
+        if: steps.node-setup.outputs.node-modules-cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            node_modules
+            packages/**/node_modules
+            cookbooks/*/node_modules
+            site/node_modules
+          key: node-modules-fusion-v1-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Get Playwright version
+        id: playwright
+        shell: bash
+        run: |
+          version=$(pnpm --filter @equinor/fusion-framework-vitest-plugin-react-app exec playwright --version)
+          echo "version=${version#Version }" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Playwright browsers
+        id: playwright-restore
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: playwright-fusion-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter @equinor/fusion-framework-vitest-plugin-react-app exec playwright install chromium
+
+      - name: Save Playwright browsers
+        if: steps.playwright-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: playwright-fusion-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+      - name: Delete stale hosted-runner caches
+        if: steps.playwright-restore.outputs.cache-hit != 'true' || steps.node-setup.outputs.node-modules-cache-hit != 'true'
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          playwrightKey="playwright-fusion-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}"
+          nodeModulesKey="node-modules-fusion-v1-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('pnpm-lock.yaml') }}"
+          for prefix in \
+            "playwright-fusion-v2-${{ runner.os }}-${{ runner.arch }}-" \
+            "node-modules-fusion-v1-${{ runner.os }}-${{ runner.arch }}-node24-"; do
+            cacheIds=$(gh cache list --repo "${{ github.repository }}" --ref refs/heads/main \
+              --key "$prefix" --limit 100 --json id,key,createdAt \
+              --jq "sort_by(.createdAt) | reverse | .[1:] | .[] | select(.key != \"$playwrightKey\" and .key != \"$nodeModulesKey\") | .id")
+            for id in $cacheIds; do
+              echo "Deleting stale cache $id"
+              gh cache delete "$id" --repo "${{ github.repository }}" || true
+            done
+          done
+
+  prime-cache:
+    name: Save pnpm and Turbo caches
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      - name: Setup pnpm
+        shell: bash
+        run: |
+          corepack enable pnpm
+          corepack install --global pnpm@12.23.0
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore previous Turbo cache
+        id: turbo-cache-restore
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-fusion-v1-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-fusion-v1-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            turbo-fusion-v1-${{ runner.os }}-
+
+      - name: Check for an existing exact-match cache
+        id: pnpm-store-restore
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-fusion-v1-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      # Rebuild only when this commit has not already produced a complete cache.
+      # A restored earlier cache makes unchanged tasks cheap while Turbo adds the
+      # outputs introduced by this commit.
+      - name: Prime Turbo build cache
+        if: steps.turbo-cache-restore.outputs.cache-hit != 'true'
+        run: pnpm build
+
+      - name: Save Turbo build cache
+        if: steps.turbo-cache-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-fusion-v1-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+
+      # Cache keys are immutable, so every lockfile change saves a brand-new
+      # store on top of the previous one and old package versions never get
+      # dropped. Pruning here keeps the saved cache scoped to what this
+      # lockfile actually needs instead of growing unbounded.
+      - name: Prune pnpm store
+        if: steps.pnpm-store-restore.outputs.cache-hit != 'true'
+        run: pnpm store prune
+
+      - name: Save pnpm store
+        if: steps.pnpm-store-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-fusion-v1-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      # Cache keys are immutable, so every save creates a brand-new entry
+      # instead of replacing the previous one — old pnpm-store entries for
+      # main never get evicted by anything but GitHub's 10GB LRU quota.
+      # Delete them here, keeping a couple of recent fallbacks so an
+      # in-flight workflow always finds a cache to restore from.
+      - name: Delete stale pnpm store caches
+        if: steps.pnpm-store-restore.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          currentKey="pnpm-store-fusion-v1-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}"
+          cacheIds=$(gh cache list --repo "${{ github.repository }}" --ref refs/heads/main \
+            --key "pnpm-store-fusion-v1-${{ runner.os }}-" --limit 100 \
+            --json id,key,createdAt \
+            --jq "sort_by(.createdAt) | reverse | .[2:] | .[] | select(.key != \"$currentKey\") | .id")
+          for id in $cacheIds; do
+            echo "Deleting stale pnpm store cache $id"
+            gh cache delete "$id" --repo "${{ github.repository }}" || true
+          done
+
+      # Commit-scoped keys preserve incremental builds while bounded retention
+      # prevents Turbo artifacts from consuming the repository cache quota.
+      - name: Delete stale Turbo caches
+        if: steps.turbo-cache-restore.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          currentKey="turbo-fusion-v1-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}"
+          cacheIds=$(gh cache list --repo "${{ github.repository }}" --ref refs/heads/main \
+            --key "turbo-fusion-v1-${{ runner.os }}-" --limit 100 \
+            --json id,key,createdAt \
+            --jq "sort_by(.createdAt) | reverse | .[2:] | .[] | select(.key != \"$currentKey\") | .id")
+          for id in $cacheIds; do
+            echo "Deleting stale Turbo cache $id"
+            gh cache delete "$id" --repo "${{ github.repository }}" || true
+          done
+
+  cleanup:
+    name: Delete caches for closed PR
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          echo "Fetching caches for $BRANCH"
+          cacheKeys=$(gh cache list --repo "$REPO" --ref "$BRANCH" --limit 100 --json id --jq '.[].id')
+
+          if [ -z "$cacheKeys" ]; then
+            echo "No caches found for $BRANCH"
+            exit 0
+          fi
+
+          for id in $cacheKeys; do
+            echo "Deleting cache $id"
+            gh cache delete "$id" --repo "$REPO" || true
+          done

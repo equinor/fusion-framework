@@ -1,25 +1,34 @@
 # @equinor/fusion-framework-cli-plugin-ai-chat
 
-Interactive AI chat plugin for the Fusion Framework CLI (`ffc`). It adds the `ffc ai chat` command, which opens a readline-based conversation with an Azure OpenAI model, grounded in Fusion documentation retrieved from an Azure Cognitive Search vector store (Retrieval-Augmented Generation).
+`@equinor/fusion-framework-cli-plugin-ai-chat` adds an interactive,
+readline-based `ffc ai chat` command. It resolves a model through the Fusion AI
+module, streams responses to the terminal, and keeps a bounded conversation
+history.
 
-> [!WARNING]
-> **Work in progress** — API surface and behaviour may change without notice. Intended for internal testing of vector-store search capabilities; not recommended for production use.
+## Chat request flow
 
-## Who should use this
-
-Developers and maintainers who want to ask natural-language questions about the Fusion Framework codebase from the terminal. The command augments LLM answers with context retrieved from an indexed documentation store, so responses are Fusion-specific rather than generic.
-
-## Quick start
-
-### Install the plugin
-
-```sh
-pnpm add -D @equinor/fusion-framework-cli-plugin-ai-chat
+```mermaid
+flowchart LR
+  User["Terminal user"] --> CLI["ffc ai chat"]
+  CLI --> Options["Shared AI options"]
+  Options --> Framework["Fusion AI framework"]
+  Framework --> Model["Configured chat model"]
+  Model -->|"streamed response"| CLI
+  CLI --> History["Bounded conversation history"]
+  History --> CLI
 ```
 
-### Register the plugin in `fusion-cli.config.ts`
+## Install
+
+```sh
+pnpm add -D @equinor/fusion-framework-cli \
+  @equinor/fusion-framework-cli-plugin-ai-chat
+```
+
+Register the package:
 
 ```ts
+// fusion-cli.config.ts
 import { defineFusionCli } from '@equinor/fusion-framework-cli';
 
 export default defineFusionCli(() => ({
@@ -27,116 +36,87 @@ export default defineFusionCli(() => ({
 }));
 ```
 
-### Start a chat session
+## Quick start
 
 ```sh
-ffc ai chat \
-  --openai-chat-deployment gpt-4o \
-  --azure-search-endpoint https://my-search.search.windows.net \
-  --azure-search-index-name fusion-docs
+pnpm exec ffc ai chat
+pnpm exec ffc ai chat --chat-model gpt-5.1-chat --history-limit 30
 ```
 
-All flags can also be supplied as environment variables (see [Environment variables](#environment-variables) below).
+`--chat-model` defaults to `gpt-5.1-chat` and can be set with
+`FUSION_AI_CHAT_MODEL`. The command uses Fusion service discovery and the
+Fusion AI module; it does not accept direct Azure OpenAI or Azure AI Search
+endpoint flags.
 
-## Key concepts
+> [!TIP]
+> **For newcomers:** install the plugin and register it in
+> `fusion-cli.config.ts`; then run `pnpm exec ffc ai chat`.
 
-### Retrieval-Augmented Generation (RAG)
+## Options and exports
 
-Every user message triggers a similarity search against the configured Azure Cognitive Search index. The top-_k_ documents are injected into a system prompt built by `createSystemMessage`, so the LLM prioritises Fusion-specific knowledge over general training data.
+| Option | Environment variable | Default | Purpose |
+| --- | --- | --- | --- |
+| `--env <env>` | `FUSION_ENV` | `ci` | Fusion service-discovery environment |
+| `--token <token>` | `FUSION_TOKEN` | Not set | Explicit bearer token |
+| `--tenant-id <id>` | `FUSION_TENANT_ID` | Fusion tenant | Azure Identity tenant |
+| `--client-id <id>` | `FUSION_CLIENT_ID` | Fusion CLI client | Azure Identity client |
+| `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-5.1-chat` | Chat deployment name |
+| `--history-limit <number>` | — | `20` | Maximum retained history size |
+| `--verbose` | — | `false` | Print initialization and chat diagnostics |
+| `-d, --debug` | `RUNNER_DEBUG` | `false` | Shared AI-plugin debug option |
 
-### Conversation history compression
+When history reaches 10 messages, the command summarizes the oldest 5 and
+replaces them with one assistant summary. It then enforces the history limit.
+Type `clear` to clear the conversation; press `Ctrl+C` to exit.
 
-When the message history reaches **10 messages**, the oldest **5** are summarised into a single assistant message using an AI call. A hard cap (`--history-limit`, default **20**) drops the oldest non-summary messages if the history still exceeds the limit after compression.
+The package root exports `registerChatPlugin` as its named and default export.
+It registers the `ai chat` command; internal command and prompt modules are
+not additional package subpath exports.
 
-### LangChain chain pipeline
+## Common tasks
 
-The command constructs a `RunnableSequence` from `@langchain/core`:
+- **Use an ambient CI identity:** configure Azure Identity for the job and set
+  `FUSION_ENV` if the command should target a non-default environment.
+- **Supply an explicit token:** use `FUSION_TOKEN` or `--token`.
+- **Print diagnostics:** use `--verbose`.
+- **Index and search documents:** install
+  `@equinor/fusion-framework-cli-plugin-ai-index`; chat does not perform RAG.
 
-1. **Format prompt** — retrieves context, builds the system message, and assembles the `ChatMessage[]` array.
-2. **Chat model** — invokes the Azure OpenAI chat deployment.
-3. **String output parser** — extracts the streamed text for display.
+For CI, set `FUSION_ENV` and configure Azure Identity or `FUSION_TOKEN`; the
+AI framework bootstrap does not open an interactive browser login.
 
-## API surface
+**Debug caveat:** the source defines both the shared AI `--debug` option and a
+chat-specific `--debug` behavior that sets `OPENAI_LOG=debug`. Use `--verbose`
+for predictable chat diagnostics and check `ffc ai chat --help` before
+automating debug behavior.
 
-| Export | Module | Description |
-|---|---|---|
-| `registerChatPlugin` | `index.ts` | Registers the `ai chat` command on a Commander program. Default export. |
-| `command` | `chat.ts` | Pre-configured Commander `Command` with all AI and chat-specific options. |
-| `createSystemMessage` | `system-message-template.ts` | Builds the RAG system prompt from retrieved context. |
-| `version` | `version.ts` | Auto-generated package version string. |
+> [!NOTE]
+> **For experts:** this command sends conversation history to the configured
+> Fusion AI chat model. It does not retrieve context from an AI Search index.
 
-## Command reference — `ffc ai chat`
+## FAQ
 
-### Options
+### Does this chat search indexed documentation?
 
-| Flag | Default | Description |
-|---|---|---|
-| `--openai-api-key <key>` | — | API key for Azure OpenAI |
-| `--openai-api-version <version>` | `2024-02-15-preview` | Azure OpenAI API version |
-| `--openai-instance <name>` | — | Azure OpenAI instance name |
-| `--openai-chat-deployment <name>` | — | Chat model deployment name (**required**) |
-| `--openai-embedding-deployment <name>` | — | Embedding deployment name |
-| `--azure-search-endpoint <url>` | — | Azure Cognitive Search endpoint (**required**) |
-| `--azure-search-api-key <key>` | — | Azure Cognitive Search API key (**required**) |
-| `--azure-search-index-name <name>` | — | Search index name (**required**) |
-| `--context-limit <number>` | `5` | Maximum context documents to retrieve per message |
-| `--history-limit <number>` | `20` | Maximum messages before compression kicks in |
-| `--verbose` | `false` | Print retrieval diagnostics and chain execution details |
+No. The current command invokes the configured chat model with conversation
+history. Use the separate AI index plugin for indexing and search.
 
-### Environment variables
+### How do I change the model?
 
-Every CLI flag has an equivalent environment variable:
+Pass `--chat-model <name>` or set `FUSION_AI_CHAT_MODEL`. The default is
+`gpt-5.1-chat`.
 
-| Variable | Maps to |
-|---|---|
-| `AZURE_OPENAI_API_KEY` | `--openai-api-key` |
-| `AZURE_OPENAI_API_VERSION` | `--openai-api-version` |
-| `AZURE_OPENAI_INSTANCE_NAME` | `--openai-instance` |
-| `AZURE_OPENAI_CHAT_DEPLOYMENT_NAME` | `--openai-chat-deployment` |
-| `AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME` | `--openai-embedding-deployment` |
-| `AZURE_SEARCH_ENDPOINT` | `--azure-search-endpoint` |
-| `AZURE_SEARCH_API_KEY` | `--azure-search-api-key` |
-| `AZURE_SEARCH_INDEX_NAME` | `--azure-search-index-name` |
+### Why is the command missing?
 
-### Interactive commands
+Check that the plugin is installed and listed in the active
+`fusion-cli.config.ts`.
 
-| Input | Effect |
-|---|---|
-| `clear` | Clears conversation history |
-| `Ctrl+C` | Exits immediately |
+### Does `clear` reset the model or authentication?
 
-## Common patterns
+No. It clears the in-memory conversation history for the current process.
 
-### Run with environment variables only
+## Further reading
 
-```sh
-export AZURE_OPENAI_API_KEY="..."
-export AZURE_OPENAI_CHAT_DEPLOYMENT_NAME="gpt-4o"
-export AZURE_SEARCH_ENDPOINT="https://my-search.search.windows.net"
-export AZURE_SEARCH_API_KEY="..."
-export AZURE_SEARCH_INDEX_NAME="fusion-docs"
-
-ffc ai chat
-```
-
-### Retrieve more context per query
-
-```sh
-ffc ai chat --context-limit 10
-```
-
-### Keep a longer conversation history
-
-```sh
-ffc ai chat --history-limit 50
-```
-
-### Debug retrieval and chain execution
-
-```sh
-ffc ai chat --verbose
-```
-
-## License
-
-ISC
+- [Chat command reference](./docs/command-reference.md)
+- [Shared AI options and authentication](../ai-base/docs/options-and-bootstrap.md)
+- [AI index plugin](../ai-index/README.md)

@@ -14,6 +14,12 @@
   - @equinor/fusion-framework-react-components-people-provider@2.0.11
   - @equinor/fusion-framework-react@9.0.6
 
+## 11.2.0
+
+### Minor Changes
+
+- 2a4ffab: Keep the Dev Portal in light mode by default. Enable **Dark mode** under **My Features → Portal Features**, then use the App Portal-style **Appearance** toggle to cycle through **System**, **Light**, and **Dark**. The Dev Portal saves your choice and restores it if you turn the flag off and back on.
+
 ## 11.1.13
 
 ### Patch Changes

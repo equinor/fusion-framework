@@ -122,8 +122,9 @@ flowchart TD
 
 This modular approach ensures that each component has a clear responsibility while working together to provide a unified development environment tailored specifically for Fusion Framework applications. 
 
-> [!TIP]
-> The **Developer Portal** serves as a minimal template for Fusion ecosystem development. It can be substituted with any portal implementation, including production portals from the portal store, enabling comprehensive testing across different portal configurations and environments.
+> [!NOTE]
+> **For experts:** The **Developer Portal** is a minimal local template and can be substituted with
+> another portal implementation, including a production portal from the portal store.
 
 ## Development Environment Startup
 
@@ -217,8 +218,11 @@ flowchart LR
 ```
 
 The mock server is a standalone foreground process and never fetches remote discovery. Plain
-`ffc app dev` still uses real discovery and overlays visible local definitions. `ffc app dev
---mock` points discovery at the standalone server and is intentionally isolated.
+`ffc app dev` still uses real discovery and overlays visible local definitions.
+
+> [!WARNING]
+> `ffc app dev --mock` is intentionally isolated: a service missing from the standalone server's
+> presets and local modules will not fall back to real service discovery.
 
 See [Develop with mock services](../../dev-server/docs/mocking.md) for a copyable module and
 discovery-mode guidance.

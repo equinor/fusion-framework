@@ -42,6 +42,10 @@ ffc mock-server
 ffc app dev --mock http://localhost:4010
 ```
 
+> [!TIP]
+> **For newcomers:** Run the app with `--mock` so its analytics requests go to the local mock
+> server rather than relying on production service discovery.
+
 The startup log shows where analytics are recorded:
 
 ```text
@@ -124,6 +128,10 @@ test('tracks page views', async ({ context, page }) => {
   expect(JSON.parse(event.data_body_data ?? 'null')).toEqual({ route: '/people' });
 });
 ```
+
+> [!NOTE]
+> **For experts:** Set the persona and read events through the same browser context's
+> `context.request`; `waitFor` accounts for the portal's batched delivery.
 
 - `list(request, filter?)` returns the session's received events, oldest first. Filter by
   `eventName`, `appKey`, or `feature`.
@@ -231,6 +239,10 @@ Other events keep `data_body` and `data_attributes` as JSON.
 - Cursors are opaque but not Fabric's tokens; do not store them.
 - Like production, an event whose value is a plain string or number instead of an object stores
   `null` data. `useTrackFeature` always sends an object.
+
+> [!CAUTION]
+> The mock does not enforce production app-admin authorization unless you provide `isAppAdmin`;
+> do not treat a passing mock query as proof of production access control.
 
 ## Use the mocks programmatically
 

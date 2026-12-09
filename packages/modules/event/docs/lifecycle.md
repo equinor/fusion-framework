@@ -1,8 +1,7 @@
 # Lifecycle
 
-> **Async listeners:** listeners are allowed to run async, so when `cancelable: false` the
-> dispatcher does not await their resolution — cancellation order across listeners is not
-> guaranteed in that case.
+> [!NOTE]
+> **For experts:** When `cancelable: false`, the dispatcher does not await asynchronous listeners, so cancellation order across listeners is not guaranteed.
 
 ## Dispatch sequence
 
@@ -72,17 +71,13 @@ modules.event.addEventListener('myEvent', (event) => {
 });
 ```
 
-> **Note:** The dispatcher `await`s each cancelable listener internally, so `preventDefault()`
-> calls are always respected in listener order — even if the caller doesn't `await` the
-> `dispatchEvent` call. `await` is only needed when the caller must inspect the resolved
-> event (e.g. `event.canceled`) or wait for dispatch to fully complete.
+> [!IMPORTANT]
+> The dispatcher awaits cancelable listeners, so `preventDefault()` is honored in listener order even if the caller does not await `dispatchEvent`. Await the returned promise only to inspect the event or wait for dispatch to finish.
 
 ## Bubbling
 
-> **Event bubbling:** when a module instance is initialized with a reference to a parent
-> instance, the event module subscribes to the parent's event provider by default — a
-> consumer (e.g. an App) dispatching a `canBubble` event forwards it to its parent (e.g. a
-> Portal) automatically.
+> [!TIP]
+> **For newcomers:** A child event provider forwards `canBubble` events to its parent by default; use `stopPropagation()` or `canBubble: false` when an event must stay local.
 
 Events bubble to parent providers by default (`canBubble: true`). A listener can stop propagation:
 

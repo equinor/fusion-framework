@@ -1,34 +1,80 @@
 # @equinor/fusion-framework-react-ag-charts
 
-Fusion Framework wrapper for [AG Charts](https://www.ag-grid.com/charts/) in React.
-This package re-exports the AG Charts React component, community modules, and enterprise modules through Fusion-scoped entry points so that chart library versions stay aligned across all Fusion applications.
+`@equinor/fusion-framework-react-ag-charts` re-exports the AG Charts React component and provides
+Fusion-managed entry points for AG Charts community and enterprise APIs. Use it to render charts in a
+Fusion Framework React application while consuming the repository's aligned AG Charts versions.
+This is a chart renderer, not a Fusion application host or a data-fetching module.
 
-## Who Should Use This
+```mermaid
+flowchart TD
+    Host["Fusion React application"] --> Registry["Register chart modules once"]
+    Registry --> Component["AgCharts React component"]
+    Data["Application-owned chart data"] --> Options["AgChartOptions"]
+    Options --> Component
+```
 
-Use `@equinor/fusion-framework-react-ag-charts` whenever you need to render charts
-inside a Fusion Framework React application. The package ensures every app
-consumes the same AG Charts version, avoiding duplicate bundles and version
-mismatches.
-
-## Installation
+## Install
 
 ```sh
 pnpm add @equinor/fusion-framework-react-ag-charts
 ```
 
-## Entry Points
+The package has React and React DOM 18 or 19 peer requirements and also declares
+`@equinor/fusion-framework-react-module` as a peer dependency.
 
-| Sub-path | What it provides | Upstream package |
-| --- | --- | --- |
-| `@equinor/fusion-framework-react-ag-charts` | `AgCharts` React component and React-level utilities | `ag-charts-react` |
-| `@equinor/fusion-framework-react-ag-charts/community` | Community modules (`AllCommunityModule`), `ModuleRegistry`, and chart option types (`AgChartOptions`, `AgChartTheme`, …) | `ag-charts-community` |
-| `@equinor/fusion-framework-react-ag-charts/enterprise` | Enterprise modules (`AgChartsEnterpriseModule`) and enterprise-only chart types | `ag-charts-enterprise` |
+## Render a chart
 
-## Quick Start
+Register the community module once during application startup. Keep asynchronous data loading and
+its error state in the owning application; `AgCharts` accepts options and renders them.
 
-### 1. Register Community Modules
+```tsx
+import { useState } from 'react';
+import { AgCharts } from '@equinor/fusion-framework-react-ag-charts';
+import {
+  AllCommunityModule,
+  ModuleRegistry,
+  type AgChartOptions,
+} from '@equinor/fusion-framework-react-ag-charts/community';
 
-Register chart modules **once** at application startup before rendering any chart:
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+type SalesChartProps = {
+  options: AgChartOptions;
+  loading: boolean;
+  error?: Error;
+};
+
+export function SalesChart({ options, loading, error }: SalesChartProps) {
+  if (loading) return <p>Loading chart data…</p>;
+  if (error) return <p role="alert">Could not load chart data: {error.message}</p>;
+  return <AgCharts options={options} />;
+}
+
+export function ExampleChart() {
+  const [options] = useState<AgChartOptions>({
+    data: [{ month: 'Jan', sales: 12 }, { month: 'Feb', sales: 18 }],
+    series: [{ type: 'bar', xKey: 'month', yKey: 'sales' }],
+  });
+  return <SalesChart options={options} loading={false} />;
+}
+```
+
+`options` is an AG Charts options object. Store or memoize it when practical so unrelated React
+renders do not recreate the chart configuration. Register modules before rendering any chart.
+
+> [!TIP]
+> **For newcomers:** Start with `AgCharts`, `AgChartOptions`, and `AllCommunityModule`. Add
+> enterprise features only when the application has the required license.
+
+## Choose an entry point
+
+| Import | Exports and use |
+| --- | --- |
+| `@equinor/fusion-framework-react-ag-charts` | `AgCharts` and the `ag-charts-react` exports. |
+| `@equinor/fusion-framework-react-ag-charts/community` | `ModuleRegistry`, `AllCommunityModule`, chart option types such as `AgChartOptions`, and all community exports. |
+| `@equinor/fusion-framework-react-ag-charts/enterprise` | `AgChartsEnterpriseModule` and all enterprise exports. Requires an AG Charts enterprise license. |
+
+Community module registration:
 
 ```ts
 import {
@@ -39,69 +85,43 @@ import {
 ModuleRegistry.registerModules([AllCommunityModule]);
 ```
 
-### 2. Render a Chart
+For AG Grid integrated charts, use `IntegratedChartsModule.with(AgChartsEnterpriseModule)` from the
+AG Grid enterprise entry point and `AgChartsEnterpriseModule` from this package's `/enterprise`
+entry point. See [charts with AG Grid](../ag-grid/docs/themes-and-modules.md#integrated-charts).
 
-```tsx
-import { useState } from 'react';
-import { AgCharts } from '@equinor/fusion-framework-react-ag-charts';
-import type { AgChartOptions } from '@equinor/fusion-framework-react-ag-charts/community';
+## Architecture and boundaries
 
-const ChartExample = () => {
-  const [chartOptions] = useState<AgChartOptions>({
-    data: [
-      { month: 'Jan', avgTemp: 2.3, iceCreamSales: 162000 },
-      { month: 'Mar', avgTemp: 6.3, iceCreamSales: 302000 },
-      { month: 'May', avgTemp: 16.2, iceCreamSales: 800000 },
-      { month: 'Jul', avgTemp: 22.8, iceCreamSales: 1254000 },
-      { month: 'Sep', avgTemp: 14.5, iceCreamSales: 950000 },
-      { month: 'Nov', avgTemp: 8.9, iceCreamSales: 200000 },
-    ],
-    series: [{ type: 'bar', xKey: 'month', yKey: 'iceCreamSales' }],
-  });
+This package is a thin re-export, not a Fusion module. It does not configure chart data, fetch data,
+or own loading and error UI. Choose chart modules at app startup, then let the React component that
+owns the data render its loading, error, and empty states before mounting `AgCharts`.
 
-  return <AgCharts options={chartOptions} />;
-};
-```
+> [!NOTE]
+> **For experts:** Import the component from the root, shared types and community modules from
+> `/community`, and licensed features from `/enterprise`. Avoid registering modules during component
+> rendering.
 
-## Enable Enterprise Chart Features
+## FAQ
 
-Import `AgChartsEnterpriseModule` from the `/enterprise` sub-path to unlock
-advanced chart types such as waterfall, heatmap, sunburst, and treemap.
+### Does this package fetch chart data?
 
-> Enterprise features require a valid AG Charts enterprise license. Follow the steps to [Integrate AG Charts with AG Grid](#integrate-ag-charts-with-ag-grid) to enable the license for AG Charts.
+No. Fetch data in the owning application, show loading and error states there, then pass the resolved
+`AgChartOptions` to `AgCharts`.
 
-```ts
-import { AgChartsEnterpriseModule } from '@equinor/fusion-framework-react-ag-charts/enterprise';
-```
+### Where do I import `AgChartOptions`?
 
-## Integrate AG Charts with AG Grid
+From `@equinor/fusion-framework-react-ag-charts/community`.
 
-When using AG Grid's built-in charting (integrated charts), pass the AG Charts
-enterprise module to `IntegratedChartsModule.with()`. This requires the
-`@equinor/fusion-framework-react-ag-grid` package:
+### How do I enable enterprise chart features?
 
-```ts
-import { IntegratedChartsModule } from '@equinor/fusion-framework-react-ag-grid/enterprise';
-import { AgChartsEnterpriseModule } from '@equinor/fusion-framework-react-ag-charts/enterprise';
+Import `AgChartsEnterpriseModule` from `/enterprise` and configure licensing according to AG Charts'
+enterprise requirements.
 
-enableAgGrid(configurator, (builder) => {
-  builder.addModule(IntegratedChartsModule.with(AgChartsEnterpriseModule));
-});
-```
+### Do I need a Fusion provider around `AgCharts`?
 
-## Key Concepts
+No. The chart component is a thin AG Charts React re-export. Fusion application data and configuration
+are separate concerns.
 
-- **Module registration** — AG Charts uses a modular architecture. You must
-  register the modules your application needs via `ModuleRegistry.registerModules()`
-  before any chart renders. `AllCommunityModule` is the easiest starting point.
-- **Chart options** — Charts are configured declaratively through an
-  `AgChartOptions` object that describes data, series types, axes, legends, and
-  themes.
-- **Thin wrapper** — This package does not add custom logic. It re-exports
-  upstream AG Charts packages so that Fusion applications share a single,
-  centrally managed version.
+## Further reading
 
-## Related Packages
-
-- [`@equinor/fusion-framework-react-ag-grid`](https://www.npmjs.com/package/@equinor/fusion-framework-react-ag-grid) — Fusion wrapper for AG Grid
-- [AG Charts documentation](https://www.ag-grid.com/charts/) — Upstream API reference and examples
+- [Registering modules and using enterprise charts](./docs/chart-setup.md)
+- [AG Charts documentation](https://www.ag-grid.com/charts/)

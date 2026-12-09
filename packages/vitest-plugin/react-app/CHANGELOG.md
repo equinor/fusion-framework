@@ -13,6 +13,12 @@
   - @equinor/fusion-framework-app@13.3.3-next.0
   - @equinor/fusion-framework-react@9.0.6
 
+## 2.0.9
+
+### Patch Changes
+
+- @equinor/fusion-framework-cli@15.8.3
+
 ## 2.0.8
 
 ### Patch Changes

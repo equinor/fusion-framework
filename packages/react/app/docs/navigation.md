@@ -2,6 +2,14 @@
 
 Set up client-side routing in your Fusion app using the framework-managed navigation module.
 
+```mermaid
+flowchart TD
+    Config["enableNavigation"] --> Module["Navigation module"]
+    Module --> Hook["useRouter"]
+    Hook --> Router["React Router instance"]
+    Router --> UI["Route components"]
+```
+
 **Import:**
 
 ```ts
@@ -38,7 +46,7 @@ Creates a router instance from route definitions. The returned router is compati
 > [!WARNING]
 > `useRouter` calls `INavigationProvider.createRouter()`, which is **deprecated** in the navigation module and emits a telemetry warning at runtime. For new apps, prefer `<Router>` from `@equinor/fusion-framework-react-router` directly — it handles the basename and Fusion context automatically without requiring `useRouter`.
 
-> [!CAUTION]
+> [!WARNING]
 > **Routes must be stable or memoised.** If you pass a new array reference on every render, the router will be recreated each time, resetting navigation state. Define routes outside the component or use `useMemo`.
 
 ### Minimal Routing Example

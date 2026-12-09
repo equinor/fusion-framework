@@ -27,6 +27,13 @@
   - @equinor/fusion-framework-vite-plugin-react-router@0.2.0-next.0
   - @equinor/fusion-framework-dev-portal@11.1.14-next.0
 
+## 15.8.3
+
+### Patch Changes
+
+- Updated dependencies [2a4ffab]
+  - @equinor/fusion-framework-dev-portal@11.2.0
+
 ## 15.8.2
 
 ### Patch Changes

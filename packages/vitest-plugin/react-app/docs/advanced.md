@@ -18,14 +18,15 @@ and the general `test.extend`/`test.override` mechanics Fusion builds on.
 | `renderAppComponent` | A component needs explicit `env`, `configure`, or parent `fusion` options |
 | `testApp` | A reusable fixture should not depend on Vite's automatic app-file resolution |
 
-All Fusion rendering APIs initialize modules asynchronously and must be awaited. The lower
-level helpers return `fusion.framework` and `fusion.app`, allowing a test to drive the exact
-module instances consumed by the rendered subject.
+> [!IMPORTANT]
+> All Fusion rendering APIs initialize modules asynchronously and must be awaited. The lower
+> level helpers return `fusion.framework` and `fusion.app`, allowing a test to drive the exact
+> module instances consumed by the rendered subject.
 
 ## Extend app configuration
 
 Create one reusable extended test when several cases need the same deterministic modules.
-This must extend `test` from `/test`, not `testApp` from the main entry point:
+This must extend `test` from `/test`, not `testApp` from the same subpath:
 `testApp`'s `configureApp` defaults to `undefined` (no Vite dependency, so no way to load the
 real `src/config.ts` as live code), while `/test`'s `test` seeds it with the app's real
 `configure` export via `appTestVitePlugin`'s virtual modules.
@@ -79,10 +80,10 @@ and does not leak to sibling blocks or other files — each `describe` starts fr
 base `test` again. Called at the top of the file (outside any `describe`), it applies to every
 test in that file.
 
-**`configureApp`'s default value, from `/test`, *is* the app's real `src/config.ts` `configure`
-export.** `test.override('configureApp', ...)` replaces that default outright — an override
-that doesn't call the real `configure(configurator, args)` itself, as below, skips the app's
-production module setup entirely rather than composing with it.
+> [!NOTE]
+> **For experts:** `/test`'s `configureApp` default is the app's real `src/config.ts` `configure`
+> export. `test.override('configureApp', ...)` replaces it outright; call the original
+> `configure(configurator, args)` to preserve the app's production module setup.
 
 ```tsx
 import { test } from '@equinor/fusion-framework-vitest-plugin-react-app/test';

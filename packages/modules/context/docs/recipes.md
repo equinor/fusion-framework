@@ -1,6 +1,6 @@
 # Recipes
 
-Configuration patterns that go beyond the [Configuration reference](../README.md#configuration-reference)
+Configuration patterns that go beyond the [configuration reference](./configuration-and-routing.md#configure-context-behavior)
 in the README.
 
 ## OData query parameters
@@ -39,7 +39,7 @@ enableContext(configurator, (builder) => {
 ```
 
 Pair this with a matching `setContextPathExtractor` so the same key round-trips back into a
-context id on page load — see [setContextPathExtractor](../README.md#configuration-reference)
+context id on page load — see [setContextPathExtractor](./configuration-and-routing.md#custom-url-shapes)
 in the README.
 
 ## Accepting a family of related context types

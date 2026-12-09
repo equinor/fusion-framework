@@ -18,6 +18,10 @@ The state module supports various value types through the `AllowedValue` type:
 ## StateProvider
 The `StateProvider` is the main interface for interacting with the state module. It provides methods for storing, retrieving, and observing state items.
 
+> [!TIP]
+> **For newcomers:** Use `getItem()` for a one-time read and `observeItem()` when
+> a consumer must react to later changes.
+
 ### Methods:
 - **`initialize?(): Promise<void>`** *(optional)*
   - Initializes the state provider if needed by the underlying storage.

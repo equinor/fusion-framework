@@ -1,164 +1,121 @@
 # @equinor/fusion-framework-vite-plugin-raw-imports
 
-Vite plugin that embeds text files as inline string modules via `?raw` imports.
+`@equinor/fusion-framework-vite-plugin-raw-imports` is a Vite plugin for
+handling selected text-file imports with `?raw`. It resolves files relative to
+the importer and reads them as UTF-8. Use it when the application needs a
+controlled set of raw-import extensions and explicit asset output behavior.
 
-Use this plugin when you need reliable raw-string imports in **Vite library mode** (`build.lib`) or when Vite's built-in `?raw` handler mishandles deeply nested relative paths. It is included automatically by `@equinor/fusion-framework-cli`.
+## Vite pipeline
 
-> [!NOTE]
-> Vite supports `?raw` imports natively, but treats them as static assets.
-> This plugin reads the file at build time and inlines the content directly
-> into the JavaScript bundle, so the string is available at runtime without
-> a separate asset request.
-
-## Who Should Use This
-
-- **Fusion app developers** — the plugin is already active when you build with `@equinor/fusion-framework-cli`. No setup needed.
-- **Library authors** building with `vite build --lib` who import markdown, text, or template files as strings.
-- **Anyone** hitting 404s or incorrect paths from Vite's native `?raw` with deeply nested relative imports.
-
-## Quick Start
-
-### Automatic (Fusion CLI)
-
-If you build with `@equinor/fusion-framework-cli`, the plugin is registered for you. Just import:
-
-```typescript
-import readme from '../../README.md?raw';
-console.log(readme); // full file content as a string
+```mermaid
+flowchart LR
+  App["Application module"] -->|"imports file.md?raw"| Vite["Vite pipeline"]
+  Vite --> Plugin["Raw imports plugin"]
+  Plugin -->|"development"| Text["JavaScript string module"]
+  Plugin -->|"build"| Asset["Emitted text asset"]
+  Asset --> Url["Imported asset URL"]
 ```
 
-### Manual Installation
+## Install
 
-```bash
+```sh
 pnpm add -D @equinor/fusion-framework-vite-plugin-raw-imports
 ```
 
-```typescript
+## Quick start
+
+```ts
 // vite.config.ts
 import { defineConfig } from 'vite';
-import { rawImportsPlugin } from '@equinor/fusion-framework-vite-plugin-raw-imports';
+import { rawImportsPlugin } from
+  '@equinor/fusion-framework-vite-plugin-raw-imports';
 
 export default defineConfig({
   plugins: [rawImportsPlugin()],
 });
 ```
 
-## Key Concepts
-
-### Build-Time Embedding
-
-The plugin runs during Vite's build (and dev-server) transform pipeline. When it encounters an import like `'./notes.md?raw'`, it:
-
-1. Resolves the file path relative to the importing module.
-2. Reads the file content from disk.
-3. Returns a virtual module: `export default "<file content>"`.
-
-The result is a regular JavaScript string — no asset request at runtime.
-
-### Extension Filtering
-
-By default only `.md` files are intercepted. All other `?raw` imports (images, shaders, etc.) fall through to Vite's built-in handler, so existing imports keep working.
-
-### Enforcement Phase
-
-The plugin registers with `enforce: 'pre'`, meaning it resolves imports **before** Vite's internal asset plugin. This avoids conflicts in library mode.
-
-## Common Patterns
-
-### Display Markdown in a React Component
-
-```tsx
-import readmeContent from '../../README.md?raw';
-import '@equinor/fusion-wc-markdown/markdown-viewer';
-
-export default function AboutPage() {
-  return <fwc-markdown-viewer>{readmeContent}</fwc-markdown-viewer>;
-}
+```ts
+import markdown from './docs/guide.md?raw';
 ```
 
-### Handle Additional File Extensions
+The default configuration intercepts `.md?raw`. Files with other extensions
+continue through Vite's normal `?raw` handling unless they are added to
+`extensions`.
 
-```typescript
-import { rawImportsPlugin } from '@equinor/fusion-framework-vite-plugin-raw-imports';
+> [!TIP]
+> **For newcomers:** the default extension is Markdown, so start with
+> `import text from './guide.md?raw'`.
 
-export default defineConfig({
-  plugins: [
-    rawImportsPlugin({
-      extensions: ['.md', '.txt', '.json'],
-    }),
-  ],
-});
+## Options and exports
+
+| Export or option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `rawImportsPlugin` | `(options?: RawImportsPluginOptions) => Plugin` | — | Create the plugin |
+| `default` | Same as `rawImportsPlugin` | — | Default export |
+| `RawImportsPluginOptions` | Type | — | Plugin options |
+| `extensions` | `string[]` | `['.md']` | File extensions to intercept; each needs a leading dot |
+| `assetDir` | `string` | `'assets'` | Build output subdirectory for emitted assets |
+
+During development, a matched import exports its file contents. During a
+build, the plugin emits the file and exports the resulting URL. The `assetDir`
+option changes the emitted file location, not the import specifier.
+
+## Common tasks
+
+### Handle Markdown and text files
+
+```ts
+rawImportsPlugin({ extensions: ['.md', '.txt'] });
 ```
+
+### Emit assets at the output root
+
+```ts
+rawImportsPlugin({ assetDir: '' });
+```
+
+### Decide between related plugins
+
+Use this package for configurable `?raw` extensions. Use
+`@equinor/fusion-framework-vite-plugin-markdown` when every Markdown import
+should be transformed as a string module; its behavior is documented
+separately.
+
+## Constraints
+
+- Matched files are read as UTF-8; binary files are not supported.
+- A read failure throws an error containing the resolved path.
+- Production builds emit a separate asset, so the import value is a URL rather
+  than the development-time file contents.
 
 > [!NOTE]
-> Extensions not listed in the `extensions` option are handled by Vite's
-> built-in `?raw` support, so image and shader imports remain unaffected.
+> **For experts:** development returns the file contents as a string; builds
+> emit a separate asset and return its URL. Account for that difference when
+> consuming the imported value.
 
-### Add TypeScript Declarations for Raw Imports
+## FAQ
 
-Create a declaration file so TypeScript recognises `?raw` imports:
+### Why is the import a URL after building?
 
-```typescript
-// src/types/raw.d.ts
-declare module '*.md?raw' {
-  const content: string;
-  export default content;
-}
-```
+Build mode emits the text as an asset and returns its URL. Development mode
+inlines the content as a string module.
 
-### Resolve Various Path Formats
+### How do I add `.txt` support?
 
-```typescript
-import a from './file.md?raw';            // same directory
-import b from '../README.md?raw';         // parent directory
-import c from '../../docs/guide.md?raw';  // deeply nested relative
-import d from '/src/docs/guide.md?raw';   // absolute from project root
-```
+Pass `extensions: ['.md', '.txt']` when creating the plugin.
 
-Paths are resolved relative to the importing file's directory.
+### Does this plugin handle images?
 
-## API Surface
+No. It reads matched files as UTF-8 text. Leave binary imports to Vite's asset
+handling.
 
-| Export | Type | Description |
-|---|---|---|
-| `rawImportsPlugin` | `(options?: RawImportsPluginOptions) => Plugin` | Factory that creates the Vite plugin instance. |
-| `default` | Same as `rawImportsPlugin` | Default export for convenient one-liner usage. |
-| `RawImportsPluginOptions` | `interface` | Configuration object accepted by the factory. |
+### Can I import a file without `?raw`?
 
-### `rawImportsPlugin(options?)`
+No. This plugin only intercepts imports whose specifier ends in `?raw`.
 
-Create a Vite plugin that intercepts `?raw` imports for configured file extensions and returns their content as inline string modules.
+## Further reading
 
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `options` | `RawImportsPluginOptions` | `undefined` | Optional configuration object. |
-| `options.extensions` | `string[]` | `['.md']` | File extensions to intercept. Each entry must include the leading dot. |
-
-**Returns:** `Plugin` — a Vite plugin with `resolveId` and `load` hooks.
-
-**Throws:** `Error` when a matched file cannot be read from disk. The error message includes the resolved path and the underlying OS error:
-
-```
-Failed to read file: /absolute/path/to/file.md. ENOENT: no such file or directory
-```
-
-## When to Use This Plugin vs Vite's Built-In `?raw`
-
-| Scenario | Recommendation |
-|---|---|
-| Standard app build, files inside `src/` | Vite's built-in `?raw` is usually sufficient. |
-| Library build with `build.lib` | Use this plugin — Vite's native handler can be inconsistent. |
-| Deeply nested relative paths (`../../`) | Use this plugin — it resolves relative paths more reliably. |
-| Binary files (images, fonts) | Do **not** use this plugin — it reads as UTF-8 text only. |
-
-## Constraints and Limitations
-
-- **Text files only** — binary content will be corrupted because the plugin reads with `utf-8` encoding.
-- **Build-time only** — file content is captured at build time; runtime file changes are not reflected.
-- **Bundle size** — large files are embedded verbatim in the JavaScript bundle, which affects bundle size.
-
-## Related Packages
-
-- `@equinor/fusion-framework-cli` — CLI that includes this plugin by default for all Vite builds.
-- `@equinor/fusion-imports` — similar raw-import functionality for esbuild-based builds.
-
+- [Raw-import configuration](./docs/configuration.md)
+- [Markdown plugin behavior](../markdown/docs/import-behavior.md)
+- [Vite asset handling](https://vite.dev/guide/assets.html)

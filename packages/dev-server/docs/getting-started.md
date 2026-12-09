@@ -52,9 +52,9 @@ await server.listen();
 server.printUrls();
 ```
 
-> [!NOTE]
-> `createDevServer` returns a Vite server but does not call `listen()`. Your command chooses when
-> startup happens and how startup failures are handled.
+> [!IMPORTANT]
+> `createDevServer` returns a Vite server but does not call `listen()`. Your command must call
+> `listen()` and choose how startup failures are handled.
 
 ## Generate configuration instead
 

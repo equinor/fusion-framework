@@ -5,6 +5,23 @@ service it discovers from a directory of OpenAPI specs at its own address, so a 
 Playwright) can point service discovery at one origin and drive per-test overrides directly over
 HTTP — no Vite or dev-server process involved.
 
+Use this package for a test-owned HTTP mock server, especially when Playwright needs to control
+responses at runtime. For the standard Fusion app workflow, prefer `ffc mock-server` and
+`ffc app dev --mock`; use `@equinor/fusion-openapi-mock` alone when an in-process mock is enough.
+
+```mermaid
+flowchart LR
+    A["Bundled preset"] --> C["Layer service definitions"]
+    B["Mock directories"] --> C
+    C --> D{"serviceDiscovery mode"}
+    D -->|"replace"| E["Replace same-key service"]
+    D -->|"merge"| F["Compose components, routes, middleware"]
+    E --> G["HTTP mock server"]
+    F --> G
+    G --> H["Discovery and service requests"]
+    I["Control API overrides"] --> G
+```
+
 ## When to use this package
 
 - You want a mock backend you can start and stop independently of your app's build tool (Vite,
@@ -41,6 +58,10 @@ pnpm exec fusion-mock --preset=fusion ./mocks --port 4010
 Sources are layered from left to right, so `./mocks` replaces same-key services from the bundled
 `fusion` preset. With no source argument, the CLI reads `./mocks`; with no `--port`, the operating
 system assigns a free port.
+
+> [!TIP]
+> **For newcomers:** If you only need mocks while developing a Fusion app, let the CLI start and
+> configure the server for you.
 
 ## Entry points
 
@@ -105,7 +126,36 @@ Add regressions that assert both the HTTP response and `params` for dotted value
 filenames and trailing-slash variants. The dependency is ESM-only and requires Node 22 or newer;
 keep using this package's ESM entry points.
 
-## Docs
+> [!NOTE]
+> **For experts:** A `serviceDiscovery: 'merge'` definition requires an earlier same-key service.
+> Its middleware routes run before the earlier layer's middleware; unmatched requests continue to
+> the earlier layer.
+
+## FAQ
+
+### Does this package fetch real service discovery?
+
+No. The standalone server builds discovery from the configured presets and local mock definitions;
+it does not fetch upstream discovery.
+
+### How do I layer an app mock over the bundled Fusion services?
+
+Call `.use('fusion').use('./mocks')` in that order. Same-key services normally replace earlier
+ones; `serviceDiscovery: 'merge'` composes with the earlier definition and requires it to exist.
+
+### How can Playwright override a response for one test?
+
+POST to `/@fusion-mock/:service/:operationId` with `{ status?, mock }`. Use
+`?scope=session` and a browser-context request client to isolate parallel workers; reset the
+session after the test.
+
+### How do I prevent a mock-mode browser test from reaching the public internet?
+
+Disable CLI telemetry and block non-loopback browser egress. For Fusion's service-worker-backed
+requests, use `context.route()` rather than `page.route()`; the dead-proxy pattern is documented
+in the Playwright guide.
+
+## Further reading
 
 - [Getting started](docs/getting-started.md) — directory convention, the bundled `fusion`
   preset, override mechanisms, layering, and running the server via the CLI or programmatically

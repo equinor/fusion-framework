@@ -3,6 +3,18 @@
 Tree-shakeable, function-based clients for Fusion platform services. Each API operation is an
 independent export, so applications bundle only the service endpoints they use.
 
+Use this package for typed Fusion Apps and Roles API operations. It is not a stateful service-client class or a replacement for the framework HTTP module; supply an `IHttpClient` created by the host.
+
+```mermaid
+flowchart LR
+  caller["Application"] --> endpoint["Service endpoint function"]
+  endpoint --> http["IHttpClient"]
+  http --> auth["Authentication and service discovery"]
+  http --> api["Fusion service API"]
+  api --> schema["Versioned Zod validation"]
+  schema --> result["Typed result"]
+```
+
 ## Installation
 
 ```sh
@@ -38,6 +50,9 @@ Every endpoint uses the same two-stage call:
 
 The API version selects both the argument and response types. Inputs and responses are validated
 with the matching versioned Zod schemas.
+
+> [!TIP]
+> **For newcomers:** Create the service-specific HTTP client through the framework, then bind it to an endpoint function and pass the operation arguments.
 
 ## Promises and observables
 
@@ -89,3 +104,33 @@ generation, and other OpenAPI tooling without a network request.
 
 Repository maintainers should use [CONTRIBUTING.md](./CONTRIBUTING.md) when adding a service,
 adding an API version, or synchronizing an existing OpenAPI contract.
+
+> [!NOTE]
+> **For experts:** Service functions are transport adapters, not stateful clients. `@equinor/fusion-framework-module-http` retains responsibility for auth, discovery, handlers, and request lifecycle.
+
+## FAQ
+
+### Why is there no package-root endpoint import?
+
+Endpoints are exported by service subpath so importing one service does not pull a monolithic namespace into the application bundle.
+
+### What does the API version argument do?
+
+The version key selects the version-specific argument and response schemas. A version key such as `'v1'` and its concrete API value resolve to that version; unsupported versions fail before the HTTP request is sent.
+
+### Can I subscribe instead of awaiting a promise?
+
+Yes. Pass `'json$'` as the endpoint method to receive an observable and subscribe to its `next` and `error` notifications.
+
+### Do these functions acquire tokens or resolve service URLs?
+
+No. Supply an `IHttpClient` created by the HTTP module. That client owns authentication and service discovery.
+
+### How do I mock a service contract?
+
+Use the published versioned OpenAPI JSON subpath as input to your test tooling, or replace the HTTP client at the application boundary.
+
+## Further reading
+
+- [Apps service guide](./docs/apps.md)
+- [Roles service guide](./docs/roles.md)

@@ -119,7 +119,8 @@ curl http://localhost:4010/@fusion-mock/health
 ```
 
 > [!TIP]
-> Use the health endpoint as the `url` readiness check in Playwright's `webServer` configuration.
+> **For newcomers:** Use the health endpoint as the `url` readiness check in Playwright's
+> `webServer` configuration.
 
 ## Define one executable module per service
 
@@ -190,7 +191,7 @@ so app-specific behavior can override the baseline.
 | `'replace'` | Supply a complete local definition and deliberately replace an earlier same-key definition. |
 | `false` | Serve an app-owned endpoint without advertising it through discovery. Configure its `<key>.localhost` mock URL directly in environment-specific app config. |
 
-> [!CAUTION]
+> [!WARNING]
 > Use `'new'` only as a temporary pre-production contract. Once the real service key appears,
 > definition resolution fails on purpose; register the backend before release and remove or change
 > the local definition.

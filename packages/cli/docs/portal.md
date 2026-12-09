@@ -17,8 +17,6 @@ This guide covers the essential commands and best practices for developing and m
 
 ```sh
 pnpm add -D @equinor/fusion-framework-cli
-# or
-npm install --save-dev @equinor/fusion-framework-cli
 ```
 
 ### Scaffold a New Portal

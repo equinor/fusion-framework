@@ -1,7 +1,7 @@
 ---
 description: Rules for writing repository documentation used by developers and retrieval-driven code generation
 name: Documentation Rules
-applyTo: "packages/**/*.md, cookbooks/**/*.md, vue-press/**/*.md, eds-content/**/*.md, README.md"
+applyTo: "packages/**/*.md, cookbooks/**/*.md, site/**/*.md, eds-content/**/*.md, README.md"
 ---
 
 # Documentation Rules

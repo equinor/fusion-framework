@@ -76,7 +76,7 @@
   "homepage": "https://github.com/equinor/fusion-framwork#readme",
   "devDependencies": {
     "@equinor/fusion-lint": "workspace:^",
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@changesets/changelog-github": "^2.0.0",
     "@changesets/cli": "^3.0.0",
     "@types/node": "^26.2.0",
@@ -94,7 +94,7 @@
     "packages": [
       "packages/**",
       "cookbooks/*",
-      "vue-press"
+      "site"
     ]
   },
   "dependencies": {

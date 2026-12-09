@@ -58,6 +58,10 @@ export const httpModule: Module<'http', HttpClient, HttpConfigurator, [AuthModul
 
 The second argument is a timeout in milliseconds. If the peer does not finish initializing within that window, `requireInstance` rejects. **Always set a timeout.** Without one, a slow or missing peer silently hangs your application forever.
 
+> [!IMPORTANT]
+> Set a finite timeout on every `requireInstance` call so a missing or stalled
+> peer cannot hold initialization open indefinitely.
+
 ### Optional dependencies
 
 If the dependency is optional — you can work without it — check `hasModule(name)` before calling `requireInstance`:
@@ -90,6 +94,10 @@ If you find yourself needing a circular reference, move the wiring to `postIniti
 - Subscribing to another module's event stream.
 - Injecting a reference to a peer provider into your own provider.
 - Any wiring that needs the complete `modules` map.
+
+> [!NOTE]
+> **For experts:** Prefer `postInitialize` for event wiring; waiting on peers with
+> `requireInstance` can unnecessarily couple provider startup.
 
 `postInitialize` is the right place for cross-module wiring. `initialize` is for constructing your own provider. `requireInstance` bridges the gap only when construction genuinely depends on a peer.
 

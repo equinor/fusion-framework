@@ -1,9 +1,11 @@
 The Fusion Framework CLI provides secure, robust authentication for both automation and interactive development scenarios using Azure Identity and Azure Active Directory (Azure AD). Authentication is handled through the `@equinor/fusion-framework-module-azure-identity` package, which wraps `@azure/identity` credentials with OS-level token caching via `@azure/identity-cache-persistence`. This ensures standards-compliant, up-to-date authentication flows and seamless integration across Fusion Framework applications and tools.
 
-For detailed information about the underlying authentication module, see the [Azure Identity Module README](../../packages/modules/azure-identity/README.md).
+For detailed information about the underlying authentication module, see the [Azure Identity Module README](../../modules/azure-identity/README.md).
 
 > [!TIP]
-> The CLI exposes two binary aliases: `fusion-framework-cli` and `ffc`. All examples below use the long form, but you can substitute `ffc` anywhere — e.g. `ffc auth login`, `ffc auth token`.
+> **For newcomers:** The CLI exposes two binary aliases: `fusion-framework-cli` and `ffc`. All
+> examples below use the long form, but you can substitute `ffc` anywhere — e.g. `ffc auth login`,
+> `ffc auth token`.
 
 ## Key features
 - **Multiple authentication modes:**
@@ -33,7 +35,9 @@ When configuring authentication for the Fusion Framework CLI, you will encounter
 - When using the CLI or configuring CI/CD, you should provide the scopes required for your target environment or API.
 
 > [!TIP]
-> For most development and deployment scenarios, the CLI provides sensible defaults for tenant and client app. You only need to specify the scopes required for your specific target environment or API.
+> **For newcomers:** For most development and deployment scenarios, the CLI provides sensible
+> defaults for tenant and client app. You only need to specify the scopes required for your
+> specific target environment or API.
 
 ## Local Development
 
@@ -89,13 +93,20 @@ ffc auth token
 ```
 
 > [!TIP]
-> The `--silent` flag outputs only the token (no extra logging), which is useful for exporting the token as an environment variable or saving it to a file for local testing or scripting:
+> **For newcomers:** The `--silent` flag outputs only the token (no extra logging), which is useful
+> for exporting the token as an environment variable or saving it to a file for local testing or
+> scripting:
 > ```sh
 > export FUSION_TOKEN=$(fusion-framework-cli auth token --silent)
 > # or: export FUSION_TOKEN=$(ffc auth token --silent)
 > ```
 
-> [!Note] This command requires an interactive user context. It is not suitable for CI/CD environments, as there is no user available in those scenarios. Use it for local development, testing, or whenever you need to preserve a Fusion token for your own scripts or tools.
+> [!CAUTION]
+> Treat the output as a bearer credential: do not expose it in shared logs or commit it to files.
+
+> [!IMPORTANT]
+> `auth token` requires an interactive user context and is not suitable for CI/CD. Use it for local
+> development, testing, or scripts that need a token for the current user.
 
 ## CI/CD
 
@@ -146,7 +157,6 @@ You can still provide an explicit token with `--token` or `FUSION_TOKEN` if need
 
 ## Additional Resources
 
-- [Azure Identity Module README](../../packages/modules/azure-identity/README.md) - Complete reference for the underlying authentication module
+- [Azure Identity Module README](../../modules/azure-identity/README.md) - Complete reference for the underlying authentication module
 - [Azure Identity documentation](https://learn.microsoft.com/en-us/javascript/api/overview/azure/identity-readme) - Microsoft's official Azure Identity SDK docs
 - [libsecret Setup Guide](https://learn.microsoft.com/en-us/javascript/api/overview/azure/identity-cache-persistence-readme) - Platform-specific setup for secure credential storage
-```

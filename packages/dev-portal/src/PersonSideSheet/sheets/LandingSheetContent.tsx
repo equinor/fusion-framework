@@ -2,6 +2,7 @@ import { Divider, Icon, Button } from '@equinor/eds-core-react';
 import { bandage, category, work_outline, security, verified_user } from '@equinor/eds-icons';
 Icon.add({ bandage, category, work_outline, security, verified_user });
 
+import { PortalAppearanceToggle } from '../../appearance/PortalAppearanceToggle.js';
 import type { SheetContentProps } from './types.js';
 
 import { styled } from 'styled-components';
@@ -40,6 +41,7 @@ export const LandingSheetContent = ({ azureId, navigate }: SheetContentProps) =>
           </Button>
         </BtnListItem>
       </BtnList>
+      <PortalAppearanceToggle />
       <Divider />
       <BtnList>
         <BtnListItem>
