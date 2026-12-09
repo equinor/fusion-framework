@@ -147,16 +147,30 @@ or context provider) and calling `subject.complete()` on disposal.
 
 `useDebounce(fn, { debounce })` wraps an async or observable-returning callback in a `switchMap`
 pipeline, returning `{ next, value$, idle }`. Previous in-flight calls are cancelled automatically
-when a newer call arrives after the debounce window.
+when a newer call arrives after the debounce window. Catch request errors inside `fn` and return a
+result object so a single failed call does not error and terminate `value$`.
 
 ```tsx
 import { useCallback } from 'react';
 import { useDebounce, useObservableState } from '@equinor/fusion-observable/react';
 
+type SearchResult = { items: string[]; error: unknown };
+
 export function QuickSearch({ searchApi }: { searchApi: (q: string) => Promise<string[]> }) {
-  const runSearch = useCallback((query: string) => searchApi(query), [searchApi]);
+  const runSearch = useCallback(
+    async (query: string): Promise<SearchResult> => {
+      try {
+        return { items: await searchApi(query), error: null };
+      } catch (error) {
+        return { items: [], error };
+      }
+    },
+    [searchApi],
+  );
   const { next: search, value$, idle } = useDebounce(runSearch, { debounce: 300 });
-  const { value: results, error } = useObservableState(value$, { initial: [] as string[] });
+  const { value: result } = useObservableState(value$, {
+    initial: { items: [], error: null } as SearchResult,
+  });
 
   return (
     <div>
@@ -166,9 +180,9 @@ export function QuickSearch({ searchApi }: { searchApi: (q: string) => Promise<s
         onChange={(event) => search(event.target.value)}
       />
       {!idle && <p>Searching…</p>}
-      {error && <p role="alert">Search failed.</p>}
+      {result.error ? <p role="alert">Search failed.</p> : null}
       <ul>
-        {results.map((entry) => (
+        {result.items.map((entry) => (
           <li key={entry}>{entry}</li>
         ))}
       </ul>

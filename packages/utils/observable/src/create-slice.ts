@@ -1,5 +1,5 @@
 import type { Draft } from 'immer';
-import type { Observable, ObservableInput } from 'rxjs';
+import type { Observable } from 'rxjs';
 
 import {
   createAction,
@@ -87,11 +87,9 @@ export type ValidateSliceCaseReducers<
  * Derives the action creator type for a plain case reducer function.
  */
 type ActionCreatorForCaseReducer<TReducer, TType extends string> = TReducer extends (
-  // biome-ignore lint/suspicious/noExplicitAny: inspects the action parameter regardless of state or return type
-  state: any,
+  state: never,
   action: infer TAction,
-  // biome-ignore lint/suspicious/noExplicitAny: ignores reducer return type when deriving the action creator
-) => any
+) => unknown
   ? TAction extends { payload: infer TPayload }
     ? PayloadActionCreator<TPayload, TType>
     : ActionCreatorWithoutPayload<TType>
@@ -187,7 +185,7 @@ export type BoundSliceSelectors<TState, TSelectors extends SliceSelectors<TState
 /**
  * An effect callback triggered by a specific slice action, receiving the
  * narrowed triggering action and current state, and optionally returning a
- * follow-up slice action.
+ * follow-up slice action synchronously or via a promise.
  *
  * @template TInputAction - The triggering action type.
  * @template TState - The slice state type.
@@ -200,8 +198,8 @@ export type SliceEffect<
 > = (
   action: TInputAction,
   state: TState,
-  // biome-ignore lint/suspicious/noConfusingVoidType: matches Effect<TAction, TState> void-callback assignability
-) => ObservableInput<TOutputAction | undefined | void> | TOutputAction | void;
+  // biome-ignore lint/suspicious/noConfusingVoidType: preserves void-return assignability for sync and async imperative effects
+) => PromiseLike<TOutputAction | undefined | void> | TOutputAction | undefined | void;
 
 /**
  * A pure flow or effect descriptor collected by {@link SliceFlowBuilder} and
@@ -263,7 +261,7 @@ export interface SliceFlowBuilder<TState, TAction extends Action = AnyAction> {
 
   /**
    * Registers a raw RxJS flow receiving the full `action$` and `state$` streams,
-   * delegating to `FlowSubject.addFlow` when instantiated.
+   * attached to the subject's action stream when instantiated.
    *
    * @param flow - Raw flow function over the slice action stream.
    * @returns The builder for chaining.

@@ -25,12 +25,32 @@ export type ActionMatcherDescription<S, A extends AnyAction> = {
 // biome-ignore lint/suspicious/noExplicitAny: This is a valid use case for any
 type ActionMatcherDescriptionCollection<S> = Array<ActionMatcherDescription<S, any>>;
 
+/**
+ * An action creator function tagged with its literal action `type` string.
+ *
+ * Used by {@link ActionReducerMapBuilder.addCase} and slice flow builders to
+ * match and narrow actions by `actionCreator.type`.
+ *
+ * @template Type - The literal action type string.
+ */
 export interface TypedActionCreator<Type extends string> {
   // biome-ignore lint/suspicious/noExplicitAny: This is a valid use case for any
   (...args: any[]): Action<Type>;
+  /** Literal action type string produced by this creator. */
   type: Type;
 }
 
+/**
+ * A case reducer function handling a single action type inside an Immer
+ * `produce()` context.
+ *
+ * Either mutate the Immer `state` draft in place and return `void`, or return
+ * a new replacement state value. Do not both mutate `state` and return a
+ * replacement value in the same call.
+ *
+ * @template S - The state type.
+ * @template A - The handled action type.
+ */
 export type CaseReducer<S = unknown, A extends Action = AnyAction> = (
   state: Draft<S>,
   action: A,

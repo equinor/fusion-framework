@@ -7,6 +7,7 @@ import {
   of,
   Subject,
   switchMap,
+  take,
   withLatestFrom,
 } from 'rxjs';
 
@@ -358,6 +359,76 @@ describe('createState(slice)', () => {
     subject.complete();
   });
 
+  it('keeps the store alive when a finite slice flow completes', async () => {
+    const slice = createSlice({
+      name: 'finite',
+      initialState: { triggers: 0, replies: 0 },
+      reducers: {
+        trigger(state) {
+          state.triggers += 1;
+        },
+        reply(state) {
+          state.replies += 1;
+        },
+      },
+      flows(builder, actions) {
+        builder.on(actions.trigger, (action$) =>
+          // Complete this flow after the first trigger without completing the subject
+          action$.pipe(
+            take(1),
+            map(() => actions.reply()),
+          ),
+        );
+      },
+    });
+
+    const { subject, dispatch } = createState(slice);
+    const completed = vi.fn();
+    const sub = subject.subscribe({ complete: completed });
+
+    dispatch.trigger();
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    expect(subject.value).toEqual({ triggers: 1, replies: 1 });
+    expect(completed).not.toHaveBeenCalled();
+
+    // Subsequent dispatches must still update state after the finite flow completed
+    dispatch.trigger();
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    expect(subject.value).toEqual({ triggers: 2, replies: 1 });
+    expect(completed).not.toHaveBeenCalled();
+
+    sub.unsubscribe();
+    subject.complete();
+  });
+
+  it('dispatches external extraReducers actions through createState(slice).subject', () => {
+    const sessionReset = createAction('session/reset');
+
+    const draftSlice = createSlice({
+      name: 'draft',
+      initialState: { text: '' },
+      reducers: {
+        setText(state, action: PayloadAction<string>) {
+          state.text = action.payload;
+        },
+      },
+      extraReducers(builder) {
+        builder.addCase(sessionReset, () => ({ text: '' }));
+      },
+    });
+
+    const { subject, dispatch } = createState(draftSlice);
+    expectTypeOf(dispatch.setText).toEqualTypeOf<(payload: string) => void>();
+
+    dispatch.setText('hello');
+    expect(subject.value).toEqual({ text: 'hello' });
+
+    subject.next(sessionReset());
+    expect(subject.value).toEqual({ text: '' });
+
+    subject.complete();
+  });
+
   it('tears down in-flight flows and standalone streams on both subject.complete() and subject.unsubscribe()', () => {
     const external$ = new Subject<number>();
     const onUnsubscribe = vi.fn();
@@ -554,6 +625,29 @@ describe('createSlice TypeScript type inference', () => {
       note: string | undefined;
     }>();
     expectTypeOf(lazyLive.dispatch.setNote).toEqualTypeOf<(payload?: string) => void>();
+
+    // SliceEffect rejects non-promise ObservableInput return values (observables and arrays)
+    createSlice({
+      name: 'effectContract',
+      initialState: { count: 0 },
+      reducers: {
+        ping(state) {
+          state.count += 1;
+        },
+        pong(state) {
+          state.count += 1;
+        },
+      },
+      flows(builder, actions) {
+        builder
+          // @ts-expect-error Observables are not flattened by FlowSubject.addEffect; use builder.on() instead
+          .effect(actions.ping, () => of(actions.pong()))
+          // @ts-expect-error Arrays are not flattened by FlowSubject.addEffect
+          .effect(actions.ping, () => [actions.pong()])
+          .effect(actions.ping, async () => actions.pong())
+          .effect(actions.ping, () => {});
+      },
+    });
 
     live.subject.complete();
     lazyLive.subject.complete();

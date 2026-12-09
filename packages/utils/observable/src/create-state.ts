@@ -1,4 +1,4 @@
-import { Subscription } from 'rxjs';
+import { asyncScheduler, catchError, EMPTY, type Observable, observeOn, Subscription } from 'rxjs';
 import { type ActionCalls, actionMapper } from './actions/action-mapper.js';
 import { type ActionReducerMapBuilder, createReducer } from './create-reducer.js';
 import type {
@@ -11,13 +11,7 @@ import type {
   SliceSelectors,
 } from './create-slice.js';
 import { FlowSubject } from './FlowSubject.js';
-import type {
-  ActionDefinitions,
-  ActionType,
-  ActionTypes,
-  AnyAction,
-  ExtractAction,
-} from './actions/types.js';
+import type { ActionDefinitions, ActionTypes, AnyAction } from './actions/types.js';
 import type { Effect } from './types/flow.js';
 import type { ReducerWithInitialState } from './types/reducers.js';
 import type { NotFunction } from './types/ts-helpers.js';
@@ -53,8 +47,8 @@ export type SliceFlowState<
   TActions extends ActionDefinitions,
   TSelectors extends SliceSelectors<TState>,
 > = {
-  /** The reactive state subject. */
-  subject: FlowSubject<TState, SliceActionUnion<TActions>>;
+  /** The reactive state subject. Accepts both slice actions and external actions handled by `extraReducers`. */
+  subject: FlowSubject<TState, AnyAction>;
   /** The generated slice action creators. */
   actions: TActions;
   /** Pre-bound dispatch functions mapped from the slice actions. */
@@ -133,7 +127,7 @@ function instantiateSlice<
   readonly flows: ReadonlyArray<SliceFlowEntry<TState, SliceActionUnion<TActions>>>;
 }): SliceFlowState<TState, TActions, TSelectors> {
   type TAction = SliceActionUnion<TActions>;
-  const subject = new FlowSubject<TState, TAction>(slice.reducer);
+  const subject = new FlowSubject<TState, AnyAction>(slice.reducer);
   const dispatch = actionMapper(
     slice.actions,
     subject as { next: (action: ActionTypes<TActions>) => void },
@@ -143,17 +137,33 @@ function instantiateSlice<
 
   // Attach all declared slice flows and effects; clean up earlier ones if any registration throws
   try {
-    // Iterate over collected descriptors and delegate each to FlowSubject
+    // Iterate over collected descriptors and attach each to the subject
     for (const entry of slice.flows) {
-      // Flows register via addFlow; effects register via addEffect
+      // Flows use a next-only observer so finite flows (e.g. take(1)) never complete the store
       if (entry.kind === 'flow') {
-        subscriptions.add(subject.addFlow(entry.flow));
+        const flow$ = entry.flow(subject.action$ as Observable<TAction>, subject);
+        // Fail fast if a flow callback violates its contract and returns a falsy value
+        if (!flow$) {
+          throw new TypeError(
+            `createState(slice): flow "${entry.flow.name || '<anonymous>'}" did not return an observable.`,
+          );
+        }
+        // Isolate flow errors and schedule re-dispatches asynchronously via a next-only observer
+        const safeFlow$ = flow$.pipe(
+          catchError((err) => {
+            console.trace('unhandled exception, flow closed!', err);
+            return EMPTY;
+          }),
+          observeOn(asyncScheduler),
+        );
+        subscriptions.add(
+          safeFlow$.subscribe({
+            next: (action) => subject.next(action),
+          }),
+        );
       } else {
         subscriptions.add(
-          subject.addEffect(
-            entry.actionType as ActionType<TAction>,
-            entry.effect as Effect<ExtractAction<TAction>, TState>,
-          ),
+          subject.addEffect(entry.actionType, entry.effect as Effect<AnyAction, TState>),
         );
       }
     }
