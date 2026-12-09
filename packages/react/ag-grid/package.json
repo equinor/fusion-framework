@@ -78,7 +78,7 @@
     "directory": "packages/react/ag-grid"
   },
   "dependencies": {
-    "@equinor/fusion-framework-module-ag-grid": "workspace:*",
+    "@equinor/fusion-framework-module-ag-grid": "workspace:^",
     "ag-grid-community": "~36.3.0",
     "ag-grid-enterprise": "~36.3.0",
     "ag-grid-react": "~36.3.0"
