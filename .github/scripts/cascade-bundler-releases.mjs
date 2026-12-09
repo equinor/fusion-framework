@@ -1,6 +1,8 @@
-// Generates patch changesets for packages that bundle workspace dependencies
+// Generates cascade changesets for packages that bundle workspace dependencies
 // (or must advance their consumer-facing range floor when a bundled peer changes)
-// before `pnpm changeset version` runs.
+// before `pnpm changeset version` runs. Auto-cascades mirror `patch` and `minor`
+// bumps from triggering dependencies and cap at `minor` (only explicit PR
+// changesets trigger a `major` bump).
 //
 // Usage: node .github/scripts/cascade-bundler-releases.mjs [--dry-run]
 
@@ -10,12 +12,41 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RUNTIME_DEP_FIELDS = ['dependencies', 'peerDependencies', 'optionalDependencies'];
-const BUMP_TYPES = new Set(['patch', 'minor', 'major']);
+const BUMP_RANK = { patch: 1, minor: 2, major: 3 };
+const MAX_CASCADE_BUMP = 'minor';
 
 /**
- * Packages whose published artifacts inline workspace dependencies (so a patch
- * bump to an inlined dependency requires rebuilding and republishing them),
- * plus explicit range-floor cascades.
+ * Returns the higher of two changeset bump levels.
+ *
+ * @param {'patch' | 'minor' | 'major' | undefined} a
+ * @param {'patch' | 'minor' | 'major' | undefined} b
+ * @returns {'patch' | 'minor' | 'major' | undefined}
+ */
+function maxBump(a, b) {
+  if (!a) {
+    return b;
+  }
+  if (!b) {
+    return a;
+  }
+  return BUMP_RANK[a] >= BUMP_RANK[b] ? a : b;
+}
+
+/**
+ * Caps a dependency bump level at `minor` for automatic bundler cascades so
+ * explicit changesets remain the only way to trigger a `major` release.
+ *
+ * @param {'patch' | 'minor' | 'major'} type
+ * @returns {'patch' | 'minor'}
+ */
+function capCascadeBump(type) {
+  return BUMP_RANK[type] > BUMP_RANK[MAX_CASCADE_BUMP] ? MAX_CASCADE_BUMP : type;
+}
+
+/**
+ * Packages whose published artifacts inline workspace dependencies (so an update
+ * to an inlined dependency requires rebuilding and republishing them), plus
+ * explicit range-floor cascades.
  */
 export const BUNDLER_RULES = [
   {
@@ -77,7 +108,7 @@ export function parseChangesetFrontmatter(content) {
     }
     const name = entryMatch[1] ?? entryMatch[2] ?? entryMatch[3];
     const type = entryMatch[4];
-    if (name && BUMP_TYPES.has(type)) {
+    if (name && Object.hasOwn(BUMP_RANK, type)) {
       releases.push({ name, type });
     }
   }
@@ -107,15 +138,21 @@ export function readPreState(changesetDir) {
 }
 
 /**
- * Reads all pending (unconsumed) changesets from `.changeset/`.
+ * Reads all pending (unconsumed) changesets from `.changeset/`, recording each
+ * package's highest scheduled bump level.
  *
  * @param {string} changesetDir
- * @returns {{ pendingIds: string[], pendingPackages: Set<string>, consumedIds: Set<string>, inPreMode: boolean }}
+ * @returns {{
+ *   pendingIds: string[],
+ *   pendingPackages: Map<string, 'patch' | 'minor' | 'major'>,
+ *   consumedIds: Set<string>,
+ *   inPreMode: boolean,
+ * }}
  */
 export function readPendingChangesets(changesetDir) {
   const { inPreMode, consumedIds } = readPreState(changesetDir);
   const pendingIds = [];
-  const pendingPackages = new Set();
+  const pendingPackages = new Map();
 
   if (!existsSync(changesetDir)) {
     return { pendingIds, pendingPackages, consumedIds, inPreMode };
@@ -137,7 +174,7 @@ export function readPendingChangesets(changesetDir) {
     }
     pendingIds.push(id);
     for (const release of releases) {
-      pendingPackages.add(release.name);
+      pendingPackages.set(release.name, maxBump(pendingPackages.get(release.name), release.type));
     }
   }
 
@@ -216,14 +253,16 @@ export function collectBundledClosure(rootManifest, rule, manifests) {
 }
 
 /**
- * Computes which bundler packages need a cascaded patch changeset.
+ * Computes which bundler packages need a cascaded changeset and at which bump
+ * level (`patch` or `minor`, capped at `minor`). Escalates an explicit `patch`
+ * changeset to `minor` when a triggering dependency requires `minor`.
  *
  * @param {{
  *   manifests: Map<string, Record<string, unknown>>,
- *   pendingPackages: Set<string>,
+ *   pendingPackages: Map<string, 'patch' | 'minor' | 'major'>,
  *   rules?: typeof BUNDLER_RULES,
  * }} options
- * @returns {Array<{ name: string, triggers: string[] }>}
+ * @returns {Array<{ name: string, type: 'patch' | 'minor', triggers: string[] }>}
  */
 export function computeBundlerCascades({ manifests, pendingPackages, rules = BUNDLER_RULES }) {
   if (pendingPackages.size === 0) {
@@ -245,53 +284,68 @@ export function computeBundlerCascades({ manifests, pendingPackages, rules = BUN
     resolvedRules.push({ name: rule.name, triggerDeps });
   }
 
-  const releasing = new Set(pendingPackages);
-  const cascadedNames = new Set();
+  const releasing = new Map(pendingPackages);
 
   let changed = true;
   while (changed) {
     changed = false;
     for (const rule of resolvedRules) {
-      if (pendingPackages.has(rule.name) || cascadedNames.has(rule.name)) {
+      let requiredBump;
+      for (const dep of rule.triggerDeps) {
+        const depBump = releasing.get(dep);
+        if (depBump) {
+          requiredBump = maxBump(requiredBump, capCascadeBump(depBump));
+        }
+      }
+      if (!requiredBump) {
         continue;
       }
-      for (const dep of rule.triggerDeps) {
-        if (releasing.has(dep)) {
-          cascadedNames.add(rule.name);
-          releasing.add(rule.name);
-          changed = true;
-          break;
-        }
+      const currentBump = releasing.get(rule.name);
+      if (!currentBump || BUMP_RANK[requiredBump] > BUMP_RANK[currentBump]) {
+        releasing.set(rule.name, requiredBump);
+        changed = true;
       }
     }
   }
 
-  return resolvedRules
-    .filter((rule) => cascadedNames.has(rule.name))
-    .map((rule) => ({
+  const cascades = [];
+  for (const rule of resolvedRules) {
+    const effectiveBump = releasing.get(rule.name);
+    const explicitBump = pendingPackages.get(rule.name);
+    if (!effectiveBump) {
+      continue;
+    }
+    if (explicitBump && BUMP_RANK[effectiveBump] <= BUMP_RANK[explicitBump]) {
+      continue;
+    }
+    cascades.push({
       name: rule.name,
+      type: effectiveBump,
       triggers: [...rule.triggerDeps].filter((dep) => releasing.has(dep)).sort(),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    });
+  }
+
+  return cascades.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /**
  * Builds a deterministic, collision-free changeset ID for a cascaded package.
  *
  * @param {string} pkgName
+ * @param {'patch' | 'minor'} type
  * @param {string[]} pendingIds
  * @param {string[]} triggers
  * @param {Set<string>} consumedIds
  * @param {string} changesetDir
  * @returns {string}
  */
-function buildChangesetId(pkgName, pendingIds, triggers, consumedIds, changesetDir) {
+function buildChangesetId(pkgName, type, pendingIds, triggers, consumedIds, changesetDir) {
   const shortName = pkgName
     .replace(/^@equinor\/fusion-framework-/, '')
     .replace(/^@equinor\//, '')
     .replace(/[^a-z0-9-]+/gi, '-');
   const digest = createHash('sha256')
-    .update(JSON.stringify({ pkgName, pendingIds, triggers }))
+    .update(JSON.stringify({ pkgName, type, pendingIds, triggers }))
     .digest('hex')
     .slice(0, 8);
   const baseId = `cascade-${shortName}-${digest}`;
@@ -305,23 +359,27 @@ function buildChangesetId(pkgName, pendingIds, triggers, consumedIds, changesetD
 }
 
 /**
- * Formats the markdown content for a cascaded patch changeset.
+ * Formats the markdown content for a cascaded changeset.
  *
  * @param {string} pkgName
+ * @param {'patch' | 'minor'} type
  * @param {string[]} triggers
  * @returns {string}
  */
-export function formatCascadeChangeset(pkgName, triggers) {
+export function formatCascadeChangeset(pkgName, type, triggers) {
   const triggerList = triggers.map((name) => `\`${name}\``).join(', ');
-  return `---\n"${pkgName}": patch\n---\n\nInternal: rebuild release for updated workspace dependencies (${triggerList}).\n`;
+  return `---\n"${pkgName}": ${type}\n---\n\nInternal: rebuild release for updated workspace dependencies (${triggerList}).\n`;
 }
 
 /**
- * Detects bundler packages affected by pending changesets and writes patch
- * changesets for any that are not already scheduled for release.
+ * Detects bundler packages affected by pending changesets and writes cascade
+ * changesets for any whose effective bump exceeds their explicit changeset.
  *
  * @param {{ repoRoot: string, dryRun?: boolean, rules?: typeof BUNDLER_RULES }} options
- * @returns {{ created: Array<{ id: string, path: string, name: string, triggers: string[] }>, cascades: Array<{ name: string, triggers: string[] }> }}
+ * @returns {{
+ *   created: Array<{ id: string, path: string, name: string, type: 'patch' | 'minor', triggers: string[] }>,
+ *   cascades: Array<{ name: string, type: 'patch' | 'minor', triggers: string[] }>,
+ * }}
  */
 export function cascadeBundlerReleases({ repoRoot, dryRun = false, rules = BUNDLER_RULES }) {
   const changesetDir = join(repoRoot, '.changeset');
@@ -333,6 +391,7 @@ export function cascadeBundlerReleases({ repoRoot, dryRun = false, rules = BUNDL
   for (const cascade of cascades) {
     const id = buildChangesetId(
       cascade.name,
+      cascade.type,
       pendingIds,
       cascade.triggers,
       consumedIds,
@@ -340,9 +399,19 @@ export function cascadeBundlerReleases({ repoRoot, dryRun = false, rules = BUNDL
     );
     const filePath = join(changesetDir, `${id}.md`);
     if (!dryRun) {
-      writeFileSync(filePath, formatCascadeChangeset(cascade.name, cascade.triggers), 'utf8');
+      writeFileSync(
+        filePath,
+        formatCascadeChangeset(cascade.name, cascade.type, cascade.triggers),
+        'utf8',
+      );
     }
-    created.push({ id, path: filePath, name: cascade.name, triggers: cascade.triggers });
+    created.push({
+      id,
+      path: filePath,
+      name: cascade.name,
+      type: cascade.type,
+      triggers: cascade.triggers,
+    });
   }
 
   return { created, cascades };
@@ -360,7 +429,7 @@ if (isMain) {
     const verb = dryRun ? 'would create' : 'created';
     console.log(`✓ ${verb} ${created.length} bundler cascade changeset(s):`);
     for (const item of created) {
-      console.log(`  - ${item.name} (${item.id}.md) ← ${item.triggers.join(', ')}`);
+      console.log(`  - ${item.name} (${item.type}, ${item.id}.md) ← ${item.triggers.join(', ')}`);
     }
   }
 }

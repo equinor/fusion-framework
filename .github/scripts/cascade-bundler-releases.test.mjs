@@ -132,11 +132,11 @@ test('cascades transitively to dev-portal, vite-plugin-spa, and cli when a bundl
   try {
     const result = cascadeBundlerReleases({ repoRoot: root });
     assert.deepEqual(
-      result.created.map((item) => item.name),
+      result.created.map((item) => ({ name: item.name, type: item.type })),
       [
-        '@equinor/fusion-framework-cli',
-        '@equinor/fusion-framework-dev-portal',
-        '@equinor/fusion-framework-vite-plugin-spa',
+        { name: '@equinor/fusion-framework-cli', type: 'patch' },
+        { name: '@equinor/fusion-framework-dev-portal', type: 'patch' },
+        { name: '@equinor/fusion-framework-vite-plugin-spa', type: 'patch' },
       ],
     );
     const cliItem = result.created.find((item) => item.name === '@equinor/fusion-framework-cli');
@@ -155,19 +155,92 @@ test('cascades transitively to dev-portal, vite-plugin-spa, and cli when a bundl
   }
 });
 
-test('cascades dev-portal to cli even when dev-portal is bumped directly', () => {
+test('propagates minor bumps and caps major triggers at minor', () => {
+  const minorRoot = createFixture(samplePackages, {
+    changesets: {
+      'feat-http': '---\n"@equinor/fusion-framework-module-http": minor\n---\n\nNew feature.\n',
+    },
+  });
+  const majorRoot = createFixture(samplePackages, {
+    changesets: {
+      'breaking-http': '---\n"@equinor/fusion-framework-module-http": major\n---\n\nBreaking.\n',
+    },
+  });
+  try {
+    const minorResult = cascadeBundlerReleases({ repoRoot: minorRoot });
+    assert.deepEqual(
+      minorResult.created.map((item) => ({ name: item.name, type: item.type })),
+      [
+        { name: '@equinor/fusion-framework-cli', type: 'minor' },
+        { name: '@equinor/fusion-framework-dev-portal', type: 'minor' },
+        { name: '@equinor/fusion-framework-vite-plugin-spa', type: 'minor' },
+      ],
+    );
+    for (const item of minorResult.created) {
+      assert.match(readFileSync(item.path, 'utf8'), new RegExp(`"${item.name}": minor`));
+    }
+
+    const majorResult = cascadeBundlerReleases({ repoRoot: majorRoot });
+    assert.deepEqual(
+      majorResult.created.map((item) => ({ name: item.name, type: item.type })),
+      [
+        { name: '@equinor/fusion-framework-cli', type: 'minor' },
+        { name: '@equinor/fusion-framework-dev-portal', type: 'minor' },
+        { name: '@equinor/fusion-framework-vite-plugin-spa', type: 'minor' },
+      ],
+    );
+    for (const item of majorResult.created) {
+      assert.match(readFileSync(item.path, 'utf8'), new RegExp(`"${item.name}": minor`));
+    }
+  } finally {
+    rmSync(minorRoot, { recursive: true, force: true });
+    rmSync(majorRoot, { recursive: true, force: true });
+  }
+});
+
+test('escalates an existing explicit patch changeset to minor and skips existing minor/major', () => {
   const root = createFixture(samplePackages, {
     changesets: {
-      'portal-fix': '---\n"@equinor/fusion-framework-dev-portal": patch\n---\n\nUI tweak.\n',
+      'feat-http': '---\n"@equinor/fusion-framework-module-http": minor\n---\n\nNew feature.\n',
+      'patch-portal': '---\n"@equinor/fusion-framework-dev-portal": patch\n---\n\nUI tweak.\n',
+      'minor-spa': '---\n"@equinor/fusion-framework-vite-plugin-spa": minor\n---\n\nSPA feat.\n',
+      'major-cli': '---\n"@equinor/fusion-framework-cli": major\n---\n\nCLI breaking.\n',
+    },
+  });
+  try {
+    const result = cascadeBundlerReleases({ repoRoot: root });
+    // Only dev-portal needs escalation from patch -> minor; spa (minor) and cli (major) are skipped.
+    assert.deepEqual(
+      result.created.map((item) => ({ name: item.name, type: item.type })),
+      [{ name: '@equinor/fusion-framework-dev-portal', type: 'minor' }],
+    );
+    assert.match(
+      readFileSync(result.created[0].path, 'utf8'),
+      /"@equinor\/fusion-framework-dev-portal": minor/,
+    );
+
+    // Re-running after emitting the escalation changeset is a no-op.
+    const secondRun = cascadeBundlerReleases({ repoRoot: root });
+    assert.deepEqual(secondRun.created, []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('cascades dev-portal to cli even when dev-portal is bumped directly (capped at minor)', () => {
+  const root = createFixture(samplePackages, {
+    changesets: {
+      'portal-major': '---\n"@equinor/fusion-framework-dev-portal": major\n---\n\nBreaking UI.\n',
     },
   });
   try {
     const result = cascadeBundlerReleases({ repoRoot: root });
     assert.deepEqual(
-      result.created.map((item) => ({ name: item.name, triggers: item.triggers })),
+      result.created.map((item) => ({ name: item.name, type: item.type, triggers: item.triggers })),
       [
         {
           name: '@equinor/fusion-framework-cli',
+          type: 'minor',
           triggers: ['@equinor/fusion-framework-dev-portal'],
         },
       ],
