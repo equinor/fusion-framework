@@ -258,7 +258,7 @@ jobs:
         run: node --test .github/scripts/wait-for-turbo-cache.test.mjs
 
       - name: Test release cascade and workspace range tooling
-        run: node --test .github/scripts/cascade-bundler-releases.test.mjs .github/scripts/verify-workspace-ranges.test.mjs
+        run: node --test .github/scripts/cascade-bundler-releases.test.ts .github/scripts/verify-workspace-ranges.test.ts
 
   required-check:
     name: Check Code
