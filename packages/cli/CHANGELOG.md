@@ -1,5 +1,12 @@
 # Change Log
 
+## 15.8.4
+
+### Patch Changes
+
+- @equinor/fusion-framework-dev-portal@11.2.1
+  - @equinor/fusion-framework-dev-server@2.3.7
+
 ## 15.8.3
 
 ### Patch Changes

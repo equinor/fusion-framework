@@ -1,5 +1,11 @@
 # Change Log
 
+## 12.1.2
+
+### Patch Changes
+
+- a9c9dfa: Internal: bump `@azure/msal-browser` from 5.30.0 to 5.31.0 and add a no-op `loadDpopNonce` to `MsalMockClient` to satisfy the updated `IPublicClientApplication` interface.
+
 ## 12.1.1
 
 ### Patch Changes

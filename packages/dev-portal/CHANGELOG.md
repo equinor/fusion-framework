@@ -1,5 +1,17 @@
 # @equinor/fusion-framework-dev-portal
 
+## 11.2.1
+
+### Patch Changes
+
+- Updated dependencies [0e01ec4]
+  - @equinor/fusion-observable@9.3.0
+  - @equinor/fusion-framework-module-analytics@3.1.16
+  - @equinor/fusion-framework-module-telemetry@8.0.2
+  - @equinor/fusion-framework-app@13.3.3
+  - @equinor/fusion-framework@9.1.3
+  - @equinor/fusion-framework-dev-server@2.3.7
+
 ## 11.2.0
 
 ### Minor Changes

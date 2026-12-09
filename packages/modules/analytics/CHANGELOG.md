@@ -1,5 +1,12 @@
 # @equinor/fusion-framework-module-analytics
 
+## 3.1.16
+
+### Patch Changes
+
+- Updated dependencies [0e01ec4]
+  - @equinor/fusion-observable@9.3.0
+
 ## 3.1.15
 
 ### Patch Changes

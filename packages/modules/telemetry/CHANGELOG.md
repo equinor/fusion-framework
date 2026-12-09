@@ -1,5 +1,12 @@
 # Change Log
 
+## 8.0.2
+
+### Patch Changes
+
+- Updated dependencies [0e01ec4]
+  - @equinor/fusion-observable@9.3.0
+
 ## 8.0.1
 
 ### Patch Changes

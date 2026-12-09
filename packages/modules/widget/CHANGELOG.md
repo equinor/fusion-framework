@@ -1,5 +1,12 @@
 # Change Log
 
+## 16.1.3
+
+### Patch Changes
+
+- Updated dependencies [0e01ec4]
+  - @equinor/fusion-observable@9.3.0
+
 ## 16.1.2
 
 ### Patch Changes

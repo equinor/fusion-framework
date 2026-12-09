@@ -1,5 +1,13 @@
 # @equinor/fusion-framework-vite-plugin-spa
 
+## 5.2.8
+
+### Patch Changes
+
+- Updated dependencies [a9c9dfa]
+  - @equinor/fusion-framework-module-msal@12.1.2
+  - @equinor/fusion-framework-module-telemetry@8.0.2
+
 ## 5.2.7
 
 ### Patch Changes
