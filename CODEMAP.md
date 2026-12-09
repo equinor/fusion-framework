@@ -232,7 +232,7 @@ Use this table instead of searching. "Start here" is the first file to open.
 - Workspace dependencies use `workspace:^` in `package.json` only (`pnpm verify:workspace-ranges`
   enforces no runtime `workspace:*` pins in public packages). Bundler packages that inline
   workspace dependencies are cascaded automatically during `pnpm changeset:version` via
-  `.github/scripts/cascade-bundler-releases.mjs`.
+  `.github/scripts/cascade-bundler-releases.ts`.
 - Every workspace package is `"type": "module"` (no CommonJS). Relative imports in `packages/*`
   carry an explicit `.js` extension (`./client.js`, `./lib/index.js`) so published ESM loads under
   native Node; cookbooks and the docs site are bundled by Vite and are exempt.

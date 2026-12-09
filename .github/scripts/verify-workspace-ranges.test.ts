@@ -4,11 +4,17 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { findWorkspaceRangeProblems } from './verify-workspace-ranges.mjs';
+import { findWorkspaceRangeProblems } from './verify-workspace-ranges.ts';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
-function createFixture(packages) {
+/**
+ * Creates a temporary workspace fixture populated with `packages/<dir>/package.json` files.
+ *
+ * @param packages - Map of relative directory under `packages/` to manifest JSON objects
+ * @returns Absolute path to the temporary fixture root
+ */
+function createFixture(packages: Record<string, Record<string, unknown>>): string {
   const root = mkdtempSync(join(tmpdir(), 'fusion-workspace-ranges-test-'));
   for (const [relDir, manifest] of Object.entries(packages)) {
     const dir = join(root, 'packages', relDir);

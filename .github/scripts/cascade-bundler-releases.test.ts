@@ -4,16 +4,32 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import type { PackageManifest } from './cascade-bundler-releases.ts';
 import {
   BUNDLER_RULES,
   cascadeBundlerReleases,
   loadWorkspacePackages,
   parseChangesetFrontmatter,
-} from './cascade-bundler-releases.mjs';
+} from './cascade-bundler-releases.ts';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
-function createFixture(packages, { changesets = {}, preJson } = {}) {
+interface FixtureOptions {
+  changesets?: Record<string, string>;
+  preJson?: Record<string, unknown>;
+}
+
+/**
+ * Creates a temporary workspace fixture with package manifests, changesets, and optional `pre.json`.
+ *
+ * @param packages - Map of relative directory under `packages/` to `package.json` content
+ * @param options - Optional changeset files and `pre.json` payload
+ * @returns Absolute path to the temporary fixture root
+ */
+function createFixture(
+  packages: Record<string, PackageManifest>,
+  { changesets = {}, preJson }: FixtureOptions = {},
+): string {
   const root = mkdtempSync(join(tmpdir(), 'fusion-cascade-test-'));
   const changesetDir = join(root, '.changeset');
   mkdirSync(changesetDir, { recursive: true });
@@ -35,7 +51,7 @@ function createFixture(packages, { changesets = {}, preJson } = {}) {
   return root;
 }
 
-const samplePackages = {
+const samplePackages: Record<string, PackageManifest> = {
   'modules/http': {
     name: '@equinor/fusion-framework-module-http',
     version: '10.0.0',
@@ -140,6 +156,7 @@ test('cascades transitively to dev-portal, vite-plugin-spa, and cli when a bundl
       ],
     );
     const cliItem = result.created.find((item) => item.name === '@equinor/fusion-framework-cli');
+    assert.ok(cliItem);
     assert.deepEqual(cliItem.triggers, [
       '@equinor/fusion-framework-dev-portal',
       '@equinor/fusion-framework-module-http',
