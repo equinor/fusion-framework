@@ -8,7 +8,7 @@ on:
       - reopened
       - synchronize
     paths-ignore:
-      - ".changeset/**"
+      - ".changeset/*.md"
       - "site/**"
   workflow_dispatch:
     inputs:
@@ -165,6 +165,9 @@ jobs:
       - name: Verify native Node ESM (package type and import extensions)
         run: pnpm verify:esm
 
+      - name: Verify workspace dependency ranges
+        run: pnpm verify:workspace-ranges
+
   build:
     name: Build affected packages
     if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
@@ -253,6 +256,9 @@ jobs:
 
       - name: Test Turbo cache readiness
         run: node --test .github/scripts/wait-for-turbo-cache.test.mjs
+
+      - name: Test release cascade and workspace range tooling
+        run: node --test .github/scripts/__tests__/changeset-version.test.ts .github/scripts/__tests__/verify-workspace-ranges.test.ts
 
   required-check:
     name: Check Code

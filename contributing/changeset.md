@@ -199,6 +199,12 @@ pnpm changeset
 
 The Changesets bot validates on PRs and can help create changesets from the GitHub UI.
 
+### Workspace ranges and bundler release cascades
+- Public packages under `packages/**` must use `workspace:^` (not `workspace:*`) in `dependencies`, `peerDependencies`, and `optionalDependencies` so published manifests emit caret ranges rather than exact version pins. `pnpm verify:workspace-ranges` enforces this in `pnpm check`, PR CI, and release preflight.
+- Because `workspace:^` stops patch bumps from cascading across every package, `pnpm changeset:version` runs `.github/scripts/changeset-version.ts`, which wraps the official `@changesets/*` APIs and injects bundler release cascades **in memory** before `assembleReleasePlan` and `applyReleasePlan` (no temporary `.changeset/*.md` files are written to disk). Run `pnpm changeset:status` to preview pending releases and cascaded bundlers without modifying files.
+- Bundler cascade rules and the automatic bump cap (`"maxCascadeBump": "minor"`) live in `.changeset/bundler-cascade.json` alongside `.changeset/config.json`. Any bundler package whose inlined workspace dependencies are releasing (`@equinor/fusion-framework-dev-portal`, `@equinor/fusion-framework-vite-plugin-spa`, `@equinor/fusion-framework-cli`, `@equinor/fusion-framework-lint-lsp`, and `fusion-ts-lint-vscode`) is cascaded automatically, and `@equinor/fusion-framework-cli` also cascades whenever `@equinor/fusion-framework-dev-portal` releases so consumers depending only on `cli` pick up its updated `^` floor. Cascades mirror `patch` and `minor` bumps from triggering dependencies and cap at `maxCascadeBump` (escalating an explicit `patch` to `minor` when needed; only explicit PR changesets trigger a `major` bump).
+- Because cascades are injected in memory on top of the base release plan from `@changesets/assemble-release-plan`, Changesets v3 pre-release mode (`.changeset/pre/*.md` and `pre exit`) works natively without duplicate or leftover cascade changeset files.
+
 ### AI Agent Guidelines
 When automating changeset creation:
 - Analyze git state in priority order: staged → unstaged → branch diff

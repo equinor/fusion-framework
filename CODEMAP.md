@@ -229,7 +229,11 @@ Use this table instead of searching. "Start here" is the first file to open.
 - React packages wrap the framework-agnostic module with providers and hooks; behavior
   changes usually belong in the non-React module, not the React wrapper.
 - Cross-package imports always use the scoped package name, never relative paths.
-- Workspace dependencies use `workspace:^` in `package.json` only.
+- Workspace dependencies use `workspace:^` in `package.json` only (`pnpm verify:workspace-ranges`
+  enforces no runtime `workspace:*` pins in public packages). Bundler packages that inline
+  workspace dependencies are configured in `.changeset/bundler-cascade.json` and cascaded in
+  memory during `pnpm changeset:version` (preview with `pnpm changeset:status`) via
+  `.github/scripts/changeset-version.ts`.
 - Every workspace package is `"type": "module"` (no CommonJS). Relative imports in `packages/*`
   carry an explicit `.js` extension (`./client.js`, `./lib/index.js`) so published ESM loads under
   native Node; cookbooks and the docs site are bundled by Vite and are exempt.
@@ -280,6 +284,7 @@ The readiness gate and its regression tests live in
 | Verify this code map | `pnpm verify:agent-context` |
 | Verify ESM contract (type + import extensions) | `pnpm verify:esm` |
 | Verify built exports load in native Node | `pnpm verify:esm:runtime` (after build) |
+| Verify public packages avoid runtime `workspace:*` pins | `pnpm verify:workspace-ranges` |
 | Check npm trusted publishing readiness | `pnpm npm-trust preflight` (CI gate), `pnpm npm-trust audit` (trust state, needs `npm login`) |
 | Rebuild retrieval index | `pnpm index:packages`, `pnpm index:cookbooks` |
 

@@ -47,11 +47,11 @@
     "access": "public"
   },
   "dependencies": {
-    "@equinor/fusion-framework-module": "workspace:*",
-    "@equinor/fusion-framework-module-http": "workspace:*",
-    "@equinor/fusion-framework-module-msal": "workspace:*",
-    "@equinor/fusion-framework-module-service-discovery": "workspace:*",
-    "@equinor/fusion-framework-module-telemetry": "workspace:*",
+    "@equinor/fusion-framework-module": "workspace:^",
+    "@equinor/fusion-framework-module-http": "workspace:^",
+    "@equinor/fusion-framework-module-msal": "workspace:^",
+    "@equinor/fusion-framework-module-service-discovery": "workspace:^",
+    "@equinor/fusion-framework-module-telemetry": "workspace:^",
     "@opentelemetry/api": "^1.9.0",
     "@opentelemetry/context-zone": "2.12.0",
     "@opentelemetry/core": "2.12.0",

@@ -278,15 +278,39 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.10
         version: 2.6.10
+      '@changesets/apply-release-plan':
+        specifier: ^8.1.1
+        version: 8.1.1
+      '@changesets/assemble-release-plan':
+        specifier: ^7.0.0
+        version: 7.0.0
+      '@changesets/changelog-git':
+        specifier: ^1.0.0
+        version: 1.0.0
       '@changesets/changelog-github':
         specifier: ^2.0.0
         version: 2.0.1
       '@changesets/cli':
         specifier: ^3.0.0
         version: 3.0.3
+      '@changesets/config':
+        specifier: ^4.0.1
+        version: 4.0.1
+      '@changesets/pre':
+        specifier: ^3.0.0
+        version: 3.0.0
+      '@changesets/read':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@changesets/types':
+        specifier: ^7.0.0
+        version: 7.1.0
       '@equinor/fusion-lint':
         specifier: workspace:^
         version: link:packages/linting/cli
+      '@manypkg/get-packages':
+        specifier: ^3.1.0
+        version: 3.1.0
       '@types/node':
         specifier: ^26.2.0
         version: 26.6.2
@@ -1489,25 +1513,25 @@ importers:
   packages/app:
     dependencies:
       '@equinor/fusion-framework':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../framework
       '@equinor/fusion-framework-module':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/module
       '@equinor/fusion-framework-module-app':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/app
       '@equinor/fusion-framework-module-event':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/event
       '@equinor/fusion-framework-module-http':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/http
       '@equinor/fusion-framework-module-msal':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/msal
       '@equinor/fusion-framework-module-telemetry':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/telemetry
       lodash.clonedeep:
         specifier: ^4.5.0
@@ -1541,22 +1565,22 @@ importers:
         specifier: 1.0.0-beta.47
         version: 1.0.0-beta.47(supports-color@11.0.0)
       '@equinor/fusion-framework-dev-portal':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../dev-portal
       '@equinor/fusion-framework-dev-server':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../dev-server
       '@equinor/fusion-framework-module-azure-identity':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/azure-identity
       '@equinor/fusion-framework-vite-plugin-raw-imports':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../vite-plugins/raw-imports
       '@equinor/fusion-framework-vite-plugin-react-router':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../vite-plugins/react-router
       '@equinor/fusion-imports':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../utils/imports
       '@opentelemetry/api':
         specifier: ^1.9.1
@@ -1683,13 +1707,13 @@ importers:
   packages/cli-plugins/ai-base:
     dependencies:
       '@equinor/fusion-framework-module':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/module
       '@equinor/fusion-framework-module-ai':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/ai
       '@equinor/fusion-imports':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../utils/imports
       commander:
         specifier: ^15.0.0
@@ -1711,13 +1735,13 @@ importers:
   packages/cli-plugins/ai-chat:
     dependencies:
       '@equinor/fusion-framework-cli-plugin-ai-base':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../ai-base
       '@equinor/fusion-framework-module':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/module
       '@equinor/fusion-framework-module-ai':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/ai
       '@langchain/core':
         specifier: ^1.0.1
@@ -1745,16 +1769,16 @@ importers:
         specifier: ^13.0.0
         version: 13.1.0(supports-color@11.0.0)
       '@equinor/fusion-framework-cli-plugin-ai-base':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../ai-base
       '@equinor/fusion-framework-module':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/module
       '@equinor/fusion-framework-module-ai':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/ai
       '@equinor/fusion-imports':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../utils/imports
       '@langchain/core':
         specifier: ^1.0.1
@@ -2027,13 +2051,13 @@ importers:
   packages/dev-server:
     dependencies:
       '@equinor/fusion-framework-vite-plugin-api-service':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../vite-plugins/api-service
       '@equinor/fusion-framework-vite-plugin-spa':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../vite-plugins/spa
       '@equinor/fusion-log':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../utils/log
       '@vitejs/plugin-react':
         specifier: ^6.0.1
@@ -2052,28 +2076,28 @@ importers:
   packages/framework:
     dependencies:
       '@equinor/fusion-framework-module':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/module
       '@equinor/fusion-framework-module-context':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/context
       '@equinor/fusion-framework-module-event':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/event
       '@equinor/fusion-framework-module-http':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/http
       '@equinor/fusion-framework-module-msal':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/msal
       '@equinor/fusion-framework-module-service-discovery':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/service-discovery
       '@equinor/fusion-framework-module-services':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/services
       '@equinor/fusion-framework-module-telemetry':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/telemetry
       rxjs:
         specifier: ^7.8.1
@@ -2272,19 +2296,19 @@ importers:
   packages/modules/analytics:
     dependencies:
       '@equinor/fusion-framework-module':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../module
       '@equinor/fusion-framework-module-app':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../app
       '@equinor/fusion-framework-module-context':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../context
       '@equinor/fusion-framework-module-event':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../event
       '@equinor/fusion-framework-module-http':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../http
       '@opentelemetry/api-logs':
         specifier: ^0.223.0
@@ -2934,10 +2958,10 @@ importers:
   packages/modules/widget:
     dependencies:
       '@equinor/fusion-observable':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../utils/observable
       '@equinor/fusion-query':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../utils/query
       immer:
         specifier: ^11.0.0
@@ -3020,7 +3044,7 @@ importers:
   packages/react/ag-grid:
     dependencies:
       '@equinor/fusion-framework-module-ag-grid':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/ag-grid
       ag-grid-community:
         specifier: ~36.3.0
@@ -3048,31 +3072,31 @@ importers:
   packages/react/app:
     dependencies:
       '@equinor/fusion-framework':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../framework
       '@equinor/fusion-framework-app':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../app
       '@equinor/fusion-framework-module':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/module
       '@equinor/fusion-framework-module-app':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/app
       '@equinor/fusion-framework-module-http':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/http
       '@equinor/fusion-framework-module-navigation':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/navigation
       '@equinor/fusion-framework-react':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../framework
       '@equinor/fusion-framework-react-module':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/module
       '@equinor/fusion-framework-react-module-http':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../modules/http
     devDependencies:
       '@equinor/fusion-framework-module-ag-grid':
@@ -3866,19 +3890,19 @@ importers:
   packages/vite-plugins/spa:
     dependencies:
       '@equinor/fusion-framework-module':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/module
       '@equinor/fusion-framework-module-http':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/http
       '@equinor/fusion-framework-module-msal':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/msal
       '@equinor/fusion-framework-module-service-discovery':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/service-discovery
       '@equinor/fusion-framework-module-telemetry':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/telemetry
       '@opentelemetry/api':
         specifier: ^1.9.0
@@ -3933,37 +3957,37 @@ importers:
   packages/vitest-plugin/react-app:
     dependencies:
       '@equinor/fusion-framework':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../framework
       '@equinor/fusion-framework-app':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../app
       '@equinor/fusion-framework-cli':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../cli
       '@equinor/fusion-framework-module':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/module
       '@equinor/fusion-framework-module-app':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/app
       '@equinor/fusion-framework-module-feature-flag':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/feature-flag
       '@equinor/fusion-framework-module-navigation':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/navigation
       '@equinor/fusion-framework-module-telemetry':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../modules/telemetry
       '@equinor/fusion-framework-react':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../react/framework
       '@equinor/fusion-framework-react-module':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../react/modules/module
       '@equinor/fusion-imports':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../../utils/imports
     devDependencies:
       '@types/react':
@@ -4686,10 +4710,6 @@ packages:
 
   '@changesets/should-skip-package@1.0.0':
     resolution: {integrity: sha512-pwqoJmbONn1XgXmZXPEExgAaT+HdZLjALFTDgIm+PnS5KeO2nLtzA2/Q+4aMFY14kFMuXKG30MObhvDzWgzDgg==}
-    engines: {node: ^22.11 || ^24 || >=26}
-
-  '@changesets/types@7.0.0':
-    resolution: {integrity: sha512-c5GoiQyt3pxiXjrWSNoP8/GRf4kG+VnKzovx1OQM8dYYALlSwgedmkPmJ+ZqGxqwg9D3Bkj85Uo4KLd5BN3A0w==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/types@7.1.0':
@@ -13326,7 +13346,7 @@ snapshots:
       '@changesets/format': 0.1.2
       '@changesets/git': 4.0.1
       '@changesets/should-skip-package': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       import-meta-resolve: 4.2.0
       jsonc-parser: 3.3.1
       semver: 7.8.6
@@ -13336,12 +13356,12 @@ snapshots:
       '@changesets/errors': 1.0.0
       '@changesets/get-dependents-graph': 3.0.0
       '@changesets/should-skip-package': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       semver: 7.8.6
 
   '@changesets/changelog-git@1.0.0':
     dependencies:
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
 
   '@changesets/changelog-github@2.0.1':
     dependencies:
@@ -13360,7 +13380,7 @@ snapshots:
       '@changesets/pre': 3.0.0
       '@changesets/read': 1.0.1
       '@changesets/should-skip-package': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       '@changesets/write': 1.0.1
       '@clack/prompts': 1.8.1
       '@manypkg/get-packages': 3.1.0
@@ -13376,7 +13396,7 @@ snapshots:
     dependencies:
       '@changesets/get-dependents-graph': 3.0.0
       '@changesets/should-skip-package': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       '@manypkg/get-packages': 3.1.0
       picomatch: 4.0.7
 
@@ -13384,12 +13404,12 @@ snapshots:
 
   '@changesets/format@0.1.2':
     dependencies:
-      package-manager-detector: 1.8.0
-      tinyexec: 1.3.1
+      package-manager-detector: 1.10.0
+      tinyexec: 1.5.1
 
   '@changesets/get-dependents-graph@3.0.0':
     dependencies:
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       semver: 7.8.6
 
   '@changesets/get-github-info@1.0.1':
@@ -13399,40 +13419,38 @@ snapshots:
   '@changesets/git@4.0.1':
     dependencies:
       '@changesets/errors': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       '@manypkg/get-packages': 3.1.0
       picomatch: 4.0.7
-      tinyexec: 1.3.1
+      tinyexec: 1.5.1
 
   '@changesets/parse@1.0.0':
     dependencies:
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       yaml: 2.9.1
 
   '@changesets/pre@3.0.0':
     dependencies:
       '@changesets/errors': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       '@manypkg/get-packages': 3.1.0
 
   '@changesets/read@1.0.1':
     dependencies:
       '@changesets/git': 4.0.1
       '@changesets/parse': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
 
   '@changesets/should-skip-package@1.0.0':
     dependencies:
-      '@changesets/types': 7.0.0
-
-  '@changesets/types@7.0.0': {}
+      '@changesets/types': 7.1.0
 
   '@changesets/types@7.1.0': {}
 
   '@changesets/write@1.0.1':
     dependencies:
       '@changesets/format': 0.1.2
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       human-id: 4.2.1
 
   '@chevrotain/cst-dts-gen@13.2.0':

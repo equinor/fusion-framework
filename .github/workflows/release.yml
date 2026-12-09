@@ -153,6 +153,9 @@ jobs:
       - name: Verify native Node ESM (package type and import extensions)
         run: pnpm verify:esm
 
+      - name: Verify workspace dependency ranges
+        run: pnpm verify:workspace-ranges
+
       # No npm token is configured: pnpm exchanges the GitHub OIDC token for a
       # short-lived npm publish token and attaches provenance automatically.
       - name: Publish to npm
