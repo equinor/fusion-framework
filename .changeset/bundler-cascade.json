@@ -1,0 +1,34 @@
+{
+  "maxCascadeBump": "minor",
+  "rules": [
+    {
+      "name": "@equinor/fusion-framework-dev-portal",
+      "reason": "vite build bundles all workspace packages imported from src/main.tsx (declared in devDependencies); dev-server is only imported by the local dev-server.ts harness.",
+      "bundledFields": ["dependencies", "devDependencies"],
+      "exclude": ["@equinor/fusion-framework-dev-server"]
+    },
+    {
+      "name": "@equinor/fusion-framework-vite-plugin-spa",
+      "reason": "rollup bundles html/bootstrap and html/sw with all imported workspace dependencies inlined.",
+      "bundledFields": ["dependencies", "devDependencies"]
+    },
+    {
+      "name": "@equinor/fusion-framework-cli",
+      "reason": "rollup marks dependencies external and inlines workspace devDependencies into bin/build/*.mjs (excluding dynamically loaded optional plugins); cascades on dev-portal so consumers depending only on cli pick up its updated caret floor.",
+      "bundledFields": ["devDependencies"],
+      "externalFields": ["dependencies"],
+      "exclude": ["@equinor/fusion-framework-cli-plugin-mock-server"],
+      "cascadeOn": ["@equinor/fusion-framework-dev-portal"]
+    },
+    {
+      "name": "@equinor/fusion-framework-lint-lsp",
+      "reason": "esbuild --bundle inlines all workspace dependencies into dist/esm/server.mjs.",
+      "bundledFields": ["dependencies", "devDependencies"]
+    },
+    {
+      "name": "fusion-ts-lint-vscode",
+      "reason": "esbuild --bundle and copy-server embed lint-lsp server.mjs and lint-rules WASM into the VSIX.",
+      "bundledFields": ["dependencies", "devDependencies"]
+    }
+  ]
+}

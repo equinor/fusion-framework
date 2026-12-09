@@ -8,7 +8,7 @@ on:
       - reopened
       - synchronize
     paths-ignore:
-      - ".changeset/**"
+      - ".changeset/*.md"
       - "site/**"
   workflow_dispatch:
     inputs:
@@ -258,7 +258,7 @@ jobs:
         run: node --test .github/scripts/wait-for-turbo-cache.test.mjs
 
       - name: Test release cascade and workspace range tooling
-        run: node --test .github/scripts/cascade-bundler-releases.test.ts .github/scripts/verify-workspace-ranges.test.ts
+        run: node --test .github/scripts/__tests__/changeset-version.test.ts .github/scripts/__tests__/verify-workspace-ranges.test.ts
 
   required-check:
     name: Check Code
