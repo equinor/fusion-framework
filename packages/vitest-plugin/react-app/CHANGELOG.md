@@ -1,5 +1,15 @@
 # @equinor/fusion-framework-vitest-plugin-react-app
 
+## 2.0.10-next.0
+
+### Patch Changes
+
+- 0f31d32: Refresh the routing prerelease cohort against the current stable baseline, including the Dev Portal appearance toggle and the Astro routing guides. Preserve the React Router v8 release line without repeating its major bump.
+- Updated dependencies [0f31d32]
+  - @equinor/fusion-framework-app@13.3.3-next.1
+  - @equinor/fusion-framework-cli@15.9.0-next.1
+  - @equinor/fusion-framework-module-app@8.4.0-next.1
+
 ## 2.0.9-next.0
 
 ### Patch Changes

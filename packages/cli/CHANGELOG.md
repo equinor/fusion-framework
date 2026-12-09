@@ -1,5 +1,14 @@
 # Change Log
 
+## 15.9.0-next.1
+
+### Patch Changes
+
+- 0f31d32: Refresh the routing prerelease cohort against the current stable baseline, including the Dev Portal appearance toggle and the Astro routing guides. Preserve the React Router v8 release line without repeating its major bump.
+- Updated dependencies [0f31d32]
+  - @equinor/fusion-framework-dev-portal@11.2.1-next.0
+  - @equinor/fusion-framework-vite-plugin-react-router@0.2.0-next.1
+
 ## 15.9.0-next.0
 
 ### Minor Changes
