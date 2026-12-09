@@ -22,7 +22,6 @@ import {
   type TypedActionCreator,
 } from './create-reducer.js';
 import { filterAction } from './operators/filter-action.js';
-import type { Flow } from './types/flow.js';
 import type { ReducerWithInitialState } from './types/reducers.js';
 import type { NotFunction } from './types/ts-helpers.js';
 
@@ -202,6 +201,22 @@ export type SliceEffect<
 ) => PromiseLike<TOutputAction | undefined | void> | TOutputAction | undefined | void;
 
 /**
+ * A raw flow callback for {@link SliceFlowBuilder.addFlow} receiving the
+ * unfiltered subject action stream (including external actions) and state
+ * stream, returning an observable of follow-up slice actions.
+ *
+ * Narrow incoming actions (for example via `actionCreator.match(action)` or
+ * `filterAction(...)`) before accessing payload properties.
+ *
+ * @template TState - The slice state type.
+ * @template TOutputAction - Allowed follow-up action type dispatched back to the subject.
+ */
+export type SliceFlow<TState, TOutputAction extends Action = AnyAction> = (
+  action$: Observable<TOutputAction | Action>,
+  state$: Observable<TState>,
+) => Observable<TOutputAction>;
+
+/**
  * A pure flow or effect descriptor collected by {@link SliceFlowBuilder} and
  * attached when the slice is instantiated via {@link createState}.
  *
@@ -211,7 +226,7 @@ export type SliceEffect<
 export type SliceFlowEntry<TState, TAction extends Action = AnyAction> =
   | {
       readonly kind: 'flow';
-      readonly flow: Flow<TAction, TState>;
+      readonly flow: SliceFlow<TState, TAction>;
     }
   | {
       readonly kind: 'effect';
@@ -260,13 +275,14 @@ export interface SliceFlowBuilder<TState, TAction extends Action = AnyAction> {
   ): SliceFlowBuilder<TState, TAction>;
 
   /**
-   * Registers a raw RxJS flow receiving the full `action$` and `state$` streams,
-   * attached to the subject's action stream when instantiated.
+   * Registers a raw RxJS flow receiving the unfiltered `action$` stream
+   * (including external actions) and `state$`, attached to the subject when
+   * instantiated.
    *
-   * @param flow - Raw flow function over the slice action stream.
+   * @param flow - Raw flow function over the unfiltered action stream returning slice actions.
    * @returns The builder for chaining.
    */
-  addFlow(flow: Flow<TAction, TState>): SliceFlowBuilder<TState, TAction>;
+  addFlow(flow: SliceFlow<TState, TAction>): SliceFlowBuilder<TState, TAction>;
 }
 
 /**

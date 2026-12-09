@@ -1,4 +1,4 @@
-import { asyncScheduler, catchError, EMPTY, type Observable, observeOn, Subscription } from 'rxjs';
+import { asyncScheduler, catchError, EMPTY, observeOn, Subscription } from 'rxjs';
 import { type ActionCalls, actionMapper } from './actions/action-mapper.js';
 import { type ActionReducerMapBuilder, createReducer } from './create-reducer.js';
 import type {
@@ -11,7 +11,7 @@ import type {
   SliceSelectors,
 } from './create-slice.js';
 import { FlowSubject } from './FlowSubject.js';
-import type { ActionDefinitions, ActionTypes, AnyAction } from './actions/types.js';
+import type { Action, ActionDefinitions, ActionTypes, AnyAction } from './actions/types.js';
 import type { Effect } from './types/flow.js';
 import type { ReducerWithInitialState } from './types/reducers.js';
 import type { NotFunction } from './types/ts-helpers.js';
@@ -47,8 +47,8 @@ export type SliceFlowState<
   TActions extends ActionDefinitions,
   TSelectors extends SliceSelectors<TState>,
 > = {
-  /** The reactive state subject. Accepts both slice actions and external actions handled by `extraReducers`. */
-  subject: FlowSubject<TState, AnyAction>;
+  /** The reactive state subject. Preserves the slice action union for typed helpers while also accepting external actions handled by `extraReducers`. */
+  subject: FlowSubject<TState, SliceActionUnion<TActions> | Action>;
   /** The generated slice action creators. */
   actions: TActions;
   /** Pre-bound dispatch functions mapped from the slice actions. */
@@ -96,7 +96,7 @@ function isSlice(
  */
 function bindSliceSelectors<
   TState,
-  TAction extends AnyAction,
+  TAction extends Action,
   TSelectors extends SliceSelectors<TState>,
 >(
   subject: FlowSubject<TState, TAction>,
@@ -126,8 +126,8 @@ function instantiateSlice<
   readonly selectors: TSelectors;
   readonly flows: ReadonlyArray<SliceFlowEntry<TState, SliceActionUnion<TActions>>>;
 }): SliceFlowState<TState, TActions, TSelectors> {
-  type TAction = SliceActionUnion<TActions>;
-  const subject = new FlowSubject<TState, AnyAction>(slice.reducer);
+  type TSubjectAction = SliceActionUnion<TActions> | Action;
+  const subject = new FlowSubject<TState, TSubjectAction>(slice.reducer);
   const dispatch = actionMapper(
     slice.actions,
     subject as { next: (action: ActionTypes<TActions>) => void },
@@ -141,7 +141,7 @@ function instantiateSlice<
     for (const entry of slice.flows) {
       // Flows use a next-only observer so finite flows (e.g. take(1)) never complete the store
       if (entry.kind === 'flow') {
-        const flow$ = entry.flow(subject.action$ as Observable<TAction>, subject);
+        const flow$ = entry.flow(subject.action$, subject);
         // Fail fast if a flow callback violates its contract and returns a falsy value
         if (!flow$) {
           throw new TypeError(
@@ -163,7 +163,7 @@ function instantiateSlice<
         );
       } else {
         subscriptions.add(
-          subject.addEffect(entry.actionType, entry.effect as Effect<AnyAction, TState>),
+          subject.addEffect(entry.actionType, entry.effect as Effect<TSubjectAction, TState>),
         );
       }
     }

@@ -649,6 +649,37 @@ describe('createSlice TypeScript type inference', () => {
       },
     });
 
+    // FlowSubject.addEffect preserves the narrowed slice action type (not never)
+    const effectSub = live.subject.addEffect(slice.actions.add.type, (action) => {
+      expectTypeOf(action).toEqualTypeOf<PayloadAction<number, 'typed/add'>>();
+      expectTypeOf(action.payload).toEqualTypeOf<number>();
+    });
+    effectSub.unsubscribe();
+
+    // Raw .addFlow receives unfiltered Action | SliceActionUnion and requires narrowing before reading payload
+    createSlice({
+      name: 'rawFlowContract',
+      initialState: { text: '' },
+      reducers: {
+        setText(state, action: PayloadAction<string>) {
+          state.text = action.payload;
+        },
+      },
+      flows(builder, actions) {
+        builder.addFlow((action$) =>
+          // Verify unnarrowed action.payload is rejected at compile time
+          action$.pipe(
+            map((action) => {
+              // @ts-expect-error Raw addFlow input includes external Action without payload
+              const rawPayload = action.payload;
+              void rawPayload;
+              return actions.setText(actions.setText.match(action) ? action.payload : '');
+            }),
+          ),
+        );
+      },
+    });
+
     live.subject.complete();
     lazyLive.subject.complete();
   });

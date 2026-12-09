@@ -43,6 +43,7 @@ export {
   type SliceCaseReducerMap,
   type SliceCaseReducers,
   type SliceEffect,
+  type SliceFlow,
   type SliceFlowBuilder,
   type SliceFlowEntry,
   type SliceSelector,
