@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { findWorkspaceRangeProblems } from './verify-workspace-ranges.ts';
+import { verifyWorkspaceRanges } from '../verify-workspace-ranges.ts';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
 /**
  * Creates a temporary workspace fixture populated with `packages/<dir>/package.json` files.
@@ -35,7 +35,7 @@ test('passes when public packages use workspace:^ in runtime fields and allows w
     },
   });
   try {
-    assert.deepEqual(findWorkspaceRangeProblems(root), []);
+    assert.deepEqual(verifyWorkspaceRanges(root), []);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -51,7 +51,7 @@ test('flags workspace:* in dependencies, peerDependencies, and optionalDependenc
     },
   });
   try {
-    const problems = findWorkspaceRangeProblems(root);
+    const problems = verifyWorkspaceRanges(root);
     assert.deepEqual(
       problems.map((p) => `${p.field}.${p.dependency}`),
       ['dependencies.@equinor/a', 'peerDependencies.@equinor/b', 'optionalDependencies.@equinor/c'],
@@ -70,12 +70,12 @@ test('ignores private packages', () => {
     },
   });
   try {
-    assert.deepEqual(findWorkspaceRangeProblems(root), []);
+    assert.deepEqual(verifyWorkspaceRanges(root), []);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
 test('current repository has zero runtime workspace:* pins in public packages', () => {
-  assert.deepEqual(findWorkspaceRangeProblems(repoRoot), []);
+  assert.deepEqual(verifyWorkspaceRanges(repoRoot), []);
 });
