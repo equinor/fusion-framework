@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-framework-react-router",
-  "version": "3.0.0-next.0",
+  "version": "3.0.0-next.1",
   "description": "DSL API for defining React Router v8 routes with type safety",
   "main": "dist/esm/index.js",
   "type": "module",

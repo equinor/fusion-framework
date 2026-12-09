@@ -1,5 +1,11 @@
 # @equinor/fusion-framework-plugin-context-navigation
 
+## 1.1.3-next.1
+
+### Patch Changes
+
+- 0f31d32: Refresh the routing prerelease cohort against the current stable baseline, including the Dev Portal appearance toggle and the Astro routing guides. Preserve the React Router v8 release line without repeating its major bump.
+
 ## 1.1.3-next.0
 
 ### Patch Changes
