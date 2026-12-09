@@ -199,6 +199,11 @@ pnpm changeset
 
 The Changesets bot validates on PRs and can help create changesets from the GitHub UI.
 
+### Workspace ranges and bundler release cascades
+- Public packages under `packages/**` must use `workspace:^` (not `workspace:*`) in `dependencies`, `peerDependencies`, and `optionalDependencies` so published manifests emit caret ranges rather than exact version pins. `pnpm verify:workspace-ranges` enforces this in `pnpm check`, PR CI, and release preflight.
+- Because `workspace:^` stops patch bumps from cascading across every package, `pnpm changeset:version` runs `.github/scripts/cascade-bundler-releases.mjs` immediately before `pnpm changeset version`. It walks the workspace graph and adds a `patch` changeset for any bundler package whose inlined workspace dependencies are releasing (`@equinor/fusion-framework-dev-portal`, `@equinor/fusion-framework-vite-plugin-spa`, `@equinor/fusion-framework-cli`, `@equinor/fusion-framework-lint-lsp`, and `fusion-ts-lint-vscode`), and cascades `@equinor/fusion-framework-cli` whenever `@equinor/fusion-framework-dev-portal` releases so consumers depending only on `cli` pick up its updated `^` floor.
+- In pre-release mode (`.changeset/pre.json` with `"mode": "pre"`), the cascade script ignores changesets already recorded in `pre.json`'s `changesets` array so already-published pre-release changesets are not re-cascaded.
+
 ### AI Agent Guidelines
 When automating changeset creation:
 - Analyze git state in priority order: staged → unstaged → branch diff
