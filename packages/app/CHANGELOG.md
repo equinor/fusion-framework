@@ -1,5 +1,14 @@
 # Change Log
 
+## 13.3.3
+
+### Patch Changes
+
+- Updated dependencies [a9c9dfa]
+  - @equinor/fusion-framework-module-msal@12.1.2
+  - @equinor/fusion-framework-module-telemetry@8.0.2
+  - @equinor/fusion-framework@9.1.3
+
 ## 13.3.2
 
 ### Patch Changes

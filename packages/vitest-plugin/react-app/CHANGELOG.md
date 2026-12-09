@@ -1,5 +1,14 @@
 # @equinor/fusion-framework-vitest-plugin-react-app
 
+## 2.0.10
+
+### Patch Changes
+
+- @equinor/fusion-framework-module-telemetry@8.0.2
+  - @equinor/fusion-framework-app@13.3.3
+  - @equinor/fusion-framework@9.1.3
+  - @equinor/fusion-framework-cli@15.8.4
+
 ## 2.0.9
 
 ### Patch Changes
