@@ -2600,7 +2600,7 @@ importers:
   packages/modules/msal:
     dependencies:
       '@azure/msal-browser':
-        specifier: ^5.0.2
+        specifier: ^5.31.0
         version: 5.31.0
     devDependencies:
       '@equinor/fusion-framework-module':
