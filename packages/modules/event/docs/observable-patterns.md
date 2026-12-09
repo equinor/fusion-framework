@@ -4,6 +4,9 @@
 
 The `event$` observable emits every dispatched event. Subscribers receive events **after** dispatch and **cannot** call `preventDefault` or `stopPropagation` — use `addEventListener` for side-effect-capable handling.
 
+> [!TIP]
+> **For newcomers:** Use `event$` to observe completed dispatches; use `addEventListener` when a handler must affect or cancel an event.
+
 ```ts
 import { filterEvent } from '@equinor/fusion-framework-module-event';
 

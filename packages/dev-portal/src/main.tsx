@@ -8,6 +8,7 @@ import { PeopleResolverProvider } from '@equinor/fusion-framework-react-componen
 import { EquinorLoader } from './EquinorLoader.js';
 import { configure } from './configure.js';
 import { installEdsColorScheme } from './install-eds-color-scheme.js';
+import { PortalAppearanceProvider } from './appearance/PortalAppearanceProvider.js';
 import { Router } from './Router.js';
 
 /**
@@ -21,7 +22,10 @@ import { Router } from './Router.js';
  * @param args - Render arguments containing a `ref` to the parent Fusion Framework instance.
  */
 export const render: FusionRenderFn = (target, args) => {
-  installEdsColorScheme(target.ownerDocument);
+  const doc = target.ownerDocument;
+  // Keep the shell light until the framework has resolved the opt-in flag.
+  doc.documentElement.dataset.colorScheme = 'light';
+  installEdsColorScheme(doc);
   ReactDOM.createRoot(target).render(
     <ThemeProvider theme={theme}>
       <Framework
@@ -29,10 +33,12 @@ export const render: FusionRenderFn = (target, args) => {
         parent={args.ref}
         fallback={<EquinorLoader text="Loading framework" />}
       >
-        {/* No fallback image: a missing photo shows the person avatar's themed placeholder, which follows the colour scheme. */}
-        <PeopleResolverProvider>
-          <Router />
-        </PeopleResolverProvider>
+        <PortalAppearanceProvider doc={doc}>
+          {/* No fallback image: a missing photo shows the person avatar's themed placeholder, which follows the colour scheme. */}
+          <PeopleResolverProvider>
+            <Router />
+          </PeopleResolverProvider>
+        </PortalAppearanceProvider>
       </Framework>
     </ThemeProvider>,
   );

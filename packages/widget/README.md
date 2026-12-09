@@ -4,6 +4,15 @@ Configure and initialize Fusion Framework modules for widgets.
 
 `@equinor/fusion-framework-widget` is the standard entry point for widget authors building on the Fusion platform. It provides a thin configuration layer over the core module system, pre-registering the **event**, **HTTP**, and **MSAL auth** modules and exposing convenience helpers for service-discovery bindings and named HTTP clients.
 
+```mermaid
+flowchart LR
+  portal["Fusion portal"] --> render["Widget render arguments"]
+  render --> configure["configureWidgetModules callback"]
+  configure --> modules["Initialized widget modules"]
+  modules --> view["Widget render"]
+  modules --> parent["Parent Fusion modules"]
+```
+
 ## Who Should Use This Package
 
 Use this package when you are building a **Fusion widget** — a self-contained UI component loaded by the Fusion portal at runtime. If you are building a full Fusion **application** instead, use `@equinor/fusion-framework-react-app`.
@@ -45,6 +54,9 @@ exporter; explicit widget exporters suppress ancestor fallback exporters only.
 Configuration failures preserve the original rejection and report safe outcomes to
 an eligible parent. See [Operational telemetry](../modules/telemetry/docs/operational-telemetry.md)
 for opt-out, privacy and shutdown guarantees.
+
+> [!TIP]
+> **For newcomers:** Export the function returned by `configureWidgetModules` as the widget's default export; the portal supplies the runtime arguments later.
 
 ## Key Concepts
 
@@ -105,3 +117,34 @@ export default configureWidgetModules<[typeof myModule]>((configurator) => {
 ## Documentation
 
 See the full Fusion Framework documentation at <https://equinor.github.io/fusion-framework/>.
+
+> [!NOTE]
+> **For experts:** Widget initialization creates a child module graph with the portal's `fusion.modules` as its parent. It does not create another root framework or a widget-loaded event.
+
+## FAQ
+
+### Does a widget need to call `init`?
+
+No. The portal initializes the function returned by `configureWidgetModules` with its Fusion runtime and widget environment.
+
+### Are modules disposed automatically?
+
+The widget module graph is owned by the portal's widget lifecycle. Dispose application-owned subscriptions and resources with their owning module or component rather than retaining them after the widget is unloaded.
+
+### Should a widget configure authentication?
+
+Only when the widget needs to customize auth. It receives the parent runtime, and its configurator pre-registers the standard auth module.
+
+### How do I call a service discovered by the portal?
+
+Register a named client with `useFrameworkServiceClient('service-name')`; service discovery resolves the endpoint from the parent runtime.
+
+### How can I test the initializer?
+
+Test the returned async initializer with a Fusion runtime fixture and a `WidgetEnv` value. Keep portal-specific render arguments explicit in the test.
+
+## Further reading
+
+- [Widget initialization lifecycle](./docs/lifecycle.md)
+- [Core Fusion Framework](../framework/README.md)
+- [Widget module definitions](../modules/widget/README.md)

@@ -68,7 +68,8 @@ Unsubscribing from the observable also stops the underlying stream.
 
 Use `createSseSelector` when you want to compose SSE handling with `fetch()` or `fetch$()` yourself.
 
-Unlike `client.sse$()`, the lower-level SSE APIs do not add SSE request headers for you. Add the headers your endpoint expects, especially `Accept: text/event-stream`.
+> [!WARNING]
+> Unlike `client.sse$()`, the lower-level SSE APIs do not add SSE request headers for you. Add the headers your endpoint expects, especially `Accept: text/event-stream`.
 
 ```typescript
 import { createSseSelector } from '@equinor/fusion-framework-module-http/selectors';

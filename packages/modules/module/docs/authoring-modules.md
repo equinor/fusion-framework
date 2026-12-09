@@ -16,6 +16,10 @@ If you just need a utility function or a shared class, you do not need a module.
 
 Every module is made up of three separate artifacts: a **module definition** (plain object with lifecycle hooks), a **config builder** (collects consumer configuration), and a **provider** (the live runtime object). Keeping them separate means you can test each one independently — a config builder test does not need a running provider.
 
+> [!TIP]
+> **For newcomers:** Think of the module as the recipe, the config builder as
+> consumer input, and the provider as the running capability.
+
 ---
 
 ## Step 1 — Define the resolved config shape
@@ -189,6 +193,10 @@ postConfigure: async (configMap) => {
 ### `postInitialize` — wire providers together
 
 Use this when your module needs a live reference to another provider. At this point every module in the system has finished initializing:
+
+> [!NOTE]
+> **For experts:** Cross-module subscriptions created here belong to the provider
+> that owns the wiring; add them to its `subscription` so disposal releases them.
 
 ```typescript
 postInitialize: async ({ instance, modules }) => {

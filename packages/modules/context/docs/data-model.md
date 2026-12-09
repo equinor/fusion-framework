@@ -26,6 +26,9 @@ type ContextItem<TValue = Record<string, unknown>> = {
 };
 ```
 
+> [!TIP]
+> **For newcomers:** Keep domain-specific fields in `value`; `id` and `type` provide the context identity and validation metadata Fusion uses.
+
 The fields that matter most day to day:
 
 - **`id`** — the identifier the context module itself uses everywhere: `setCurrentContextById`,
@@ -40,7 +43,7 @@ The fields that matter most day to day:
 - **`title`** / **`subTitle`** / **`graphic`** / **`meta`** — presentation hints for UI
   components (e.g. a context switcher) to render without needing to know the `value` shape.
 
-> [!NOTE]
+> [!WARNING]
 > `ContextItem` is currently a hand-written type, not yet backed by a runtime schema — see
 > [issue #5122](https://github.com/equinor/fusion-framework/issues/5122). Values coming back
 > from a real context API are not validated at the type boundary; a custom `setContextClient`
@@ -74,8 +77,7 @@ does not expand automatically to include child or parent types unless you list t
 or write a custom `setValidateContext`.
 
 > [!NOTE]
-> Type ID matching in `validateContext`'s default implementation is case-insensitive, so
-> `'projectmaster'` and `'ProjectMaster'` are treated the same.
+> **For experts:** Default `validateContext` type-ID matching is case-insensitive, so `'projectmaster'` and `'ProjectMaster'` are treated the same.
 
 ## Querying and relating
 
@@ -95,7 +97,7 @@ type ContextFilterFn = (items: ContextItem[]) => ContextItem[];
 
 - **`QueryContextParameters`** is what `queryContext`/`queryContextAsync` sends to the query
   client, after `contextParameterFn` has had a chance to transform it — see
-  [`setContextParameterFn`](../README.md#configuration-reference) and the
+  [`setContextParameterFn`](./configuration-and-routing.md#configure-context-behavior) and the
   [OData recipe](recipes.md#odata-query-parameters) for a non-default mapping.
 - **`RelatedContextParameters`** is what `relatedContexts`/`relatedContextsAsync` sends when
   looking up items related to a given `item` — this is what the default `resolveContext`
@@ -131,4 +133,4 @@ picker".
 
 `ContextClient`/the query clients throw `FusionContextSearchError` for domain-specific search
 failures thrown from a custom `setContextClient`'s `query` — see
-[Errors](../README.md#errors) in the README for a full example.
+[Search errors](./provider-reference.md#search-errors) for a full example.

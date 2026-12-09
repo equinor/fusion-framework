@@ -2,7 +2,14 @@
 
 Add, read, and toggle feature flags in your Fusion app.
 
-> [!NOTE]
+```mermaid
+flowchart TD
+    Config["enableFeatureFlag"] --> Provider["Feature flag provider"]
+    Provider --> Hook["useFeature"]
+    Hook --> UI["Read or toggle a flag"]
+```
+
+> [!IMPORTANT]
 > Requires `@equinor/fusion-framework-module-feature-flag` to be installed as a dependency. The `enableFeatureFlag` helper and `useFeature` hook will not work without it.
 
 **Import:**
@@ -14,6 +21,9 @@ import { enableFeatureFlag, useFeature } from '@equinor/fusion-framework-react-a
 ## Overview
 
 Feature flags let you ship code behind a toggle — enabling gradual rollouts, A/B testing, or developer-only features. The `enableFeatureFlag` helper registers flags in your app's configurator, and the `useFeature` hook reads and toggles them at runtime. Framework-level flags are also visible through this hook.
+
+> [!TIP]
+> **For newcomers:** Pass an array of flags for the standard setup; use the builder callback when you need to choose or configure plugins yourself.
 
 ## Configure Feature Flags
 

@@ -42,7 +42,7 @@ type HttpMiddleware = (
 ## Faking An Entire OpenAPI Document
 
 `createOpenApiMockMiddleware` (`@equinor/fusion-framework-module-http/mock`) adapts an
-[`@equinor/fusion-openapi-mock`](../../utils/openapi-mock) instance into an `HttpMiddleware`,
+[`@equinor/fusion-openapi-mock`](../../../utils/openapi-mock) instance into an `HttpMiddleware`,
 so a real `openapi.json`/`openapi.yaml` fakes every response until a specific operation needs
 overriding:
 
@@ -56,8 +56,8 @@ configurator.configureHttpClient('catalog', { baseUri: 'https://api.example.com'
 configurator.http.addMiddleware(createOpenApiMockMiddleware(openApiMock));
 ```
 
-A request that matches no operation in the document falls through to `next`, so this composes
-with other middleware, or the real network call, registered around it.
+> [!WARNING]
+> A request that matches no operation in the document falls through to `next`, which may reach the real network if no later middleware handles it.
 
 ## Asserting Calls With `vi.fn`
 

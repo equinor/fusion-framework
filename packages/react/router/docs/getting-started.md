@@ -2,10 +2,23 @@
 
 This guide walks through setting up routing in any Fusion Framework React consumer — apps, portals, widgets, or any other Fusion-enabled context.
 
+```mermaid
+flowchart TD
+    Host["Fusion host"] --> Navigation["Enable navigation module"]
+    Navigation --> Routes["Define route tree"]
+    Routes --> Plugin["Vite transforms file-route DSL"]
+    Plugin --> Router["Mount Router"]
+    Router --> Pages["Load route components with Fusion context"]
+```
+
 ## Prerequisites
 
+- React and React DOM `^19.2.7`, Node.js 22.22.0 or later, and ESM-compatible tooling for React Router v8
 - A Fusion Framework React consumer (app, portal, widget, etc.) with access to the Fusion module system
 - `@equinor/fusion-framework-module-navigation` enabled in your configurator (bundled with the framework)
+
+> [!IMPORTANT]
+> Enable the navigation module before mounting `<Router>`; it supplies the `history` and `basename` that connect routes to the host URL.
 
 ## Installation
 
@@ -46,7 +59,8 @@ export default configure;
 
 ## Step 2 — Define your routes
 
-Use the Fusion route DSL to build your route tree. Each entry points to a page module file resolved at build time by the Vite plugin.
+Use the Fusion route DSL to declare the URL tree. The Vite plugin resolves each referenced page
+module at build time; filenames do not define URLs.
 
 ```ts
 // src/routes.ts
@@ -66,11 +80,18 @@ Alternatively, pass a plain `RouteObject[]` array if you prefer not to use the D
 ```ts
 import type { RouteObject } from '@equinor/fusion-framework-react-router';
 
-export const routes: RouteObject[] = [
+const routes: RouteObject[] = [
   { path: '/', Component: HomePage },
   { path: '/products/:id', Component: ProductPage },
 ];
+
+export default routes;
 ```
+
+> [!TIP]
+> **For newcomers:** A plain `RouteObject[]` is a valid starting point. If you keep a non-DSL registry
+> at `src/routes.ts` in a CLI-managed app, set `routes: null` in the manifest to opt out of static
+> sitemap extraction without changing runtime routing.
 
 ## Step 3 — Mount the Router
 
@@ -106,7 +127,7 @@ export default function ProductPage({ loaderData }: RouteComponentProps<{ name: 
 
 ## Step 5 — Use navigation hooks
 
-All standard React Router hooks are re-exported from the Fusion router package:
+The Fusion router re-exports commonly used React Router hooks and components:
 
 ```tsx
 import { useNavigate, useParams, useLocation, Link } from '@equinor/fusion-framework-react-router';
@@ -146,6 +167,9 @@ Access it in loaders and components via `fusion.context.queryClient`.
 
 Fusion Framework CLI applications enable the route DSL plugin automatically. If you configure Vite yourself, install `@equinor/fusion-framework-vite-plugin-react-router` as a development dependency. The plugin transforms DSL calls into optimised React Router `RouteObject` code at build time, enabling proper code splitting for lazy routes:
 
+> [!IMPORTANT]
+> The file-route DSL depends on this Vite transform. Without it, route modules are not wired into the router.
+
 ```ts
 // vite.config.ts
 import { defineConfig } from 'vite';
@@ -163,4 +187,6 @@ The legacy `@equinor/fusion-framework-react-router/vite-plugin` entry point rema
 
 - [Migration guide](/modules/react/router/migration) — moving from a plain `react-router` setup
 - [Interop entry point](/modules/react/router/interop) — `MemoryRouter`, `createMemoryRouter`, and JSX-based routing for testing and mid-migration scenarios
+- [Route module contract](./route-contract.md) — supported exports, Fusion context, and schema generation
+- [Manifest sitemaps](./route-sitemap.md) — how the CLI reads a registry and includes `routes.json` in an app bundle
 - [End-to-end cookbook](/cookbooks/react-app-router) — full working example

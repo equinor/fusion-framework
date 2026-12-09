@@ -1,177 +1,120 @@
 # @equinor/fusion-framework-react
 
-React bindings for bootstrapping and consuming a [Fusion Framework](https://github.com/equinor/fusion-framework) instance inside a React application tree.
+`@equinor/fusion-framework-react` provides the React bootstrap and context APIs for a Fusion
+Framework instance. Use it to initialize a framework in a portal or host, then use its providers and
+hooks to read the framework and its modules. App-level UI belongs in
+`@equinor/fusion-framework-react-app`; individual module integrations are available from the
+`@equinor/fusion-framework-react-module-*` packages.
 
-## Features
+```mermaid
+flowchart TD
+    Host["Portal or host component"] --> Bootstrap["Framework or createFrameworkProvider"]
+    Bootstrap --> Providers["FrameworkProvider and ModuleProvider"]
+    Providers --> Hook["useFramework or useFrameworkModule"]
+    Hook --> Modules["Configured Fusion modules"]
+    Modules --> UI["Descendant React components"]
+```
 
-- **Framework provider** — initialise and distribute the framework via React context with a single component or factory function.
-- **`useFramework` hook** — access the active `Fusion` instance from any descendant component.
-- **Module hooks** — retrieve individual framework modules (`useFrameworkModule`) without manual wiring.
-- **App hooks** — observe the currently active application, query app manifests, and access app-level modules.
-- **Context hook** — read the currently selected Fusion context.
-- **Feature-flag hooks** — read, toggle, and observe feature flags at the framework or application level.
-- **HTTP hook** — obtain pre-configured HTTP clients (`portal`, `people`) from the framework.
-- **Auth hook** — retrieve the currently authenticated user.
-- **SignalR hook** — subscribe to real-time SignalR hub topics.
-
-## Installation
+## Install
 
 ```sh
 pnpm add @equinor/fusion-framework-react
 ```
 
-## Usage
+Peer dependencies are React and React DOM 18 or 19, `@types/react` 18 or 19, the feature-flag
+module, and `@equinor/fusion-framework-react-module-signalr`.
 
-### Bootstrap the framework (declarative)
+## Initialize a framework
+
+`Framework` initializes the Fusion instance and provides its framework and module contexts. Its
+`configure` and `fallback` props are required; the fallback is shown while the lazy initialization
+suspends. Put an error boundary around the host tree to handle initialization failures.
 
 ```tsx
 import { Framework } from '@equinor/fusion-framework-react';
 
-const App = () => (
-  <Framework
-    configure={(configurator) => {
-      configurator.http.configureClient('my-api', {
-        baseUri: 'https://api.example.com',
-      });
-    }}
-    fallback={<span>Loading…</span>}
-  >
-    <MyApp />
-  </Framework>
-);
+export function PortalRoot() {
+  return (
+    <Framework configure={() => undefined} fallback={<p>Initializing Fusion…</p>}>
+      <Portal />
+    </Framework>
+  );
+}
 ```
 
-### Bootstrap the framework (factory)
+Use `createFrameworkProvider` when you need to place the lazy provider inside your own
+`<Suspense>` boundary. Create and memoize the returned provider outside repeated render work; it must
+be rendered beneath `<Suspense>`.
+
+> [!TIP]
+> **For newcomers:** Start with `<Framework>` and `useFrameworkModule`. Add module-specific React
+> packages only for the features the host actually uses.
+
+## Load app manifests with explicit states
+
+The `/app` entry point's `useApps` hook reports `apps`, `isLoading`, and `error`. Render loading and
+error states before consuming its asynchronously loaded data.
 
 ```tsx
-import { createFrameworkProvider } from '@equinor/fusion-framework-react';
-import { Suspense, useMemo } from 'react';
+import { useApps } from '@equinor/fusion-framework-react/app';
 
-const Portal = () => {
-  const Provider = useMemo(
-    () =>
-      createFrameworkProvider((config) => {
-        config.http.configureClient('my-api', {
-          baseUri: 'https://api.example.com',
-        });
-      }),
-    [],
-  );
-
-  return (
-    <Suspense fallback={<span>Loading…</span>}>
-      <Provider>
-        <App />
-      </Provider>
-    </Suspense>
-  );
-};
+export function AppCatalog() {
+  const { apps, isLoading, error } = useApps({ filterByCurrentUser: true });
+  if (isLoading) return <p>Loading applications…</p>;
+  if (error) return <p role="alert">Could not load applications.</p>;
+  return <p>{apps?.length ?? 0} applications available.</p>;
+}
 ```
 
-### Consume the framework
+`useFramework` reads the `Fusion` instance from `FrameworkProvider`, with the documented
+`window.Fusion` fallback. `useFrameworkModule<T>(name)` retrieves a registered module by key; the
+module may be `undefined` if it is not configured.
 
-```ts
-import { useFramework } from '@equinor/fusion-framework-react';
+## Public exports
 
-const useMyService = () => {
-  const fusion = useFramework();
-  return fusion.modules.http.createClient('my-api');
-};
-```
-
-### Get a specific module
-
-```ts
-import { useFrameworkModule } from '@equinor/fusion-framework-react';
-import type { HttpModule } from '@equinor/fusion-framework-module-http';
-
-const http = useFrameworkModule<HttpModule>('http');
-```
-
-## API Reference
-
-### Components
-
-| Export | Description |
+| Entry point | Key exports |
 | --- | --- |
-| `Framework` | Declarative component that initialises the framework and wraps children in providers. |
-| `FrameworkProvider` | Low-level React context provider for an existing `Fusion` instance. |
+| `@equinor/fusion-framework-react` | `Framework`, `FrameworkProvider`, `createFrameworkProvider`, `useFramework`, `useFrameworkModule`, `Fusion`, `FusionConfigurator`. |
+| `@equinor/fusion-framework-react/app` | App hooks including `useApps`, `useCurrentApp`, `useCurrentAppModule`, `useCurrentAppModules`, and `useAppProvider`. |
+| `@equinor/fusion-framework-react/context` | Context hooks and exports from `@equinor/fusion-framework-react-module-context`. |
+| `@equinor/fusion-framework-react/feature-flag` | `useFeature`, `useFeatures`, `useCurrentAppFeatures`, `useFrameworkFeature`, `useFrameworkFeatures`, and feature-flag types. |
+| `@equinor/fusion-framework-react/hooks` | `useCurrentUser` and `useHttpClient`. |
+| `@equinor/fusion-framework-react/http` | `useFrameworkHttpClient` and exports from the React HTTP module package. |
+| `@equinor/fusion-framework-react/signalr` | `useSignalR`. |
 
-### Factory
+## Architecture and lifecycle
 
-| Export | Description |
-| --- | --- |
-| `createFrameworkProvider(cb, ref?)` | Creates a `React.lazy` component that initialises the framework asynchronously. Must be rendered inside `<Suspense>`. |
+The framework package owns framework-level bootstrap and access. It does not replace the app host:
+use `@equinor/fusion-framework-react-app` for a React application rendered by Fusion, and module
+packages for module-specific configuration or React behavior. Framework initialization is lazy;
+Suspense handles pending initialization, while an error boundary handles rejected initialization.
+Provider identity should remain stable to avoid reinitializing the framework subtree.
 
-### Core hooks
+> [!NOTE]
+> **For experts:** `useFrameworkModule<T>('key')` narrows the module type but does not register it.
+> Configure modules before descendants consume them.
 
-| Hook | Description |
-| --- | --- |
-| `useFramework()` | Returns the active `Fusion` instance from context. |
-| `useFrameworkModule(name)` | Returns a specific module from the framework by key. |
+## FAQ
 
-### App hooks (`/app`)
+### Is the framework already available during the first render?
 
-| Hook | Description |
-| --- | --- |
-| `useApps(args?)` | Lists available app manifests. |
-| `useCurrentApp()` | Observes and returns the currently active app. |
-| `useCurrentAppModule(key)` | Retrieves a module from the current app. |
-| `useCurrentAppModules()` | Observes initialised modules of the current app. |
-| `useAppProvider()` | Returns the raw `AppModule` provider. |
+Not necessarily. `Framework` uses a lazy provider and Suspense; render a fallback while initialization
+is pending.
 
-### Context hook (`/context`)
+### Where do initialization errors go?
 
-| Hook | Description |
-| --- | --- |
-| `useCurrentContext()` | Returns the currently selected Fusion context. |
+They are not loading fallbacks. Place a React error boundary around the host to render an error state.
 
-### Feature-flag hooks (`/feature-flag`)
+### What if `useFrameworkModule` returns `undefined`?
 
-| Hook | Description |
-| --- | --- |
-| `useFeature(provider, key)` | Reads and toggles a single feature flag. |
-| `useFeatures(provider, selector?)` | Returns all feature flags with optional filtering. |
-| `useFrameworkFeature(key)` | Reads a feature flag from the framework provider. |
-| `useFrameworkFeatures()` | Returns all framework-level feature flags. |
-| `useCurrentAppFeatures()` | Returns feature flags for the current app. |
+The requested module key is not available on the current framework instance. Register it in the
+configurator before using the hook.
 
-### HTTP hook (`/http`)
+### Should I initialize the framework inside every page?
 
-| Hook | Description |
-| --- | --- |
-| `useFrameworkHttpClient(name)` | Returns a pre-configured HTTP client. |
+No. Initialize once at the host boundary and share the provider with descendants.
 
-### Convenience hooks (`/hooks`)
+## Further reading
 
-| Hook | Description |
-| --- | --- |
-| `useHttpClient(name)` | Returns a framework HTTP client (`'portal'` or `'people'`). |
-| `useCurrentUser()` | Returns the authenticated user's account info. |
-
-### SignalR hook (`/signalr`)
-
-| Hook | Description |
-| --- | --- |
-| `useSignalR(hubId, topicId)` | Subscribes to a SignalR hub topic. |
-
-### Re-exported types
-
-| Type | Source |
-| --- | --- |
-| `Fusion` | `@equinor/fusion-framework` |
-| `FusionConfigurator` | `@equinor/fusion-framework` |
-| `AppManifest`, `AppConfig`, `AppType`, `IApp` | `@equinor/fusion-framework-module-app` |
-| `IFeatureFlag`, `IFeatureFlagProvider` | `@equinor/fusion-framework-module-feature-flag` |
-
-## Sub-entry-points
-
-The package exposes several sub-entry-points for tree-shakeable imports:
-
-- `@equinor/fusion-framework-react` — core providers and hooks
-- `@equinor/fusion-framework-react/app` — application hooks
-- `@equinor/fusion-framework-react/context` — context hooks
-- `@equinor/fusion-framework-react/feature-flag` — feature-flag hooks
-- `@equinor/fusion-framework-react/hooks` — convenience hooks
-- `@equinor/fusion-framework-react/http` — HTTP hooks
-- `@equinor/fusion-framework-react/signalr` — SignalR hooks
+- [Framework provider lifecycle and boundaries](./docs/provider-lifecycle.md)
+- [React app host package](../app/README.md)

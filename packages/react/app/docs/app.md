@@ -2,6 +2,18 @@
 
 Core bootstrapping and module access hooks for Fusion React applications.
 
+The root entry point connects a host-supplied Fusion instance and app environment to initialized app
+modules, then exposes them through React context:
+
+```mermaid
+flowchart TD
+    Host["Fusion host"] --> Render["renderApp"]
+    Render --> Init["configure and initialize app modules"]
+    Init --> Providers["FrameworkProvider and ModuleProvider"]
+    Providers --> Hooks["useAppModule and app hooks"]
+    Hooks --> Component["Application component"]
+```
+
 **Import:**
 
 ```ts
@@ -142,7 +154,7 @@ const MyComponent = () => {
 
 ## Deprecated APIs
 
-> [!CAUTION]
+> [!NOTE]
 > `createComponent` is **deprecated**. Use `renderApp` instead.
 
 These older bootstrapping functions are still exported for backward compatibility but should not be used in new apps.

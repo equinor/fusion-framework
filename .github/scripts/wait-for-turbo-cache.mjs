@@ -16,7 +16,7 @@ export async function waitForTurboCache({
   log = console.log,
 }) {
   const deadline = now() + 600_000;
-  const workflowUrl = `https://github.com/${repository}/actions/workflows/prime-pnpm-cache.yml`;
+  const workflowUrl = `https://github.com/${repository}/actions/workflows/ci-caches.yml`;
   let runUrl = workflowUrl;
   let cacheDeadline;
   const timeoutError = () =>
@@ -39,7 +39,7 @@ export async function waitForTurboCache({
 
   while (now() < deadline) {
     const { workflow_runs: runs } = await request(
-      `/actions/workflows/prime-pnpm-cache.yml/runs?branch=main&head_sha=${sha}&per_page=1`,
+      `/actions/workflows/ci-caches.yml/runs?event=push&branch=main&head_sha=${sha}&per_page=1`,
     );
     const run = runs[0];
     if (run) {

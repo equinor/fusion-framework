@@ -24,6 +24,13 @@
   - @equinor/fusion-framework-module-bookmark@4.2.1
   - @equinor/fusion-framework-react@9.0.6
 
+## 0.4.82
+
+### Patch Changes
+
+- @equinor/fusion-framework-cli@15.8.3
+  - @equinor/fusion-framework-react-app@14.4.2
+
 ## 0.4.81
 
 ### Patch Changes

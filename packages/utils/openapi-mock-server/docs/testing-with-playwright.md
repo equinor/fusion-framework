@@ -50,6 +50,10 @@ Every worker talks to the same mock-server process, so a plain `POST /@fusion-mo
 also clears every worker's selected mock user. Add `?scope=session` to keep each browser context
 to itself:
 
+> [!IMPORTANT]
+> For parallel tests, send control requests through `context.request` with `?scope=session`;
+> global overrides and resets affect every worker.
+
 - Send control requests through `context.request` (or `page.request`), not the `request` fixture.
   Only the context's own request client shares the browser's mock-auth cookie.
 - Select a mock user with `createMockAuth(...).setUser(context.request, ...)` before the app loads.
@@ -111,6 +115,10 @@ A mock-mode run should not reach anything beyond localhost:
     set) but never through `page.route`.
   - A dead proxy in config, as the cookbook does:
     `use: { proxy: { server: "http://127.0.0.1:1", bypass: "127.0.0.1,localhost,*.localhost" } }`.
+
+> [!NOTE]
+> **For experts:** Use `context.route`, not `page.route`, for the no-egress rule because the
+> service worker re-issues API requests outside `page.route` interception.
 
 ## Emulate users without restarting the app
 

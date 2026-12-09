@@ -16,7 +16,7 @@ search to rediscover it.
 | `packages/*` | Framework libraries (68 packages) | Yes, via Changesets |
 | `cookbooks/*` | Runnable example apps and portals | Yes (versioned, but examples) |
 | `eds-content/`, `eds/` | EDS design-system content and token tooling | No |
-| `vue-press/` | Documentation site | Partly |
+| `site/` | Astro documentation site | Partly |
 | `eval/index/` | Domain eval files for MCP retrieval quality | No |
 | `contributing/` | Human-facing contributor docs | No |
 | `docs/adr/` | Repository architecture decision records | No |
@@ -214,7 +214,7 @@ Use this table instead of searching. "Start here" is the first file to open.
 | Mock Fusion services, help, or analytics for local runs and Playwright | `packages/utils/openapi-mock-server/src/presets/fusion` (analytics in `presets/fusion/analytics`), `ffc mock-server` wiring in `packages/cli-plugins/mock-server/src` |
 | Add an example for a feature | `cookbooks/app-react-*` |
 | Configure the human Copilot Codespace and prebuild warm-up | `.devcontainer/devcontainer.json`, `.devcontainer/mcp.json` |
-| Add or change a workflow, composite action, or action version | `.github/workflows`, `.github/actions` (reference as `$/.github/actions/<name>`), then regenerate `.github/workflows/actions.lock` with `gh actions-lock --ignore-local-actions` and check it with `gh actions-lock --verify` (enforced on PRs by `.github/workflows/actions-lock.yml`); rules in `contributing/dependency-reviews.md` |
+| Add or change a workflow, composite action, or action version | `.github/workflows`, `.github/actions` (reference as `$/.github/actions/<name>`), then regenerate `.github/workflows/actions.lock` with `gh actions-lock --ignore-local-actions` and check it with `gh actions-lock --verify` (enforced on PRs by the `Verify actions lockfile` job in `.github/workflows/pr.yml`); rules in `contributing/dependency-reviews.md` |
 | Publish to npm, add a new public package, or fix npm trusted publishing | `.github/workflows/release.yml` (sole npm publisher, `npm` environment), `pnpm npm-trust` in `.github/scripts/npm-trusted-publishing.mjs` with tests in `.github/scripts/npm-trusted-publishing.test.mjs`, runbook in `contributing/npm-publishing.md`, agent workflow in `.agents/skills/custom-npm-publishing/SKILL.md`, policy in `docs/adr/0002-npm-trusted-publishing.md` |
 | Review Dependabot or Greenkeeper dependency updates | `.github/dependabot.yml` (Dependabot targets `main`), `contributing/dependency-reviews.md`, `.github/instructions/dependabot-pr.instructions.md` |
 | Change observable/state primitives | `packages/utils/observable/src` |
@@ -249,7 +249,7 @@ build to two concurrent tasks for a 4 GiB, 2-CPU validation budget; see
 [build concurrency](contributing/development.md#build-concurrency).
 
 PR checks on Linux wait up to 10 minutes for the successful `Save pnpm and Turbo caches`
-job in `prime-pnpm-cache.yml`, without waiting for unrelated Playwright jobs,
+job in `ci-caches.yml`, without waiting for unrelated Playwright jobs,
 and restore only the exact `main` base-commit Turbo cache. Stacked PRs pin current
 `main` instead, since feature branches do not publish shared caches. Dispatched
 checks resolve the base through their `pr_number` input. Failed, cancelled, missing,
@@ -307,10 +307,8 @@ This file is hand-maintained. Update it when:
 - a task-routing entry becomes wrong
 - a root script in `package.json` changes
 
-Run `pnpm verify:agent-context` to check it against the real workspace. CI runs the same
-check on any PR that changes a package manifest or an agent-context file.
-The `agent-context.yml` workflow also audits committed APM files, checks that a frozen
-APM install leaves tracked and agent files unchanged, and audits the restored
-installation. It runs for ready-for-review PRs; automated PRs may need workflow approval.
+Run `pnpm verify:agent-context` to check it against the real workspace. The
+`Verify agent context is in sync` job in `pr.yml` runs the same check on
+ready-for-review PRs that change a package manifest or an agent-context file.
 
 An inaccurate code map is worse than none — it causes agents to search anyway, and pay twice.

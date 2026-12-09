@@ -4,6 +4,10 @@ Configurator plugins are application-level side effects that run after all modul
 
 Plugins are registered with `IModulesConfigurator.registerPlugin`. A plugin receives `FrameworkPluginArgs` with the initialized module map and optional `ref` object. It can return `undefined` when no cleanup is needed, or a `FrameworkPluginTeardown` callback/object that runs during `configurator.dispose()`.
 
+> [!TIP]
+> **For newcomers:** Put provider-owned setup in a module hook; use a plugin for
+> host-level side effects that connect initialized providers.
+
 ## When to use plugins
 
 Use a plugin when the work is owned by the application or framework host rather than by one module provider.
@@ -75,6 +79,10 @@ Return a teardown whenever the plugin creates subscriptions, event listeners, ti
 Plugin registration is isolated. If one plugin throws or rejects, `ModulesConfigurator` emits a warning event named `ModuleConfigurator.plugin.registerError` and continues running the remaining plugins. The failed plugin does not block `initialize()` unless your surrounding code chooses to react to that warning.
 
 During `configurator.dispose(instance, ref?)`, plugin teardowns run before module `dispose` hooks. Teardown failures are reported as warning events and do not prevent other plugin teardowns or module disposal from running. Teardowns belong to the instance whose initialization registered them, so disposing one instance never runs another instance's plugin cleanup, and each teardown runs at most once.
+
+> [!NOTE]
+> **For experts:** Plugin teardown is instance-scoped; keep resources with the
+> initialization that created them rather than in shared mutable state.
 
 ## Plugin API reference
 

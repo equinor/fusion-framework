@@ -1,0 +1,350 @@
+name: 📚 Documentation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "site/**"
+      - "packages/**/*.md"
+      - "cookbooks/**/*.md"
+      - "contributing/**/*.md"
+      - "README.md"
+  workflow_call:
+    inputs:
+      deploy_docs:
+        description: Build and deploy documentation site to GitHub Pages
+        type: boolean
+        default: true
+        required: false
+      index_docs:
+        description: Index documentation to Azure AI Search
+        type: boolean
+        default: true
+        required: false
+      environment:
+        description: GitHub environment containing the indexing configuration
+        type: string
+        default: docs
+        required: false
+      clean_embeddings:
+        description: Force full rebuild and delete all embeddings
+        type: boolean
+        default: false
+        required: false
+  workflow_dispatch:
+    inputs:
+      deploy_docs:
+        description: Build and deploy documentation site to GitHub Pages
+        type: boolean
+        default: true
+        required: false
+      index_docs:
+        description: Index documentation to Azure AI Search
+        type: boolean
+        default: false
+        required: false
+      environment:
+        description: GitHub environment containing the indexing configuration
+        type: string
+        default: docs
+        required: false
+      clean_embeddings:
+        description: Force full rebuild and delete all embeddings
+        type: boolean
+        default: false
+        required: false
+
+# Queue runs rather than cancelling so an in-flight Pages deploy or AI Search
+# indexing pass finishes cleanly and updates its tracking tag.
+concurrency:
+  group: docs-${{ inputs.environment || 'docs' }}
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  TURBO_CACHE: local:rw
+
+jobs:
+  build:
+    name: Build documentation
+    if: github.event_name == 'push' || inputs.deploy_docs == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    outputs:
+      preview-path: ${{ steps.preview-path.outputs.value }}
+      is-preview: ${{ steps.mode.outputs.value }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Single source of truth for preview-vs-production, reused by every step below and by deploy
+      - name: Determine preview mode
+        id: mode
+        shell: bash
+        run: echo "value=${{ github.ref != 'refs/heads/main' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Determine preview path
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        id: preview-path
+        shell: bash
+        run: echo "value=$(printf '%s' "$GITHUB_REF_NAME" | sed 's#[^A-Za-z0-9._-]#-#g')" >> "$GITHUB_OUTPUT"
+
+      - name: Build documentation
+        if: ${{ steps.mode.outputs.value == 'false' }}
+        uses: $/.github/actions/build-docs
+
+      - name: Build preview
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        uses: $/.github/actions/build-docs
+        env:
+          DOCS_BASE: /fusion-framework/previews/${{ steps.preview-path.outputs.value }}/
+        with:
+          upload-artifact: false
+
+      - name: Preserve preview output
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/docs-preview"
+          cp -R site/dist/. "$RUNNER_TEMP/docs-preview/"
+
+      - name: Checkout main
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      # `$/` keeps build-docs and its actions locked; it only runs pnpm scripts, so main's checkout is what gets built.
+      - name: Build production documentation
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        uses: $/.github/actions/build-docs
+        with:
+          upload-artifact: false
+
+      - name: Add preview to production output
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        shell: bash
+        run: |
+          mkdir -p "site/dist/previews/${{ steps.preview-path.outputs.value }}"
+          cp -R "$RUNNER_TEMP/docs-preview/." "site/dist/previews/${{ steps.preview-path.outputs.value }}/"
+
+      - name: Upload Pages artifact
+        if: ${{ steps.mode.outputs.value == 'true' }}
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: ./site/dist
+
+  deploy:
+    name: Deploy documentation
+    if: github.event_name == 'push' || inputs.deploy_docs == true
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ needs.build.outputs.is-preview == 'true' && format('{0}previews/{1}/', steps.deployment.outputs.page_url, needs.build.outputs.preview-path) || steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
+
+      - name: Publish preview URL
+        if: ${{ needs.build.outputs.is-preview == 'true' }}
+        shell: bash
+        run: echo "### [Open docs preview](${{ steps.deployment.outputs.page_url }}previews/${{ needs.build.outputs.preview-path }}/)" >> "$GITHUB_STEP_SUMMARY"
+
+  # Runs only on stable package releases (workflow_call from release.yml) and manual dispatches,
+  # never on docs pushes to main so unreleased package APIs are not indexed before npm publish.
+  index-docs:
+    name: Index documentation
+    if: github.event_name != 'push' && (inputs.index_docs == true || inputs.clean_embeddings == true)
+    environment: ${{ inputs.environment || 'docs' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup node and install deps
+        uses: $/.github/actions/node-setup
+        with:
+          node-version: 24
+
+      # fusion-ai.config.ts imports the plugin directly via node, so it needs
+      # dist built before this — turbo's task-level dependsOn only covers the
+      # later `ffc` invocations, not this raw `node -e` import.
+      - name: Build CLI and AI index plugin
+        run: pnpm exec turbo build --filter=@equinor/fusion-framework-cli-plugin-ai-index...
+
+      - name: Resolve index config
+        id: index
+        run: |
+          set -euo pipefail
+          index_name=$(node -e "import('./fusion-ai.config.ts').then(m => console.log(m.default.index.name))")
+          tag_name="${index_name}/${GITHUB_REF_NAME}"
+          echo "name=${index_name}" >> "$GITHUB_OUTPUT"
+          echo "tag_name=${tag_name}" >> "$GITHUB_OUTPUT"
+          echo "::notice::Index name: ${index_name}"
+          echo "::notice::Tracking tag: ${tag_name}"
+
+      - name: Determine indexing mode
+        id: mode
+        env:
+          TAG_NAME: ${{ steps.index.outputs.tag_name }}
+          CLEAN: ${{ inputs.clean_embeddings == true }}
+        run: |
+          set -euo pipefail
+
+          git fetch origin "tag" "$TAG_NAME" 2>/dev/null || true
+
+          if [[ "$CLEAN" == "true" ]]; then
+            echo "mode=clean" >> "$GITHUB_OUTPUT"
+            echo "base_ref=" >> "$GITHUB_OUTPUT"
+            echo "reason=Manual clean rebuild requested" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          last_indexed=$(git rev-parse "${TAG_NAME}^{commit}" 2>/dev/null || echo "")
+
+          if [[ -z "$last_indexed" ]]; then
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+            echo "base_ref=" >> "$GITHUB_OUTPUT"
+            echo "reason=No previous indexing state found (tag ${TAG_NAME} does not exist)" >> "$GITHUB_OUTPUT"
+          elif ! git merge-base --is-ancestor "$last_indexed" HEAD 2>/dev/null; then
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+            echo "base_ref=" >> "$GITHUB_OUTPUT"
+            echo "reason=Last indexed commit is not an ancestor of HEAD" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=diff" >> "$GITHUB_OUTPUT"
+            echo "base_ref=$last_indexed" >> "$GITHUB_OUTPUT"
+            echo "reason=Incremental indexing from $last_indexed" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Ensure az CLI is installed
+        run: |
+          if ! command -v az >/dev/null 2>&1; then
+            curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+          fi
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v3.1.0
+        with:
+          client-id: ${{ vars.FUSION_AI_SP_CLIENT_ID }}
+          tenant-id: 3aa4a235-b6e2-48d5-9195-7fcf05b459b0
+          allow-no-subscriptions: true
+
+      - name: Ensure index exists
+        env:
+          FUSION_ENV: ${{ vars.FUSION_ENV }}
+        run: pnpm exec turbo run index:docs:create
+
+      - name: Index docs to Azure AI Search
+        timeout-minutes: 30
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+          BASE_REF: ${{ steps.mode.outputs.base_ref }}
+          FUSION_ENV: ${{ vars.FUSION_ENV }}
+        run: |
+          set -euo pipefail
+
+          # turbo builds the CLI on demand via the index:docs:<mode> task's dependsOn
+          if [[ "$MODE" == "clean" ]]; then
+            echo "::notice::Running clean rebuild — all existing embeddings will be deleted first"
+            pnpm exec turbo run index:docs:clean
+          elif [[ "$MODE" == "diff" ]]; then
+            echo "::notice::Running incremental indexing from base ref ${BASE_REF}"
+            pnpm exec turbo run index:docs:diff
+          else
+            echo "::notice::Running full indexing (no safe base ref available)"
+            pnpm exec turbo run index:docs:full
+          fi
+
+      - name: Configure git user
+        if: success()
+        uses: $/.github/actions/config-git-user
+
+      - name: Update tracking tag
+        if: success()
+        env:
+          TAG_NAME: ${{ steps.index.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+          git tag -f -m "last indexed commit for docs indexing" "$TAG_NAME" "$GITHUB_SHA"
+          git push origin "refs/tags/${TAG_NAME}" --force
+
+      - name: Execution summary
+        if: always()
+        env:
+          EXECUTION_STATUS: ${{ job.status }}
+          INDEX_ENVIRONMENT: ${{ inputs.environment || 'docs' }}
+          MODE: ${{ steps.mode.outputs.mode }}
+          BASE_REF: ${{ steps.mode.outputs.base_ref }}
+          INDEX_REASON: ${{ steps.mode.outputs.reason }}
+          SEARCH_INDEX_NAME: ${{ steps.index.outputs.name }}
+          TAG_NAME: ${{ steps.index.outputs.tag_name }}
+          FUSION_ENV: ${{ vars.FUSION_ENV }}
+        run: |
+          set -euo pipefail
+
+          if [[ -n "$BASE_REF" ]]; then
+            summary_base_ref="$BASE_REF"
+          else
+            summary_base_ref="n/a"
+          fi
+
+          if [[ "$MODE" == "clean" ]]; then
+            command_summary='pnpm exec ffc ai index add --clean --env '"$FUSION_ENV"' --config ./fusion-ai.config.ts'
+            mode_summary='Clean rebuild executed after deleting existing embeddings.'
+          elif [[ "$MODE" == "diff" ]]; then
+            command_summary="pnpm exec ffc ai index add --diff --base-ref $BASE_REF --env $FUSION_ENV --config ./fusion-ai.config.ts"
+            mode_summary='Incremental indexing ran against the tracked base ref.'
+          else
+            command_summary='pnpm exec ffc ai index add --env '"$FUSION_ENV"' --config ./fusion-ai.config.ts'
+            mode_summary='Full indexing ran because no safe incremental base ref was available.'
+          fi
+
+          if [[ "$EXECUTION_STATUS" == "success" ]]; then
+            tag_update_status='updated'
+            outcome_summary='Indexing completed successfully and the tracking tag now points to this commit.'
+          else
+            tag_update_status='not updated'
+            outcome_summary='Indexing failed, so the tracking tag was left unchanged.'
+          fi
+
+          {
+            echo '# Index docs execution summary'
+            echo
+            echo "$outcome_summary"
+            echo
+            echo '| Field | Value |'
+            echo '| --- | --- |'
+            echo "| Status | $EXECUTION_STATUS |"
+            echo "| Environment | $INDEX_ENVIRONMENT |"
+            echo "| Mode | $MODE |"
+            echo "| Reason | $INDEX_REASON |"
+            echo "| Base ref | $summary_base_ref |"
+            echo "| Search index | $SEARCH_INDEX_NAME |"
+            echo "| Tracking tag | $TAG_NAME |"
+            echo "| Commit | $GITHUB_SHA |"
+            echo "| Tag update | $tag_update_status |"
+            echo
+            echo "$mode_summary"
+            echo
+            echo 'Executed command:'
+            echo
+            echo '```sh'
+            echo "$command_summary"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

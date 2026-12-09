@@ -4,7 +4,7 @@ export default defineConfig({
     projects: [
       'packages/**/vitest.config.ts',
       'cookbooks/**/vitest.config.ts',
-      'vue-press/vitest.config.ts',
+      'site/vitest.config.ts',
     ],
     reporters: process.env.GITHUB_ACTIONS
       ? ['default', 'github-actions']

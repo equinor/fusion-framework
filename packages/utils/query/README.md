@@ -1,17 +1,26 @@
 # @equinor/fusion-query
 
-Reactive data fetching and caching library built on RxJS Observables with queue strategies, automatic retry, and a comprehensive event system.
+`@equinor/fusion-query` is a reactive data-fetching and cache library built on RxJS. Its `Query`
+class coordinates a fetch client, cache, request queue, retry policy, and lifecycle events. Use it
+when asynchronous server data needs cache-aware subscriptions or explicit control over concurrent
+requests.
 
-## When to Use
+For local component state, prefer React's `useState`; for simple request-state handling, a direct
+`fetch()` may be enough. Use this package when consumers need observable results, cache
+invalidation, optimistic mutation, retries, or queue strategies. It does not replace HTTP clients,
+authorization, or server-side caching.
 
-Use `@equinor/fusion-query` when you need to:
-
-- Fetch remote data with built-in caching that prevents redundant network requests
-- Manage concurrent requests with configurable queue strategies (`switch`, `merge`, `concat`)
-- Automatically retry failed requests with customizable delay and count
-- React to query lifecycle events for logging, debugging, or telemetry
-- Share cached data across multiple consumers through a shared `QueryCache`
-- Perform optimistic updates and cache mutations
+```mermaid
+flowchart LR
+    A["Query arguments"] --> B["Generate namespaced cache key"]
+    B --> C{"Valid cache entry?"}
+    C -->|"yes"| D["Emit cached result"]
+    C -->|"no"| E["Create or join QueryTask"]
+    E --> F["Queue strategy"]
+    F --> G["QueryClient fetch and retry"]
+    G --> H["Write result to QueryCache"]
+    H --> I["Emit result and lifecycle events"]
+```
 
 ## Installation
 
@@ -19,7 +28,10 @@ Use `@equinor/fusion-query` when you need to:
 pnpm add @equinor/fusion-query
 ```
 
-## Quick Start
+## Quick start
+
+The query function receives the typed arguments and an optional `AbortSignal`, and can return a
+promise or another `ObservableInput`.
 
 ```typescript
 import { Query } from '@equinor/fusion-query';
@@ -31,274 +43,105 @@ interface User {
 
 const userQuery = new Query<User, { id: string }>({
   client: {
-    fn: async (args, signal) => {
-      const res = await fetch(`/api/users/${args.id}`, { signal });
-      if (!res.ok) throw new Error('Failed to fetch user');
-      return res.json();
+    fn: async ({ id }, signal) => {
+      const response = await fetch(`/api/users/${id}`, { signal });
+      if (!response.ok) throw new Error('Failed to fetch user');
+      return (await response.json()) as User;
     },
+    options: { retry: { count: 2, delay: 250 } },
   },
-  key: (args) => args.id,
-  expire: 60_000, // cache valid for 60 seconds
+  key: ({ id }) => id,
+  expire: 60_000,
+  queueOperator: 'switch',
 });
 
-// Observable usage
-userQuery.query({ id: '123' }).subscribe({
-  next: (result) => console.log(result.value),
-  error: (err) => console.error(err),
-});
-
-// Async/await usage
-const result = await userQuery.queryAsync({ id: '123' });
+const result = await userQuery.queryAsync({ id: '42' });
 console.log(result.value);
 ```
 
-## Core Concepts
-
-### Query
-
-The `Query` class is the main entry point. It coordinates a `QueryClient` (handles fetching), a `QueryCache` (stores results), and a queue operator (controls concurrency). When `query()` is called, it first checks the cache; if valid data exists, it emits immediately. Otherwise, a new fetch is queued.
-
-### QueryClient
-
-The `QueryClient` manages the execution of fetch functions, including dispatching requests, handling retries on failure, and emitting lifecycle events. It can be shared across multiple `Query` instances.
-
-### QueryCache
-
-The `QueryCache` stores fetched results keyed by a generated cache key. It supports insertions, mutations, invalidation, trimming, and resets. Multiple `Query` instances can share a single cache for cross-component data sharing.
-
-### QueryTask
-
-A `QueryTask` represents a single in-flight fetch operation. Tasks are deduplicated by cache key: if two consumers request the same data simultaneously, they share the same task.
-
-## Configuration Options
-
-The `QueryCtorOptions` type defines all configuration for a `Query` instance:
-
-| Option | Type | Description |
-|---|---|---|
-| `client` | `QueryClient \| { fn, options? }` | The fetch function or an existing `QueryClient` instance |
-| `key` | `(args) => string` | Generates a unique cache key from the query arguments |
-| `expire` | `number` | Milliseconds before a cache entry is considered stale |
-| `validate` | `(entry, args) => boolean` | Custom function to validate cache entries |
-| `cache` | `QueryCache \| QueryCacheCtorArgs` | Shared cache instance or constructor args |
-| `queueOperator` | `'switch' \| 'merge' \| 'concat' \| fn` | Strategy for handling concurrent requests |
-
-## Queue Strategies
-
-Queue strategies determine how multiple concurrent requests for different data are handled:
-
-- **`switch`** (default): Cancels the active request when a new one arrives. Best for search-as-you-type where only the latest result matters.
-- **`merge`**: Runs all requests in parallel. Best when every request must resolve independently.
-- **`concat`**: Queues requests sequentially. Best when execution order matters.
+`queryAsync()` returns a cached or completed query record; read the actual response from `.value`.
+`query()` returns the same result shapes as an RxJS observable:
 
 ```typescript
-const query = new Query<SearchResult, { term: string }>({
-  client: { fn: searchApi },
-  key: (args) => args.term,
-  queueOperator: 'switch', // cancel stale searches
-});
-```
-
-## Cache Management
-
-### Mutation (Optimistic Update)
-
-Update cached data directly without refetching. The `mutate` method returns an undo function that restores the previous value:
-
-```typescript
-const undo = userQuery.mutate(
-  { id: '123' },
-  (current) => ({ value: { ...current!, name: 'Updated Name' }, updated: Date.now() }),
-);
-
-// Roll back if the server update fails
-try {
-  await updateUserOnServer('123', { name: 'Updated Name' });
-} catch {
-  undo();
-}
-```
-
-### Invalidation
-
-Mark specific entries or the entire cache as stale, forcing a refetch on the next query:
-
-```typescript
-userQuery.invalidate({ id: '123' }); // invalidate one entry
-userQuery.invalidate();                // invalidate all entries
-```
-
-### Custom Cache Validation
-
-Override the default expiration-based validation with custom logic:
-
-```typescript
-const query = new Query<Data, Args>({
-  client: { fn: fetchData },
-  key: (args) => JSON.stringify(args),
-  validate: (entry, args) => {
-    // Consider invalid if older than 30 minutes
-    return (entry.updated ?? 0) + 30 * 60_000 > Date.now();
-  },
-});
-```
-
-### Shared Cache
-
-Multiple `Query` instances can share a `QueryCache` to avoid duplicate fetches across components:
-
-```typescript
-import { Query } from '@equinor/fusion-query';
-import { QueryCache } from '@equinor/fusion-query/cache';
-
-const sharedCache = new QueryCache();
-
-const homepageQuery = new Query({
-  client: { fn: fetchPosts },
-  cache: sharedCache,
-  key: () => 'posts',
+const subscription = userQuery.query({ id: '42' }).subscribe((result) => {
+  renderUser(result.value);
 });
 
-const sidebarQuery = new Query({
-  client: { fn: fetchPosts },
-  cache: sharedCache,
-  key: () => 'posts', // same key — reuses cached data
-});
+// Unsubscribe when the consumer no longer needs the result.
+subscription.unsubscribe();
 ```
 
-## Persistent Query
+> [!TIP]
+> **For newcomers:** Start with one `Query`, a fetch function, a `key` function, and an `expire`
+> duration. Use `queryAsync()` for a one-time result or `query()` for an observable.
 
-Use `persistentQuery` when the UI should reflect cache mutations in real time. Unlike `query()`, which completes after emitting the result, `persistentQuery()` keeps the subscription open and re-emits whenever the underlying cache entry is updated:
+## Query configuration
 
-```typescript
-userQuery.persistentQuery({ id: '123' }).subscribe((result) => {
-  renderUser(result.value); // re-renders on cache mutation
-});
-```
-
-## Event System
-
-The `Query.event$` Observable aggregates events from three sources — the Query itself, the QueryClient, and the QueryCache — into a single stream for monitoring and debugging.
-
-### Query Events
-
-| Event | Description |
+| Option | Purpose |
 |---|---|
-| `query_created` | A new query was initiated |
-| `query_completed` | A query finished (from cache or fetch) |
-| `query_connected` | Subscriber joined an existing in-flight task |
-| `query_queued` | A task was added to the processing queue |
-| `query_aborted` | A query was cancelled via `AbortSignal` |
-| `query_cache_hit` | Valid cached data was found |
-| `query_cache_miss` | No valid cache; fetch is required |
-| `query_cache_added` | Fetched data was written to cache |
-| `query_job_created` | A new fetch job was created |
-| `query_job_selected` | A job was picked by the queue operator |
-| `query_job_started` | A job began executing |
-| `query_job_closed` | A job subscription was closed |
-| `query_job_completed` | A job finished and its results were cached |
-| `query_job_skipped` | A job was skipped (no longer observed) |
+| `client` | Existing `QueryClient`, or `{ fn, options? }` with the fetch function and client options. |
+| `key(args)` | Build the cache key for the query arguments. Keys are namespaced per `Query` instance. |
+| `expire` | Cache lifetime in milliseconds. Defaults to `0`, so entries are not considered valid. |
+| `validate(entry, args)` | Query-wide cache validator; overrides the default expiry check. |
+| `cache` | Existing `QueryCache` or `QueryCacheCtorArgs` used to create one. |
+| `queueOperator` | `'switch'`, `'merge'`, `'concat'`, or a custom `QueryQueueFn`. Defaults to `'switch'`. |
 
-### QueryClient Events
+`client.options.retry` sets client-wide retry defaults. Individual `query()` calls can override
+retry, abort-signal, and cache behavior with `QueryOptions`; see the detailed guide on
+[queues and retries](./docs/queues-and-retries.md).
 
-| Event | Description |
+## Common patterns
+
+| Need | API |
 |---|---|
-| `query_client_job_requested` | A fetch was requested with arguments |
-| `query_client_job_executing` | Fetch execution started |
-| `query_client_job_completed` | Fetch completed successfully |
-| `query_client_job_failed` | Fetch execution failed |
-| `query_client_job_canceled` | Fetch was canceled |
-| `query_client_job_error` | An irrecoverable error occurred |
+| Debounced React search | `useDebounceQuery` from `@equinor/fusion-query/react`. |
+| Keep a subscriber updated after the first result | `persistentQuery(args)`. |
+| Mark one or all records stale | `invalidate(args?)`. |
+| Optimistically change a cached value | `mutate(args, changes)`; keep and call its undo function if the server update fails. |
+| Observe query, client, and cache lifecycle | `query.event$`. |
+| Extract only the response value | `queryValue` from `@equinor/fusion-query/operators`. |
 
-### QueryCache Events
+## Public entry points
 
-| Event | Description |
+| Import path | Key exports |
 |---|---|
-| `query_cache_entry_set` | A cache entry was set |
-| `query_cache_entry_inserted` | A new entry was inserted |
-| `query_cache_entry_removed` | An entry was removed |
-| `query_cache_entry_invalidated` | An entry was invalidated |
-| `query_cache_entry_mutated` | An entry was mutated |
-| `query_cache_trimmed` | The cache was trimmed |
-| `query_cache_reset` | The cache was reset |
+| `@equinor/fusion-query` | `Query` (also the default export), `QueryCtorOptions`, `QueryEvent`, `QueryEventMap`, `IQueryEvent`, public query types, and the `operators` namespace. |
+| `@equinor/fusion-query/cache` | `QueryCache`, `QueryCacheEvent`, and cache record/state/mutation types. |
+| `@equinor/fusion-query/client` | `QueryClient`, `QueryClientError`, `QueryClientEvent`, `QueryClientActions`, retry and request/result types. |
+| `@equinor/fusion-query/operators` | `switchQueue`, `mergeQueue`, `concatQueue`, and `queryValue`. |
+| `@equinor/fusion-query/react` | `useDebounceQuery`. |
 
-### Subscribing to Events
+> [!NOTE]
+> **For experts:** Cache keys include a unique namespace per `Query` instance. Reuse the same
+> `Query` instance when consumers should share entries and in-flight work.
 
-```typescript
-import { filter } from 'rxjs';
-import { QueryEvent } from '@equinor/fusion-query';
-import { QueryClientEvent } from '@equinor/fusion-query/client';
-import { QueryCacheEvent } from '@equinor/fusion-query/cache';
+## FAQ
 
-// All events
-query.event$.subscribe((event) => console.log(event.type, event));
+### How do I create a query?
 
-// Filter by event type
-query.event$.pipe(
-  filter((event) => event.type === 'query_cache_hit'),
-).subscribe((event) => console.log('Cache hit:', event.data));
+Pass `client: { fn }` and a `key(args)` function to `new Query()`. The key identifies equivalent
+arguments within that query instance; repeated in-flight requests for a key share one task.
 
-// Filter by event source using instanceof
-const cacheEvents$ = query.event$.pipe(filter((e) => e instanceof QueryCacheEvent));
-const clientEvents$ = query.event$.pipe(filter((e) => e instanceof QueryClientEvent));
-const queryEvents$ = query.event$.pipe(filter((e) => e instanceof QueryEvent));
-```
+### How do retries and cancellation work?
 
-## React Integration
+Configure retries with `client.options.retry` or override them on one request. The retry count
+defaults to zero. Pass an `AbortSignal` in query options to cancel work, or use `queueOperator:
+'switch'` when a newer request should replace older active work.
 
-The `@equinor/fusion-query/react` sub-path exports the `useDebounceQuery` hook for debounced data fetching in React components:
+### How do I invalidate or optimistically update an entry?
 
-```tsx
-import { useDebounceQuery } from '@equinor/fusion-query/react';
+Call `invalidate(args)` for one entry or `invalidate()` for all entries. `mutate(args, changes)`
+returns an undo function; a missing entry requires `allowCreation: true` or `false` explicitly.
 
-function SearchComponent() {
-  const [term, setTerm] = useState('');
-  const result = useDebounceQuery(myQuery, {
-    args: [{ search: term }],
-    delay: 300,
-  });
+### When should I use `persistentQuery()`?
 
-  return <input value={term} onChange={(e) => setTerm(e.target.value)} />;
-}
-```
+Use it when subscribers must continue receiving cache mutations after the initial fetch. Ordinary
+`query()` completes after its cached or fetched result; `queryAsync()` is the Promise-based
+one-shot form.
 
-## Operators
+## Further reading
 
-The `operators` namespace provides RxJS operator utilities:
-
-- **`switchQueue`**: Cancels in-progress work when new items arrive (default strategy).
-- **`mergeQueue`**: Processes items concurrently without cancellation.
-- **`concatQueue`**: Processes items sequentially in FIFO order.
-- **`queryValue`**: Extracts the raw `value` from a query result stream, stripping metadata.
-
-```typescript
-import { operators } from '@equinor/fusion-query';
-
-query.query({ id: '123' }).pipe(operators.queryValue).subscribe((user) => {
-  console.log(user.name); // plain User object, no wrapper
-});
-```
-
-## Cleanup
-
-Always unsubscribe from query Observables or call `complete()` to release resources:
-
-```typescript
-const sub = query.query(args).subscribe((r) => console.log(r));
-// Later:
-sub.unsubscribe();
-
-// Or dispose the entire Query instance:
-query.complete();
-```
-
-## Sub-path Exports
-
-| Path | Contents |
-|---|---|
-| `@equinor/fusion-query` | `Query`, types, operators, events |
-| `@equinor/fusion-query/cache` | `QueryCache`, `QueryCacheEvent`, cache types |
-| `@equinor/fusion-query/client` | `QueryClient`, `QueryClientError`, `QueryClientEvent`, client types |
-| `@equinor/fusion-query/operators` | Queue operators and `queryValue` |
-| `@equinor/fusion-query/react` | `useDebounceQuery` hook |
-
+- [Cache lifetime, mutations, and invalidation](./docs/cache-and-invalidation.md)
+- [Queue strategies, retries, and cancellation](./docs/queues-and-retries.md)
+- [Observable results, React hooks, and events](./docs/observables-and-events.md)
+- [Advanced client, cache, and queue composition](./docs/advanced-patterns.md)

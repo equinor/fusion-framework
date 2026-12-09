@@ -5,6 +5,15 @@ HTTP client, account lookup, polling, and activation state. This guide describes
 initially unpublished package**, not upgrading an existing release of the React components.
 See the [README](../README.md) for setup, peers, hook contracts, and screenshots.
 
+```mermaid
+flowchart TD
+    Old["Portal-owned Roles client and polling"] --> Module["Roles module and configured client"]
+    Module --> Shared["React RolesProvider and RolesView"]
+    Portal["Portal navigation and flyout"] --> Shared
+    Shared --> HostRecovery["Host AccessRoleBoundary for loader failures"]
+    Backend["Trusted backend"] --> Authorization["Authorize protected operations"]
+```
+
 ## Divide responsibilities before migrating
 
 | Responsibility | New owner |
@@ -78,6 +87,9 @@ surrounds the flyout in the same tree, reuse it instead of nesting another indep
 above frequently opened and closed flyout content when role snapshots and expiry history should survive
 closing the flyout. Unmounting a provider discards that UI state and stops its refresh listeners.
 
+> [!IMPORTANT]
+> `RolesProvider` must be below the configured Fusion module context in the same React tree; do not create an isolated provider around content that cannot access the configured Roles module.
+
 Remove the replaced portal-specific Roles client, duplicate collection state, polling, and activation
 components when no other consumers need them. Keeping both implementations creates competing refresh
 and error ownership. Keep portal-specific tests for navigation and integration; use the shared package's
@@ -101,7 +113,7 @@ promise rejects and its mutation error is exposed. If only a subsequent read fai
 still succeeds; collection state reports the refresh failure and retains its previous snapshot.
 Do not retry activation to repair a read failure. Hook `reload()` resolves on collection failures
 and reports them through `error`, but rejects on store disposal. Catch rejected event-handler promises;
-see the [safe hook examples](../README.md#show-active-roles).
+see the [safe hook examples](./assignments.md#show-active-access).
 
 ## Place recovery around the host loader
 

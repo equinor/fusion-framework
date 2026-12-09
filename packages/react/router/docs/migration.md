@@ -8,6 +8,13 @@ router mounting in this feature.
 
 If you are starting a new app, use the [getting started guide](getting-started.md) instead.
 
+```mermaid
+flowchart TD
+    Existing["Existing React Router routes"] --> Upgrade["Update runtime and imports for v8"]
+    Upgrade --> Keep["Keep authored routes and startup"]
+    Keep --> Optional["Optional: Fusion DSL, middleware, roles, or sitemap"]
+```
+
 ## Minimal v7 → v8 upgrade checklist (automated / Greenkeeper-friendly)
 
 **Required breaking fixes**
@@ -240,8 +247,8 @@ constants. Imported helper values, computed trees, mutations such as
 producing a partial sitemap. Selected `handle.route` descriptions must also be
 static; unrelated UI-only metadata is not evaluated.
 
-The output remains the manifest's existing serialized `routes` field, not a new
-`sitemap` property or runtime route configuration. See
+The resolved manifest keeps its serialized `routes` array. On packaging, the CLI
+validates nonempty entries and writes the Apps service `routes.json` sidecar. See
 [Explicit route registries and manifest sitemaps](route-sitemap.md) for supported
 definitions, metadata and explicit pointers.
 

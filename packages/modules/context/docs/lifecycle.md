@@ -66,14 +66,14 @@ flowchart LR
   filterValid -- "none found" --> fail["throw: no related item found"]
 ```
 
-> [!NOTE]
+> [!WARNING]
 > If no `contextType` allow-list is configured (`setContextType`), every context item
 > validates, so resolution never has anything left to correct — see
-> [Configuration](../README.md#configuration).
+> [Configuration](./configuration-and-routing.md).
 
 The default `resolveContext` implementation can be replaced entirely with `setResolveContext`
 when the "look at related items of an accepted type" strategy doesn't fit — see the
-[Configuration reference](../README.md#configuration-reference) in the README.
+[Configuration reference](./configuration-and-routing.md#configure-context-behavior).
 
 ## Resolving the initial context
 
@@ -158,6 +158,6 @@ modules.event.addEventListener('onCurrentContextChanged', (event) => {
 });
 ```
 
-See [Events](../README.md#events) in the README for the full list of dispatched events and
+See [provider events](./provider-reference.md#provider-events) for the full list of dispatched events and
 whether each is cancelable, and [Data model](data-model.md) for what a context item and its
 `type` actually look like.

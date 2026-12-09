@@ -1,143 +1,120 @@
-# @equinor/fusion-framework-module-signalr
+# `@equinor/fusion-framework-module-signalr`
 
-Fusion Framework module for real-time communication via [SignalR](https://learn.microsoft.com/aspnet/core/signalr/introduction).
+`@equinor/fusion-framework-module-signalr` connects Fusion Framework applications to named SignalR hubs. Use it for server-pushed messages or client-to-server hub calls. It is not a general HTTP client; use the HTTP module for ordinary request/response APIs.
 
-Provides an RxJS-based API for connecting to SignalR hubs, subscribing to server-side methods, and sending messages back to the server. Hub connections are reference-counted and automatically stopped when all subscribers unsubscribe.
+## SignalR connection lifecycle
 
-## When to use
+```mermaid
+flowchart LR
+  A["enableSignalR"] --> B["Register hub configuration"]
+  B --> C["Provider connect(hub, method)"]
+  C --> D["Topic subscription"]
+  D --> E["Start shared HubConnection"]
+  E --> F["Receive hub method messages"]
+  F --> G["Last subscriber leaves"]
+  G --> H["Stop connection"]
+```
 
-Use this module when your Fusion application needs to:
-
-- Receive real-time push notifications from a backend service
-- Subscribe to server-sent events through a SignalR hub
-- Send messages to a SignalR hub method
-
-## Installation
+## Install
 
 ```sh
 pnpm add @equinor/fusion-framework-module-signalr
 ```
 
-### Peer dependencies
+## Configure a hub
 
-| Package | Required |
-| --- | --- |
-| `@equinor/fusion-framework-module` | Yes |
-| `@equinor/fusion-framework-module-msal` | No (needed for automatic token acquisition) |
-| `@equinor/fusion-framework-module-service-discovery` | No (needed for service-discovery shorthand) |
-
-## Quick start
-
-### Service-discovery shorthand
-
-The simplest path uses `enableSignalR` with service-discovery and MSAL. The hub URL and access token are resolved automatically:
+Use the callback overload when the URL or connection options are supplied by the app:
 
 ```ts
 import { enableSignalR } from '@equinor/fusion-framework-module-signalr';
 
-export const configure = (configurator) => {
-  enableSignalR(configurator, 'portal', {
-    service: 'portal',
-    path: '/signalr/hubs/service-message',
+enableSignalR(configurator, 'notifications', (builder) => {
+  builder.addHub('notifications', {
+    url: 'https://api.example.com/hubs/notifications',
+    options: {
+      accessTokenFactory: () => getAccessToken(),
+    },
+    automaticReconnect: true,
   });
-};
+});
 ```
 
-### Custom configuration callback
-
-For full control, pass a builder callback:
+The service-discovery overload accepts `{ service, path }` and resolves the hub URL and access token using the framework's service-discovery and MSAL modules:
 
 ```ts
-import { enableSignalR } from '@equinor/fusion-framework-module-signalr';
-
-export const configure = (configurator) => {
-  enableSignalR(configurator, 'custom', (builder) => {
-    builder.addHub('custom', {
-      url: 'https://my-service.example.com/hub',
-      options: {
-        accessTokenFactory: () => getAccessToken(),
-      },
-      automaticReconnect: true,
-    });
-  });
-};
+enableSignalR(configurator, 'portal-notifications', {
+  service: 'portal',
+  path: '/signalr/hubs/notifications',
+});
 ```
 
-## Subscribing to hub messages
+> [!TIP]
+> **For newcomers:** Register a named hub, call `connect(hubName, methodName)`, and subscribe to the returned `Topic`. The connection starts lazily when the topic is subscribed.
 
-Once the module is initialized, use `ISignalRProvider.connect()` to obtain a `Topic` — an RxJS `Observable` bound to a specific hub method:
+## Subscribe to a hub method
 
 ```ts
-const signalR = modules.signalR;
-const topic = signalR.connect<MyMessage>('portal', 'OnServiceMessage');
+const topic = modules.signalR.connect<Notification>(
+  'notifications',
+  'OnNotification',
+);
 
 const subscription = topic.subscribe((message) => {
-  console.log('Received:', message);
+  showNotification(message);
 });
 
-// Unsubscribe when done — the hub connection is stopped automatically
-// when the last subscriber unsubscribes.
+// Release this consumer's reference when it no longer needs messages.
 subscription.unsubscribe();
 ```
 
-## Sending messages
+`Topic<T>` extends RxJS `Observable<T>`. It also exposes `send(...args)` and `invoke<T>(...args)` for calls to the same server-side method. These methods require an established connection; calling them before the connection has emitted throws.
 
-A `Topic` also exposes `send()` (fire-and-forget) and `invoke()` (request-response) for communicating with the server:
+## Telemetry and failure boundaries
 
-```ts
-// Fire-and-forget
-topic.send('Hello from client');
+When host telemetry is available, the provider records connection, reconnection, and disconnect durations plus an unexpected `connection-lost` notification. Hub names, URLs, tokens, and messages are not recorded. Network failures remain observable errors; choose retry behavior in the application rather than treating an unavailable hub as an empty message stream.
 
-// Request-response
-const result = await topic.invoke<ServerResponse>('some argument');
-```
+## Hub configuration
 
-## Key concepts
+| Setting | Meaning |
+|---|---|
+| `url` | Absolute hub endpoint URL |
+| `options` | `@microsoft/signalr` HTTP connection options except `httpClient` |
+| `automaticReconnect` | Enable automatic reconnect; omitted means disabled |
+| `logLevel` | SignalR log level; omitted defaults to `Critical` |
 
-### Hub configuration (`SignalRHubConfig`)
+Use a unique, stable hub ID as the first argument to both `builder.addHub` and `connect`. A missing registration fails when `connect` is called; the server-side method name is provided separately to `connect`.
+The hub's `options` object forwards SignalR connection options except `httpClient`, which is managed by this module.
 
-Each hub connection is described by a `SignalRHubConfig`:
+## Public entry point
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `url` | `string` | Absolute URL of the SignalR hub endpoint |
-| `options` | `IHttpConnectionOptions` | Transport and auth options (minus `httpClient`) |
-| `automaticReconnect` | `boolean` | Enable automatic reconnection on disconnect |
-| `logLevel` | `LogLevel` | SignalR logging level (defaults to `Critical`) |
+`@equinor/fusion-framework-module-signalr` exports `enableSignalR`, `SignalRModule`, `SignalRModuleKey`, `module`, `moduleKey`, `SignalRConfigurator`, `SignalRModuleConfigBuilder`, `SignalRModuleProvider`, `Topic`, `ISignalRProvider`, `ISignalRConfigurator`, `SignalRConfig`, and `SignalRHubConfig`.
 
-### Connection lifecycle
+> [!NOTE]
+> **For experts:** Hub connections are shared by name and reference-counted. The module stops the underlying connection when the last topic subscriber unsubscribes; automatic reconnection is opt-in.
 
-- **Lazy creation** — hub connections are created on first subscription.
-- **Shared connections** — multiple `Topic` instances for the same hub share one underlying `HubConnection` via `shareReplay`.
-- **Automatic teardown** — when the last subscriber unsubscribes, the connection is stopped and removed from the internal cache.
+## FAQ
 
-### Operational telemetry
+### What happens if nobody is subscribed?
 
-When the telemetry module is available, the provider records each shared connection's
-lifecycle: `fusion.signalr.connect.duration`, `fusion.signalr.reconnect.duration` and
-`fusion.signalr.disconnect.duration`, with a sanitized `.failure` exception for failures,
-and a `fusion.signalr.connection-lost` notification when an established connection closes
-unexpectedly. Unsubscribing while a connection is still starting is a `cancelled` connect,
-not a failure. Hub names, URLs, tokens and messages are never recorded, and connection and
-reconnection behavior is unchanged.
+The hub connection is lazy. It is started when a `Topic` receives a subscriber and stopped when its last subscriber unsubscribes.
 
-### `Topic<T>`
+### Do multiple methods on one hub create separate connections?
 
-`Topic` extends RxJS `Observable<T>` and wraps a `HubConnection` method listener. It handles registering and unregistering the callback on the connection automatically.
+The provider shares a connection observable by hub name. Topics for the same registered hub reuse that connection.
 
-## Exports
+### Does SignalR reconnect automatically?
 
-| Export | Kind | Description |
-| --- | --- | --- |
-| `enableSignalR` | function | Register the module and configure hubs in one call |
-| `module` / `default` | `SignalRModule` | Module instance for manual registration |
-| `moduleKey` | `'signalR'` | Module registration key |
-| `SignalRModuleProvider` | class | Default `ISignalRProvider` implementation |
-| `SignalRConfigurator` | class | Default `ISignalRConfigurator` implementation |
-| `SignalRModuleConfigBuilder` | class | Builder for dynamic hub configuration |
-| `Topic` | class | RxJS Observable wrapper for a hub method |
-| `ISignalRProvider` | interface | Provider interface |
-| `ISignalRConfigurator` | interface | Configurator interface |
-| `SignalRConfig` | type | Resolved configuration |
-| `SignalRHubConfig` | type | Single hub configuration |
-| `SignalRModuleConfigBuilderCallback` | type | Builder callback signature |
+No. Set `automaticReconnect: true` in the hub configuration to opt into SignalR's automatic reconnect behavior.
+
+### How do I handle a connection failure?
+
+`Topic` is the hub-method message stream, not a connection-health API. Configure automatic reconnect when needed and use host logging/telemetry for lifecycle diagnosis; absence of messages alone does not establish a connection failure.
+
+### Is there a `/mock` subpath?
+
+No. Configure a test hub endpoint or stub the provider boundary. The package exports only its root entry point.
+
+## Further reading
+
+- [Connection lifecycle, sending, and cleanup](./docs/connection-lifecycle.md)
+- [SignalR React bindings](../../react/modules/signalr/README.md)
