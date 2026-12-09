@@ -25,9 +25,33 @@ export {
   isSuccessAction,
 } from './actions/create-async-action.js';
 
-export { createReducer, ActionReducerMapBuilder } from './create-reducer.js';
+export {
+  createReducer,
+  ActionReducerMapBuilder,
+  type CaseReducer,
+  type TypedActionCreator,
+} from './create-reducer.js';
 
-export { createState, type FlowState } from './create-state.js';
+export {
+  createSlice,
+  type BoundSliceSelectors,
+  type CaseReducerWithPrepare,
+  type CreateSliceOptions,
+  type Slice,
+  type SliceActions,
+  type SliceActionUnion,
+  type SliceCaseReducerMap,
+  type SliceCaseReducers,
+  type SliceEffect,
+  type SliceFlow,
+  type SliceFlowBuilder,
+  type SliceFlowEntry,
+  type SliceSelector,
+  type SliceSelectors,
+  type ValidateSliceCaseReducers,
+} from './create-slice.js';
+
+export { createState, type FlowState, type SliceFlowState } from './create-state.js';
 
 export { isObservableInput } from './is-observable-input.js';
 
