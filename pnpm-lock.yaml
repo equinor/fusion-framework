@@ -560,10 +560,10 @@ importers:
         version: 14.3.0(react@19.3.1)
       chart.js:
         specifier: ^4.5.1
-        version: 4.6.1
+        version: 4.6.3
       react-chartjs-2:
         specifier: ^6.0.0
-        version: 6.0.0(chart.js@4.6.1)(react@19.3.1)
+        version: 6.0.0(chart.js@4.6.3)(react@19.3.1)
     devDependencies:
       '@equinor/eds-core-react':
         specifier: ^2.3.7
@@ -5879,8 +5879,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@kurkle/color@0.3.4':
-    resolution: {integrity: sha512-M5UknZPHRu3DEDWoipU6sE8PdkZ6Z/S+v4dD+Ke8IaNlpdSQah50lz1KtcFBa2vsdOnwbbnxJwVM4wty6udA5w==}
+  '@kurkle/color@0.6.6':
+    resolution: {integrity: sha512-Bd1NjGyoe27ExXRIBu13YymFP6k/wFxpUkX97Z3RlofLFV43nECB2G8vETZzcZzz2Ct2oRzwYElX65lxyi5UNg==}
 
   '@kwsites/file-exists@1.1.1':
     resolution: {integrity: sha512-m9/5YGR18lIwxSFDwfE3oA7bWuq9kdau6ugN4H2rJeyhFQZcG9AgSHkQtSD15a8WvTgfz9aikZMrKPHvbpqFiw==}
@@ -8964,9 +8964,9 @@ packages:
   chardet@2.2.0:
     resolution: {integrity: sha512-rddelWYNPRrXq6PtNEN2S3f6t9ILzvqaN5pVgi4kqt9jHQaXIial9PznB5iSPVlQSLNaaH22ItWz3EJtQ10+OA==}
 
-  chart.js@4.6.1:
-    resolution: {integrity: sha512-hJyniucsFmq//EvXYvJ6c6mahPoI3kaxdjVH8awTaJ/fDNWeSqqqArixMJWkWNN6fcYvPU3HneSANFNYtRi61g==}
-    engines: {pnpm: '>=8'}
+  chart.js@4.6.3:
+    resolution: {integrity: sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg==}
+    engines: {pnpm: '>=12'}
 
   chevrotain@13.2.0:
     resolution: {integrity: sha512-GTouk5YzgBxlTPCaDn5q0q2EJKkrYmnPF+HmF8v0Qo4r3iyPG7HJivkN1wthCXZcm3sIcZFpGTRovLPNdJNRCA==}
@@ -14548,7 +14548,7 @@ snapshots:
   '@koromix/koffi-win32-x64@3.2.1':
     optional: true
 
-  '@kurkle/color@0.3.4': {}
+  '@kurkle/color@0.6.6': {}
 
   '@kwsites/file-exists@1.1.1(supports-color@11.0.0)':
     dependencies:
@@ -17692,9 +17692,9 @@ snapshots:
 
   chardet@2.2.0: {}
 
-  chart.js@4.6.1:
+  chart.js@4.6.3:
     dependencies:
-      '@kurkle/color': 0.3.4
+      '@kurkle/color': 0.6.6
 
   chevrotain@13.2.0:
     dependencies:
@@ -20394,9 +20394,9 @@ snapshots:
       react-stately: 3.50.0(react@19.3.1)
       use-sync-external-store: 1.7.0(react@19.3.1)
 
-  react-chartjs-2@6.0.0(chart.js@4.6.1)(react@19.3.1):
+  react-chartjs-2@6.0.0(chart.js@4.6.3)(react@19.3.1):
     dependencies:
-      chart.js: 4.6.1
+      chart.js: 4.6.3
       react: 19.3.1
 
   react-dom@19.3.1(react@19.3.1):
