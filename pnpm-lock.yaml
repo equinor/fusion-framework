@@ -999,7 +999,7 @@ importers:
         version: link:../../packages/react/router
       '@equinor/fusion-react-person':
         specifier: ^3.0.0
-        version: 3.0.0(react@19.3.1)
+        version: 3.0.1(react@19.3.1)
       styled-components:
         specifier: ^6.3.11
         version: 6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -4810,8 +4810,8 @@ packages:
       react-dom: ^18 || ^19
       styled-components: ^6.6.0
 
-  '@equinor/fusion-react-person@3.0.0':
-    resolution: {integrity: sha512-dWWiUOhf9i3AD6zm6C3qtTPH5yTSI/jNELakuuc6M439iZ4o3RV0G+Q/DdMLZUFEX/OyX51CpKy0qzupcndIaw==}
+  '@equinor/fusion-react-person@3.0.1':
+    resolution: {integrity: sha512-jhKqMNoFdNDyCFhM/7U6wHuOP76gzSRJy7T4R9YeWIwgk7UyAnyuXE6MmHlaUA6FF39BpplI5RBkjz/GNIZXlQ==}
     peerDependencies:
       react: ^18 || ^19
 
@@ -4847,6 +4847,11 @@ packages:
 
   '@equinor/fusion-react-utils@3.0.7':
     resolution: {integrity: sha512-EqFK+u7to5qpWw4qrLtUawaq0HczTrKfARHPTh+QZWhO8FZzWm16bMyDxs3h7ZxNsTRCpyAnJ8KzKWMeHRtZdQ==}
+    peerDependencies:
+      react: ^18 || ^19
+
+  '@equinor/fusion-react-utils@3.0.8':
+    resolution: {integrity: sha512-u732xE2gio9ti9N0hM6tvaa6JgONf0Ank8ATFfRZBrY1hr3FfpEemPuOKrackFIUfVwn0T8GHI81cXhbey0nrw==}
     peerDependencies:
       react: ^18 || ^19
 
@@ -13595,9 +13600,9 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@equinor/fusion-react-person@3.0.0(react@19.3.1)':
+  '@equinor/fusion-react-person@3.0.1(react@19.3.1)':
     dependencies:
-      '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
+      '@equinor/fusion-react-utils': 3.0.8(react@19.3.1)
       '@equinor/fusion-wc-people': 3.0.0
       '@equinor/fusion-wc-person': 4.0.0
       react: 19.3.1
@@ -13654,6 +13659,11 @@ snapshots:
       react: 19.3.1
 
   '@equinor/fusion-react-utils@3.0.7(react@19.3.1)':
+    dependencies:
+      date-fns: 4.4.0
+      react: 19.3.1
+
+  '@equinor/fusion-react-utils@3.0.8(react@19.3.1)':
     dependencies:
       date-fns: 4.4.0
       react: 19.3.1
