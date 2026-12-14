@@ -1456,7 +1456,7 @@ importers:
         version: 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-date':
         specifier: ^1.0.0
-        version: 1.0.8(react@19.3.1)
+        version: 1.0.9(react@19.3.1)
       '@equinor/fusion-react-side-sheet':
         specifier: ^3.0.0
         version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
@@ -4795,8 +4795,8 @@ packages:
     peerDependencies:
       react: ^18 || ^19
 
-  '@equinor/fusion-react-date@1.0.8':
-    resolution: {integrity: sha512-+CtM0YSm7tp2+Jpm0SVbY3LYkthnsjAzWmVcnRSjRmEPuX0Bet0hkTh52cMgKt/273x6K7k2HxLbGRqY7tAQ4w==}
+  '@equinor/fusion-react-date@1.0.9':
+    resolution: {integrity: sha512-F5UEQCGglfFl3Ult2G/2xxpbi5N5FdiNW3WGuhu/U2HqJ2dZQwC395FDG45/Llgdl/8PiyafcJS0y1HHGa4hJA==}
     peerDependencies:
       react: ^18 || ^19
 
@@ -4847,6 +4847,11 @@ packages:
 
   '@equinor/fusion-react-utils@3.0.7':
     resolution: {integrity: sha512-EqFK+u7to5qpWw4qrLtUawaq0HczTrKfARHPTh+QZWhO8FZzWm16bMyDxs3h7ZxNsTRCpyAnJ8KzKWMeHRtZdQ==}
+    peerDependencies:
+      react: ^18 || ^19
+
+  '@equinor/fusion-react-utils@3.0.8':
+    resolution: {integrity: sha512-u732xE2gio9ti9N0hM6tvaa6JgONf0Ank8ATFfRZBrY1hr3FfpEemPuOKrackFIUfVwn0T8GHI81cXhbey0nrw==}
     peerDependencies:
       react: ^18 || ^19
 
@@ -13575,9 +13580,9 @@ snapshots:
     transitivePeerDependencies:
       - styled-components
 
-  '@equinor/fusion-react-date@1.0.8(react@19.3.1)':
+  '@equinor/fusion-react-date@1.0.9(react@19.3.1)':
     dependencies:
-      '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
+      '@equinor/fusion-react-utils': 3.0.8(react@19.3.1)
       '@equinor/fusion-wc-date': 1.2.5
       react: 19.3.1
 
@@ -13654,6 +13659,11 @@ snapshots:
       react: 19.3.1
 
   '@equinor/fusion-react-utils@3.0.7(react@19.3.1)':
+    dependencies:
+      date-fns: 4.4.0
+      react: 19.3.1
+
+  '@equinor/fusion-react-utils@3.0.8(react@19.3.1)':
     dependencies:
       date-fns: 4.4.0
       react: 19.3.1
