@@ -1947,7 +1947,7 @@ importers:
         version: 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-errorboundary':
         specifier: ^3.0.0
-        version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-progress-indicator':
         specifier: ^0.3.0
         version: 0.3.0(react@19.3.1)
@@ -3275,7 +3275,7 @@ importers:
         version: 1.6.0
       '@equinor/fusion-react-errorboundary':
         specifier: ^3.0.0
-        version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@types/react':
         specifier: catalog:react
         version: 19.3.3
@@ -4800,8 +4800,8 @@ packages:
     peerDependencies:
       react: ^18 || ^19
 
-  '@equinor/fusion-react-errorboundary@3.0.0':
-    resolution: {integrity: sha512-0lPMH8MxWAqt4PzT75yF3wHemciRSSURr8GK3Fo8E26Ot0M4Hz+e7x/WCxhYt2uVblCH9DKsGK1mcg7c84oGvA==}
+  '@equinor/fusion-react-errorboundary@3.0.2':
+    resolution: {integrity: sha512-69icsmBXuHycr58lQH7F2zKjxwEownK7n81dnlXl6XIBUl+4kMHSgTVkES/ZZx2lpgg3D+Gu6NZ2jhl4x3b1QA==}
     peerDependencies:
       '@equinor/eds-core-react': ^2
       '@equinor/eds-icons': ^1
@@ -4840,6 +4840,12 @@ packages:
       react: ^18 || ^19
       styled-components: ^6
 
+  '@equinor/fusion-react-styles@3.0.2':
+    resolution: {integrity: sha512-xSbEKsSq0os/kOlz3x5WlsFi2VGfOyDOz0re5ZHLwXnyppYS+yf0zB0fn92hgh6fv2rLHUrRKTiE86sPbUfx2A==}
+    peerDependencies:
+      react: ^18 || ^19
+      styled-components: ^6
+
   '@equinor/fusion-react-utils@2.2.3':
     resolution: {integrity: sha512-dZ6EhF0f03v3bz1fBz7eR0zb1FeclpxrRH3LAZqf2GeNMBpIohvYhQtKMd2+S4C6x19pwgn7Z19A9jHwrvq84w==}
     peerDependencies:
@@ -4847,6 +4853,11 @@ packages:
 
   '@equinor/fusion-react-utils@3.0.7':
     resolution: {integrity: sha512-EqFK+u7to5qpWw4qrLtUawaq0HczTrKfARHPTh+QZWhO8FZzWm16bMyDxs3h7ZxNsTRCpyAnJ8KzKWMeHRtZdQ==}
+    peerDependencies:
+      react: ^18 || ^19
+
+  '@equinor/fusion-react-utils@3.0.8':
+    resolution: {integrity: sha512-u732xE2gio9ti9N0hM6tvaa6JgONf0Ank8ATFfRZBrY1hr3FfpEemPuOKrackFIUfVwn0T8GHI81cXhbey0nrw==}
     peerDependencies:
       react: ^18 || ^19
 
@@ -13581,13 +13592,13 @@ snapshots:
       '@equinor/fusion-wc-date': 1.2.5
       react: 19.3.1
 
-  '@equinor/fusion-react-errorboundary@3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@equinor/fusion-react-errorboundary@3.0.2(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@equinor/eds-core-react': 2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/eds-icons': 1.6.0
       '@equinor/eds-tokens': 2.3.2
-      '@equinor/fusion-react-styles': 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
-      '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
+      '@equinor/fusion-react-styles': 3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@equinor/fusion-react-utils': 3.0.8(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-error-boundary: 6.1.6(@types/react@19.3.3)(react@19.3.1)
@@ -13648,12 +13659,35 @@ snapshots:
       react: 19.3.1
       styled-components: 6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
+  '@equinor/fusion-react-styles@3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+    dependencies:
+      '@equinor/eds-tokens': 2.3.2
+      '@equinor/fusion-wc-theme': 2.0.0
+      '@equinor/fusion-web-theme': 0.2.0
+      clsx: 2.1.1
+      hoist-non-react-statics: 3.3.2
+      jss: 10.10.0
+      jss-plugin-camel-case: 10.10.0
+      jss-plugin-default-unit: 10.10.0
+      jss-plugin-global: 10.10.0
+      jss-plugin-nested: 10.10.0
+      jss-plugin-props-sort: 10.10.0
+      jss-plugin-rule-value-function: 10.10.0
+      jss-plugin-vendor-prefixer: 10.10.0
+      react: 19.3.1
+      styled-components: 6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+
   '@equinor/fusion-react-utils@2.2.3(react@19.3.1)':
     dependencies:
       date-fns: 4.4.0
       react: 19.3.1
 
   '@equinor/fusion-react-utils@3.0.7(react@19.3.1)':
+    dependencies:
+      date-fns: 4.4.0
+      react: 19.3.1
+
+  '@equinor/fusion-react-utils@3.0.8(react@19.3.1)':
     dependencies:
       date-fns: 4.4.0
       react: 19.3.1
