@@ -6,7 +6,7 @@ const DEFAULT_TENANT_ID = '3aa4a235-b6e2-48d5-9195-7fcf05b459b0' as const;
 // Default Fusion AAD client ID (same default as the CLI's auth options)
 const DEFAULT_CLIENT_ID = 'a318b8e1-0295-4e17-98d5-35f67dfeba14' as const;
 
-const DEFAULT_MODEL_CHAT = 'gpt-5.1-chat' as const;
+const DEFAULT_MODEL_CHAT = 'gpt-6-luna' as const;
 const DEFAULT_MODEL_EMBED = 'text-embedding-3-large' as const;
 
 /** `--env` | `FUSION_ENV` — Fusion environment for service discovery */

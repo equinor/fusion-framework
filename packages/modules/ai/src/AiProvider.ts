@@ -66,7 +66,7 @@ const indexPlan: InstrumentationPlan = {
 const DEFAULT_EMBED_MODEL = 'text-embedding-3-large' as const;
 
 /** @internal Default chat model deployment used when none is specified. */
-const DEFAULT_MODEL = 'gpt-5.1-chat' as const;
+const DEFAULT_MODEL = 'gpt-6-luna' as const;
 
 /**
  * Public API surface of the Fusion AI provider.
@@ -79,7 +79,7 @@ export interface IAiProvider extends TelemetryConnectable {
    * Creates a language model client backed by the Fusion AI service.
    *
    * @param model - Azure OpenAI deployment/model name (e.g. `'gpt-4.1'`).
-   *   Defaults to `'gpt-5.1-chat'`.
+   *   Defaults to `'gpt-6-luna'`.
    * @param options - Optional strategy selector.
    */
   useModel(model?: string, options?: { strategy?: string }): IModel;

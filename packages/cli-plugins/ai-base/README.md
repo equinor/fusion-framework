@@ -76,7 +76,7 @@ add and validate `--chat-model`, `--embed-model`, or `--index-name`.
 | `--tenant-id <id>` | `FUSION_TENANT_ID` | Fusion tenant | Always |
 | `--client-id <id>` | `FUSION_CLIENT_ID` | Fusion CLI client | Always |
 | `-d, --debug` | `RUNNER_DEBUG` | `false` | Always |
-| `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-5.1-chat` | `includeChat` |
+| `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-6-luna` | `includeChat` |
 | `--embed-model <name>` | `FUSION_AI_EMBED_MODEL` | `text-embedding-3-large` | `includeEmbedding` |
 | `--index-name <name>` | `FUSION_AI_INDEX_NAME` | Not set | `includeSearch` |
 
