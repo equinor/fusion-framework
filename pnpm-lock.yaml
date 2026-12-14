@@ -1636,7 +1636,7 @@ importers:
         version: 16.0.3(rollup@4.70.0)
       '@rollup/plugin-replace':
         specifier: ^6.0.2
-        version: 6.0.3(rollup@4.70.0)
+        version: 6.1.0(rollup@4.70.0)
       '@rollup/plugin-terser':
         specifier: ^1.0.0
         version: 1.1.0(rollup@4.70.0)
@@ -7704,11 +7704,11 @@ packages:
       rollup:
         optional: true
 
-  '@rollup/plugin-replace@6.0.3':
-    resolution: {integrity: sha512-J4RZarRvQAm5IF0/LwUUg+obsm+xZhYnbMXmXROyoSE1ATJe3oXSb9L5MMppdxP2ylNSjv6zFBwKYjcKMucVfA==}
+  '@rollup/plugin-replace@6.1.0':
+    resolution: {integrity: sha512-u9ZL8+PvVzmxNooC718/aVLgjfO6tNFvkeyN22WALuvhLZfjlhG98dd9adKpUkQ3mWkxzZT2g8irRwf2Mk9dhA==}
     engines: {node: '>=14.0.0'}
     peerDependencies:
-      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0
+      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0||^5.0.0
     peerDependenciesMeta:
       rollup:
         optional: true
@@ -16310,9 +16310,9 @@ snapshots:
     optionalDependencies:
       rollup: 4.70.0
 
-  '@rollup/plugin-replace@6.0.3(rollup@4.70.0)':
+  '@rollup/plugin-replace@6.1.0(rollup@4.70.0)':
     dependencies:
-      '@rollup/pluginutils': 5.4.0(rollup@4.70.0)
+      '@rollup/pluginutils': 5.6.0(rollup@4.70.0)
       magic-string: 0.30.21
     optionalDependencies:
       rollup: 4.70.0
