@@ -3,6 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 const ctor = vi.hoisted(() => vi.fn());
 vi.mock('../azure/AzureOpenAIModel.js', () => ({
   AzureOpenAIModel: class {
+    /**
+     * Records constructor configuration passed to the mocked model.
+     *
+     * @param config - Configuration passed to `AzureOpenAIModel`
+     */
     constructor(config: unknown) {
       ctor(config);
     }
