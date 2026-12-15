@@ -1,5 +1,15 @@
 # @equinor/fusion-framework-cli-plugin-ai-index
 
+## 3.0.22
+
+### Patch Changes
+
+- Updated dependencies [cebfbfa]
+- Updated dependencies [cebfbfa]
+- Updated dependencies [cebfbfa]
+  - @equinor/fusion-framework-cli-plugin-ai-base@4.1.0
+  - @equinor/fusion-framework-module-ai@8.0.0
+
 ## 3.0.21
 
 ### Patch Changes

@@ -1,5 +1,19 @@
 # @equinor/fusion-framework-cli-plugin-ai-chat
 
+## 3.1.0
+
+### Minor Changes
+
+- cebfbfa: `ffc ai chat` passes `--reasoning-effort` to the chat model, so you can tune reasoning models, for example `ffc ai chat --chat-model gpt-6.1-sol --reasoning-effort high`. Supported values depend on the deployment; `gpt-6.1-sol` rejects `none`.
+
+### Patch Changes
+
+- Updated dependencies [cebfbfa]
+- Updated dependencies [cebfbfa]
+- Updated dependencies [cebfbfa]
+  - @equinor/fusion-framework-cli-plugin-ai-base@4.1.0
+  - @equinor/fusion-framework-module-ai@8.0.0
+
 ## 3.0.19
 
 ### Patch Changes

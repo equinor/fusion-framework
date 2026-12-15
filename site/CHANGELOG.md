@@ -1,5 +1,11 @@
 # @equinor/fusion-framework-docs
 
+## 0.6.1
+
+### Patch Changes
+
+- cebfbfa: Update the AI CLI and AI module docs to show `gpt-6-luna` as the default chat model and document the new `--reasoning-effort` option.
+
 ## 0.6.0
 
 ### Minor Changes
