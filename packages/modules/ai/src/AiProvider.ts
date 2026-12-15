@@ -13,7 +13,12 @@ import {
   FUSION_MODEL_STRATEGY_NAME,
   STRATEGY_TYPE,
 } from './lib/strategies/index.js';
-import type { EmbedStrategy, ModelStrategy, Strategy } from './lib/strategies/index.js';
+import type {
+  EmbedStrategy,
+  ModelOptions,
+  ModelStrategy,
+  Strategy,
+} from './lib/strategies/index.js';
 import type { AiOperation, AiReport } from './telemetry/types.js';
 import { type InstrumentationPlan, instrumentAiClient } from './telemetry/instrument-ai-client.js';
 import type { ExecutionKind } from './telemetry/measure-execution.js';
@@ -80,9 +85,10 @@ export interface IAiProvider extends TelemetryConnectable {
    *
    * @param model - Azure OpenAI deployment/model name (e.g. `'gpt-4.1'`).
    *   Defaults to `'gpt-6-luna'`.
-   * @param options - Optional strategy selector.
+   * @param options - Optional strategy selector and request settings
+   *   (see {@link ModelOptions}; set `reasoningEffort: 'none'` to bind tools to `gpt-6-luna`).
    */
-  useModel(model?: string, options?: { strategy?: string }): IModel;
+  useModel(model?: string, options?: { strategy?: string } & ModelOptions): IModel;
 
   /**
    * Creates a text-embedding client backed by the Fusion AI service.
@@ -210,7 +216,10 @@ export class AiProvider extends BaseModuleProvider<AIModuleConfig> implements IA
   }
 
   /** {@inheritDoc IAiProvider.useModel} */
-  public useModel(model: string = DEFAULT_MODEL, options?: { strategy?: string }): IModel {
+  public useModel(
+    model: string = DEFAULT_MODEL,
+    options?: { strategy?: string } & ModelOptions,
+  ): IModel {
     const strategyName = options?.strategy ?? FUSION_MODEL_STRATEGY_NAME;
     // Locate the registered strategy matching the requested name and type
     const strategy = this.#strategies.find(
@@ -220,7 +229,10 @@ export class AiProvider extends BaseModuleProvider<AIModuleConfig> implements IA
     if (!strategy) {
       throw new Error(`Model strategy "${strategyName}" not found in configuration`);
     }
-    return this.#instrument(strategy.createModel(model), modelPlan);
+    return this.#instrument(
+      strategy.createModel(model, { reasoningEffort: options?.reasoningEffort }),
+      modelPlan,
+    );
   }
 
   /** {@inheritDoc IAiProvider.useEmbed} */

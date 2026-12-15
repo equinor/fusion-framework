@@ -9,11 +9,28 @@ export interface BaseStrategy {
   type: (typeof STRATEGY_TYPE)[keyof typeof STRATEGY_TYPE];
 }
 
+/**
+ * Per-model request settings applied to every call made by a model client.
+ *
+ * Set here rather than per call because LangChain drops reasoning call options for
+ * deployment names it does not recognise as reasoning models.
+ */
+export type ModelOptions = {
+  /**
+   * Sent as `reasoning_effort` on every request.
+   *
+   * GPT-6 deployments reject function tools on Chat Completions unless this is `'none'`,
+   * so set `'none'` when binding tools to a model such as `gpt-6-luna`. Deployments that
+   * do not support `'none'` (for example `gpt-6.1-sol`) reject it.
+   */
+  reasoningEffort?: 'none' | 'minimal' | 'low' | 'medium' | 'high';
+};
+
 /** Strategy that creates language model clients. */
 export interface ModelStrategy extends BaseStrategy {
   type: typeof STRATEGY_TYPE.MODEL;
-  /** Creates a new {@link IModel} for the given deployment name. */
-  createModel: (model: string) => IModel;
+  /** Creates a new {@link IModel} for the given deployment name and request settings. */
+  createModel: (model: string, options?: ModelOptions) => IModel;
 }
 
 /** Strategy that creates text-embedding clients. */
