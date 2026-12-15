@@ -1,5 +1,13 @@
 # @equinor/fusion-framework-dev-portal
 
+## 11.2.3
+
+### Patch Changes
+
+- 5a41e0c: Remove redundant optional `peerDependencies` and `peerDependenciesMeta` for workspace packages already bundled into `dist/main.js`.
+  
+  Fixes https://github.com/equinor/fusion-framework/issues/5910
+
 ## 11.2.2
 
 ### Patch Changes

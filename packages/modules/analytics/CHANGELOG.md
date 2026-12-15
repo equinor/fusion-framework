@@ -1,5 +1,13 @@
 # @equinor/fusion-framework-module-analytics
 
+## 4.0.1
+
+### Patch Changes
+
+- 5a41e0c: Replace exact `workspace:*` runtime dependency pins with `workspace:^` caret ranges so published manifests allow package managers to deduplicate compatible versions when consumers upgrade (caret ranges let compatible versions such as `^9.1.0-next.1` -> `9.1.0-next.2` dedupe, rather than guaranteeing a single instance across different prerelease tuples like `9.2.0-next.0` or across stable-only ranges that do not admit prereleases by default).
+  
+  Fixes https://github.com/equinor/fusion-framework/issues/5910
+
 ## 4.0.0
 
 ### Major Changes
