@@ -6,6 +6,7 @@ import {
   embedModelOption,
   envOption,
   indexNameOption,
+  reasoningEffortOption,
   tenantIdOption,
   tokenOption,
 } from './options.js';
@@ -22,7 +23,7 @@ import {
  *
  * @param command - The Commander command to decorate with options.
  * @param args - Feature flags controlling which optional options to add.
- * @param args.includeChat - Add `--chat-model` and validate it at runtime.
+ * @param args.includeChat - Add `--chat-model` (validated at runtime) and the optional `--reasoning-effort`.
  * @param args.includeEmbedding - Add `--embed-model` and validate it at runtime.
  * @param args.includeSearch - Add `--index-name` and validate it at runtime.
  * @returns The decorated command.
@@ -42,7 +43,10 @@ export const withOptions = (
   command.addOption(debugOption);
 
   // Optional options are only added when the corresponding feature flag is set.
-  if (args?.includeChat) command.addOption(chatModelOption);
+  if (args?.includeChat) {
+    command.addOption(chatModelOption);
+    command.addOption(reasoningEffortOption);
+  }
   // Embed option is opt-in via includeEmbedding.
   if (args?.includeEmbedding) command.addOption(embedModelOption);
   // Search option is opt-in via includeSearch.

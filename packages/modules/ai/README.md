@@ -89,7 +89,7 @@ const hits = await index.invoke('module initialisation patterns');
 
 | Method | Returns | Default |
 |---|---|---|
-| `useModel(model?)` | `/lib` `IModel` | `'gpt-5.1-chat'` |
+| `useModel(model?)` | `/lib` `IModel` | `'gpt-6-luna'` |
 | `useEmbed(model?)` | `/lib` `IEmbed` | `'text-embedding-3-large'` |
 | `useIndex(indexName, opts?)` | `/lib` `IVectorStore` | Uses the default embed strategy |
 
@@ -121,7 +121,7 @@ for exact exports, streaming patterns, defaults, errors, and telemetry boundarie
 
 ### What are the default model names?
 
-`useModel()` defaults to `'gpt-5.1-chat'`, `useEmbed()` to `'text-embedding-3-large'`, and `useIndex()` uses the default embedding strategy unless options override it.
+`useModel()` defaults to `'gpt-6-luna'`, `useEmbed()` to `'text-embedding-3-large'`, and `useIndex()` uses the default embedding strategy unless options override it.
 
 ### Does creating a client send a request?
 

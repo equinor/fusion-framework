@@ -29,7 +29,7 @@ Then start a session:
 pnpm exec ffc ai chat
 ```
 
-The shared `--chat-model` option defaults to `gpt-5.1-chat`. The model is
+The shared `--chat-model` option defaults to `gpt-6-luna`. The model is
 resolved by `setupFramework` through Fusion service discovery; this command
 does not accept direct Azure OpenAI or Azure AI Search endpoint options.
 
@@ -41,7 +41,8 @@ does not accept direct Azure OpenAI or Azure AI Search endpoint options.
 | `--token <token>` | `FUSION_TOKEN` | Not set | Explicit bearer token |
 | `--tenant-id <id>` | `FUSION_TENANT_ID` | Fusion tenant | Azure Identity tenant |
 | `--client-id <id>` | `FUSION_CLIENT_ID` | Fusion CLI client | Azure Identity client |
-| `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-5.1-chat` | Fusion AI chat deployment |
+| `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-6-luna` | Fusion AI chat deployment |
+| `--reasoning-effort <effort>` | `FUSION_AI_REASONING_EFFORT` | deployment default | `none`, `minimal`, `low`, `medium`, `high` or `xhigh`; supported values depend on the deployment |
 | `--history-limit <number>` | — | `20` | Maximum retained messages after compression |
 | `--verbose` | — | `false` | Print initialization and chain diagnostics |
 | `-d, --debug` | `RUNNER_DEBUG` | `false` | Shared AI-plugin debug option |

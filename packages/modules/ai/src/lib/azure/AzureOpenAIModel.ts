@@ -37,6 +37,8 @@ export type AzureOpenAIModelConfig = ModelOpenAiConfig & {
   azureADTokenProvider?: () => Promise<string>;
   /** Headers sent with every request to the AI service (e.g. tool identification). */
   defaultHeaders?: Record<string, string>;
+  /** Extra request body fields sent with every call (e.g. `reasoning_effort`). */
+  modelKwargs?: Record<string, unknown>;
 };
 
 /**

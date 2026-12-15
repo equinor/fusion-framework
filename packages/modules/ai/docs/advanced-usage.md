@@ -33,7 +33,7 @@ The `/lib` entry point exports `BaseService`, `ServiceError`, `convertObjectToAt
 
 AI services use LangChain-compatible runnables. Use `invoke(input)` for one promise result, `invoke$(input)` for an observable, and `stream` or `transform` when the caller needs an async stream. Model clients can bind tools and compose with LangChain chains.
 
-`useModel()` defaults to `gpt-5.1-chat`; `useEmbed()` defaults to `text-embedding-3-large`. `useIndex(indexName, opts?)` accepts `embedModel` and `strategy`; its query embedding uses the default Fusion embed strategy.
+`useModel()` defaults to `gpt-6-luna`; `useEmbed()` defaults to `text-embedding-3-large`. `useIndex(indexName, opts?)` accepts `embedModel` and `strategy`; its query embedding uses the default Fusion embed strategy.
 
 ## Errors
 

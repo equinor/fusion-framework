@@ -1,7 +1,7 @@
 import { AzureOpenAIModel } from '../azure/AzureOpenAIModel.js';
 import type { IModel } from '../types.js';
 import { STRATEGY_TYPE } from './static.js';
-import type { ModelStrategy } from './types.js';
+import type { ModelOptions, ModelStrategy } from './types.js';
 import { acquireFusionToken } from './acquire-fusion-token.js';
 import type { FusionAiStrategyModules } from './fusion-ai-strategy.js';
 
@@ -53,8 +53,11 @@ export const createFusionAiModelStrategy = async (
   return {
     name: FUSION_MODEL_STRATEGY_NAME,
     type: STRATEGY_TYPE.MODEL,
-    createModel: (model: string): IModel => {
+    createModel: (model: string, options?: ModelOptions): IModel => {
       return new AzureOpenAIModel({
+        ...(options?.reasoningEffort && {
+          modelKwargs: { reasoning_effort: options.reasoningEffort },
+        }),
         azureOpenAIBasePath: basePath,
         azureOpenAIApiDeploymentName: model,
         azureOpenAIApiVersion: DEFAULT_API_VERSION,
