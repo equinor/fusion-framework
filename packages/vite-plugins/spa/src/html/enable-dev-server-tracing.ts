@@ -1,4 +1,4 @@
-import { ProxyTracerProvider, trace, type Span } from '@opentelemetry/api';
+import { context, propagation, ProxyTracerProvider, trace, type Span } from '@opentelemetry/api';
 import { ZoneContextManager } from '@opentelemetry/context-zone';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
@@ -6,7 +6,7 @@ import { DocumentLoadInstrumentation } from '@opentelemetry/instrumentation-docu
 import { FetchInstrumentation } from '@opentelemetry/instrumentation-fetch';
 import { XMLHttpRequestInstrumentation } from '@opentelemetry/instrumentation-xml-http-request';
 import { resourceFromAttributes } from '@opentelemetry/resources';
-import { BatchSpanProcessor, WebTracerProvider } from '@opentelemetry/sdk-trace-web';
+import { BatchSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace';
 
 /**
  * Tags browser spans with the current app route without coupling tracing to app initialization.
@@ -36,7 +36,7 @@ function annotateSpan(span: Span): void {
  * enableDevServerTracing('http://localhost:3000/@fusion-telemetry/v1/traces');
  * ```
  */
-export function enableDevServerTracing(endpoint: string): WebTracerProvider | undefined {
+export function enableDevServerTracing(endpoint: string): TracerProvider | undefined {
   const existing = trace.getTracerProvider();
   // Application-owned global tracing must remain authoritative.
   if (
@@ -45,21 +45,21 @@ export function enableDevServerTracing(endpoint: string): WebTracerProvider | un
   ) {
     return undefined;
   }
-  const provider = new WebTracerProvider({
+  const provider = new TracerProvider({
     resource: resourceFromAttributes({ 'service.name': 'fusion.dev-server' }),
     spanProcessors: [
       // Page-load bursts should share requests rather than exhaust exporter concurrency.
-      new BatchSpanProcessor(new OTLPTraceExporter({ url: endpoint, timeoutMillis: 5_000 }), {
+      new BatchSpanProcessor({
+        exporter: new OTLPTraceExporter({ url: endpoint, timeoutMillis: 5_000 }),
         scheduledDelayMillis: 1_000,
         maxExportBatchSize: 128,
         maxQueueSize: 2_048,
       }),
     ],
   });
-  provider.register({
-    contextManager: new ZoneContextManager(),
-    propagator: new W3CTraceContextPropagator(),
-  });
+  trace.setGlobalTracerProvider(provider);
+  context.setGlobalContextManager(new ZoneContextManager().enable());
+  propagation.setGlobalPropagator(new W3CTraceContextPropagator());
   const ignoreUrls = [
     /\/@fusion-telemetry\//,
     /\/@vite\//,

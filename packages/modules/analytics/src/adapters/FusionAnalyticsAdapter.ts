@@ -7,12 +7,7 @@ import {
   type ReadableLogRecord,
 } from '@opentelemetry/sdk-logs';
 import type { OTLPExporterBase } from '@opentelemetry/otlp-exporter-base';
-import {
-  SeverityNumber,
-  type LogAttributes,
-  type Logger,
-  type LogRecord,
-} from '@opentelemetry/api-logs';
+import { SeverityNumber, type Attributes, type Logger, type LogRecord } from '@opentelemetry/api';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { version } from '../version.js';
 import { v7 as uuid } from 'uuid';
@@ -80,7 +75,7 @@ export class FusionAnalyticsAdapter<T extends AnalyticsEvent = AnalyticsEvent>
   registerAnalytic(event: T): Promise<void> | void {
     const logRecord: Partial<LogRecord> = {
       eventName: event.name,
-      attributes: event.attributes as LogAttributes,
+      attributes: event.attributes as Attributes,
       body: event.value,
       severityNumber: SeverityNumber.INFO,
     };
