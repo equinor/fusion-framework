@@ -1,5 +1,14 @@
 # poc-portal
 
+## 1.1.130
+
+### Patch Changes
+
+- Updated dependencies [5a41e0c]
+  - @equinor/fusion-framework@9.1.4
+  - @equinor/fusion-framework-cli@15.8.6
+  - @equinor/fusion-framework-react-app@14.4.4
+
 ## 1.1.129
 
 ### Patch Changes
