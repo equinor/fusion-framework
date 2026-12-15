@@ -1,5 +1,13 @@
 # @equinor/fusion-framework-react-components-people-provider
 
+## 2.0.12-next.0
+
+### Patch Changes
+
+- @equinor/fusion-framework-module-services@8.2.3-next.0
+  - @equinor/fusion-framework-react@9.0.7-next.0
+  - @equinor/fusion-query@7.0.10-next.0
+
 ## 2.0.11
 
 ### Patch Changes

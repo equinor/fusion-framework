@@ -1,5 +1,12 @@
 # @equinor/fusion-framework-cookbook-app-react-state
 
+## 1.0.6-next.1
+
+### Patch Changes
+
+- @equinor/fusion-framework-module-navigation@8.0.2-next.0
+  - @equinor/fusion-framework-module-state@2.1.4-next.0
+
 ## 1.0.6-next.0
 
 ### Patch Changes

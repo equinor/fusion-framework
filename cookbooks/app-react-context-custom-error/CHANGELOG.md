@@ -1,5 +1,13 @@
 # @equinor/fusion-framework-cookbook-app-react-context-custom-error
 
+## 5.0.11-next.1
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-observable@9.3.1-next.0
+  - @equinor/fusion-framework-react-module-context@7.0.9-next.0
+
 ## 5.0.11-next.0
 
 ### Patch Changes

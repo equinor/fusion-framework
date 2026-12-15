@@ -1,5 +1,14 @@
 # Change Log
 
+## 5.0.16-next.1
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-observable@9.3.1-next.0
+  - @equinor/fusion-framework-module-navigation@8.0.2-next.0
+  - @equinor/fusion-framework-react-module-context@7.0.9-next.0
+
 ## 5.0.16-next.0
 
 ### Patch Changes

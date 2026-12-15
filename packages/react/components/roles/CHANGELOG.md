@@ -1,5 +1,13 @@
 # @equinor/fusion-framework-react-components-roles
 
+## 0.3.1-next.0
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-observable@9.3.1-next.0
+  - @equinor/fusion-framework-module-roles@0.4.4-next.0
+
 ## 0.3.0
 
 ### Minor Changes

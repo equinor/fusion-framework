@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-framework-module-navigation",
-  "version": "8.0.1",
+  "version": "8.0.2-next.0",
   "description": "Navigation module for Fusion Framework providing routing and navigation capabilities using React Router 7",
   "type": "module",
   "sideEffects": false,

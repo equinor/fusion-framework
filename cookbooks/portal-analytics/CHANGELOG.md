@@ -1,5 +1,27 @@
 # portal-analytics
 
+## 0.4.86-next.0
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-observable@9.3.1-next.0
+  - @equinor/fusion-framework@9.1.5-next.0
+  - @equinor/fusion-framework-app@13.3.5-next.0
+  - @equinor/fusion-framework-cli@15.9.0-next.2
+  - @equinor/fusion-framework-module-analytics@4.0.2-next.0
+  - @equinor/fusion-framework-react-app@14.5.0-next.2
+  - @equinor/fusion-framework-module-app@8.4.0-next.2
+  - @equinor/fusion-framework-module-bookmark@4.2.3-next.0
+  - @equinor/fusion-framework-module-navigation@8.0.2-next.0
+  - @equinor/fusion-framework-module-service-discovery@10.3.4-next.0
+  - @equinor/fusion-framework-react@9.0.7-next.0
+  - @equinor/fusion-framework-react-module-context@7.0.9-next.0
+  - @equinor/fusion-query@7.0.10-next.0
+  - @equinor/fusion-framework-module-context@9.1.3-next.0
+  - @equinor/fusion-framework-react-router@3.0.0-next.2
+
 ## 0.4.83-next.0
 
 ### Patch Changes

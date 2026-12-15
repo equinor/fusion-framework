@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-framework-module-widget",
-  "version": "16.1.4",
+  "version": "16.1.5-next.0",
   "description": "",
   "type": "module",
   "main": "dist/esm/index.js",

@@ -1,5 +1,11 @@
 # @equinor/fusion-openapi-mock-server
 
+## 1.1.1-next.0
+
+### Patch Changes
+
+- @equinor/fusion-services@0.3.7-next.0
+
 ## 1.1.0
 
 ### Minor Changes

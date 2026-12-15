@@ -1,5 +1,15 @@
 # @equinor/fusion-framework-dev-server
 
+## 2.3.9-next.0
+
+### Patch Changes
+
+- 0f4a50a: Replace exact `workspace:*` runtime dependency pins with `workspace:^` caret ranges so published manifests allow package managers to deduplicate compatible versions when consumers upgrade (caret ranges let compatible versions such as `^9.1.0-next.1` -> `9.1.0-next.2` dedupe, rather than guaranteeing a single instance across different prerelease tuples like `9.2.0-next.0` or across stable-only ranges that do not admit prereleases by default).
+  
+  Fixes https://github.com/equinor/fusion-framework/issues/5910
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-framework-vite-plugin-spa@5.2.10-next.0
+
 ## 2.3.8
 
 ### Patch Changes

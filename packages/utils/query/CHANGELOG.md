@@ -1,5 +1,12 @@
 # Change Log
 
+## 7.0.10-next.0
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-observable@9.3.1-next.0
+
 ## 7.0.9
 
 ### Patch Changes

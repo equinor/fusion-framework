@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-framework-react-module-signalr",
-  "version": "4.0.9",
+  "version": "4.0.10-next.0",
   "description": "",
   "type": "module",
   "sideEffects": false,
