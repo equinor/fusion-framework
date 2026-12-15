@@ -1453,7 +1453,7 @@ importers:
         version: link:../../packages/utils/query
       '@equinor/fusion-react-context-selector':
         specifier: ^3.0.0
-        version: 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-date':
         specifier: ^1.0.0
         version: 1.0.8(react@19.3.1)
@@ -1944,7 +1944,7 @@ importers:
         version: link:../utils/query
       '@equinor/fusion-react-context-selector':
         specifier: ^3.0.0
-        version: 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-errorboundary':
         specifier: ^3.0.0
         version: 3.0.2(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
@@ -4790,8 +4790,8 @@ packages:
   '@equinor/fusion-components-web@0.1.0-preview.3':
     resolution: {integrity: sha512-9jnI28FxbCzVS47oiHYFtbX/r4k+Sy32YhD1NjgkRZHFaf/tk5H1x3wFnI5Rz9gewdVWrB2N+Emz0yKHvsl4Uw==}
 
-  '@equinor/fusion-react-context-selector@3.0.0':
-    resolution: {integrity: sha512-+rbfRnB0trFFV+I8N29xesNq7Dr5ZAVjUttcoEK7FYJB+ELoAGw6wJmhu2I+bhe2gJ7aKIbnHtD+cra7yBMuHA==}
+  '@equinor/fusion-react-context-selector@3.0.2':
+    resolution: {integrity: sha512-k2S0vCvNgc/hEM8eiYPFSEENfbIs5AsSIJ//PYXr8bhna8ZcvMfDOc4mSg6LTzhhiE+K1VpbKA32E6bxczMWVg==}
     peerDependencies:
       react: ^18 || ^19
 
@@ -4819,8 +4819,8 @@ packages:
     resolution: {integrity: sha512-NNVkTq0gRJYqobHEBPpWG7bFw3JhLlRhsd8AmCFfvQwdRCRnrf5cStql2bb+apetmRalJvH0U1+1swtT3vhFVg==}
     deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
-  '@equinor/fusion-react-searchable-dropdown@3.0.0':
-    resolution: {integrity: sha512-J1HSPk+RC1mJYBx8jDh7Hu0MDgjiVAphKVuGlRtJKaEbQkKPEvN0GGBijRMLiepMVWtxws4NX5gJXwltzUWtFA==}
+  '@equinor/fusion-react-searchable-dropdown@3.0.1':
+    resolution: {integrity: sha512-5/cH56HnMEaFMAMvGs9U1vHYfrqTRJox5roT22uDwRfeGMhvd6bFkUuOeeGiQJC2CsNxz7bI9FY+zOejTNunMw==}
     peerDependencies:
       react: ^18 || ^19
 
@@ -13563,11 +13563,11 @@ snapshots:
       date-fns: 4.4.0
       lit: 3.3.3
 
-  '@equinor/fusion-react-context-selector@3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@equinor/fusion-react-context-selector@3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
-      '@equinor/fusion-react-searchable-dropdown': 3.0.0(react@19.3.1)
-      '@equinor/fusion-react-styles': 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
-      '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
+      '@equinor/fusion-react-searchable-dropdown': 3.0.1(react@19.3.1)
+      '@equinor/fusion-react-styles': 3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@equinor/fusion-react-utils': 3.0.8(react@19.3.1)
       '@equinor/fusion-wc-icon': 2.4.4
       '@equinor/fusion-wc-searchable-dropdown': 5.0.0
       react: 19.3.1
@@ -13608,9 +13608,9 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@equinor/fusion-react-searchable-dropdown@3.0.0(react@19.3.1)':
+  '@equinor/fusion-react-searchable-dropdown@3.0.1(react@19.3.1)':
     dependencies:
-      '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
+      '@equinor/fusion-react-utils': 3.0.8(react@19.3.1)
       '@equinor/fusion-wc-icon': 2.4.4
       '@equinor/fusion-wc-searchable-dropdown': 5.0.0
       '@equinor/fusion-web-theme': 0.2.0
