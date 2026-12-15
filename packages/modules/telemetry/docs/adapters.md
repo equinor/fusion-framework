@@ -51,7 +51,7 @@ Avoid placing connection secrets in public source when the collector configurati
 The OTLP adapter exports Fusion telemetry as OpenTelemetry log records. It does not register a global logger or tracer provider. Add the optional peers when using this adapter:
 
 ```sh
-pnpm add @opentelemetry/api-logs@^0.223.0 @opentelemetry/exporter-logs-otlp-http@^0.223.0 @opentelemetry/resources@^2.11.0 @opentelemetry/sdk-logs@^0.223.0
+pnpm add @opentelemetry/exporter-logs-otlp-http@^0.302.0 @opentelemetry/resources@^3.1.2 @opentelemetry/sdk-logs@^3.1.2
 ```
 
 ```ts

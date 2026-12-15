@@ -1,5 +1,16 @@
 # @equinor/fusion-framework-vite-plugin-spa
 
+## 5.2.8
+
+### Patch Changes
+
+- 5f6fc9f: Internal: upgrade OpenTelemetry dependencies to SDK v3 (`3.1.2` / `0.302.0` / `0.71.1`) and `@opentelemetry/api@^1.10.0`, replace deprecated `@opentelemetry/sdk-trace-web` with `@opentelemetry/sdk-trace` in `@equinor/fusion-framework-vite-plugin-spa`, and bump `@azure/monitor-opentelemetry-exporter` from `1.0.0-beta.47` to `1.0.0-beta.48` in `@equinor/fusion-framework-cli`.
+- Updated dependencies [a9c9dfa]
+- Updated dependencies [5f6fc9f]
+  - @equinor/fusion-framework-module-msal@12.1.2
+  - @equinor/fusion-framework-module-telemetry@9.0.0
+  - @equinor/fusion-framework-module-service-discovery@10.3.3
+
 ## 5.2.7
 
 ### Patch Changes

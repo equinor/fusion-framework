@@ -44,7 +44,7 @@ overrides:
   js-yaml@>=4.0.0 <4.3.2: 4.3.2
   qs@<6.16.1: 6.16.1
   undici@>=7.0.0 <7.30.1: 7.30.1
-  undici@>=8.0.0 <8.5.0: 8.5.0
+  undici@>=8.0.0 <8.12.2: 8.12.2
   ws@>=7.0.0 <7.5.14: 7.5.14
   ws@>=8.0.0 <8.23.0: 8.23.0
   brace-expansion@>=2.0.0 <2.1.7: 2.1.7
@@ -77,6 +77,9 @@ overrides:
   axios@>=1.0.0 <1.20.0: 1.20.0
   js-yaml@>=5.0.0 <5.4.1: 5.4.1
   seroval@>=1.0.0 <1.6.11: 1.6.11
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (Dependabot #518, #519):
+  # svgo@4.1.0 / css-select@6.0.0 (via astro) still declare css-what@^7.0.0; patched in 8.1.0.
+  css-what@>=2.0.0 <8.1.0: 8.1.0
 
 allowBuilds:
   # only used by AuthProviderInteractiveBrowser's OS-level token cache, a

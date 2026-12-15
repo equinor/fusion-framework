@@ -1,5 +1,11 @@
 # @equinor/fusion-framework-react-ag-grid
 
+## 38.0.1
+
+### Patch Changes
+
+- @equinor/fusion-framework-module-ag-grid@38.0.1
+
 ## 38.0.0
 
 ### Major Changes

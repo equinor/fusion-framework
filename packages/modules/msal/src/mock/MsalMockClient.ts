@@ -308,6 +308,15 @@ export class MsalMockClient implements IMsalClient {
   }
 
   /**
+   * Mirrors DPoP nonce caching as a no-op because the mock issues no proof-of-possession tokens.
+   * @param _resourceRequestUri - Resource URI, accepted for interface compatibility.
+   * @param _dpopNonce - Server-issued nonce, accepted for interface compatibility.
+   */
+  public async loadDpopNonce(_resourceRequestUri: string, _dpopNonce: string): Promise<void> {
+    // No-op for mock
+  }
+
+  /**
    * Mirrors navigation-client configuration as a no-op because no navigation occurs.
    * @param _navigationClient - Navigation client, accepted for interface compatibility.
    */

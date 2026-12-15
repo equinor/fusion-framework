@@ -26,11 +26,17 @@ import { HelpSideSheet } from './HelpSideSheet/index.js';
 import { HeaderActions } from './HeaderActions.js';
 
 const Styled = {
-  // Classic TopBar paints a fixed light background, so map it to scheme-aware EDS tokens
+  // Classic TopBar hard-codes light colours; map it to scheme-aware EDS tokens.
+  // Light mode uses the neutral canvas token to match classic TopBar's subtle divider,
+  // while dark mode keeps the subtle border token so the edge stays visible against the dark canvas.
   TopBar: styled(TopBar)`
         background: var(--eds-color-bg-neutral-surface);
-        border-bottom-color: var(--eds-color-border-neutral-subtle);
+        border-bottom-color: var(--eds-color-bg-neutral-canvas);
         color: var(--eds-color-text-neutral-strong);
+
+        html[data-color-scheme='dark'] & {
+            border-bottom-color: var(--eds-color-border-neutral-subtle);
+        }
     `,
   Title: styled.div`
         display: flex;

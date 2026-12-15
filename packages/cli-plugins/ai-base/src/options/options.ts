@@ -6,7 +6,7 @@ const DEFAULT_TENANT_ID = '3aa4a235-b6e2-48d5-9195-7fcf05b459b0' as const;
 // Default Fusion AAD client ID (same default as the CLI's auth options)
 const DEFAULT_CLIENT_ID = 'a318b8e1-0295-4e17-98d5-35f67dfeba14' as const;
 
-const DEFAULT_MODEL_CHAT = 'gpt-5.1-chat' as const;
+const DEFAULT_MODEL_CHAT = 'gpt-6-luna' as const;
 const DEFAULT_MODEL_EMBED = 'text-embedding-3-large' as const;
 
 /** `--env` | `FUSION_ENV` — Fusion environment for service discovery */
@@ -40,6 +40,21 @@ export const chatModelOption = createOption(
   .env('FUSION_AI_CHAT_MODEL')
   .default(DEFAULT_MODEL_CHAT);
 
+/** Reasoning effort values accepted by `--reasoning-effort`. */
+export const REASONING_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'] as const;
+
+/**
+ * `--reasoning-effort` | `FUSION_AI_REASONING_EFFORT` — sent as `reasoning_effort` on every
+ * chat request. No default, so the deployment's own default applies when omitted.
+ * Supported values depend on the deployment (for example `gpt-6.1-sol` rejects `none`).
+ */
+export const reasoningEffortOption = createOption(
+  '--reasoning-effort <effort>',
+  'Reasoning effort for the chat model (supported values depend on the deployment)',
+)
+  .env('FUSION_AI_REASONING_EFFORT')
+  .choices(REASONING_EFFORTS);
+
 /** `--embed-model` | `FUSION_AI_EMBED_MODEL` */
 export const embedModelOption = createOption(
   '--embed-model <name>',
@@ -72,6 +87,7 @@ export default {
   tenantIdOption,
   clientIdOption,
   chatModelOption,
+  reasoningEffortOption,
   embedModelOption,
   indexNameOption,
   debugOption,

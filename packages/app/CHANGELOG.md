@@ -15,6 +15,17 @@
 - Updated dependencies [a86a017]
   - @equinor/fusion-framework-module-app@8.4.0-next.0
 
+## 13.3.3
+
+### Patch Changes
+
+- Updated dependencies [a9c9dfa]
+- Updated dependencies [5f6fc9f]
+  - @equinor/fusion-framework-module-msal@12.1.2
+  - @equinor/fusion-framework-module-telemetry@9.0.0
+  - @equinor/fusion-framework@9.1.3
+  - @equinor/fusion-framework-module-app@8.3.2
+
 ## 13.3.2
 
 ### Patch Changes
