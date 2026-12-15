@@ -1,9 +1,15 @@
 import type { RuntimeEnv } from '@equinor/fusion-framework-cli/lib';
+import type { AppBuildUploadManifest, AppManifest } from '@equinor/fusion-framework-module-app';
+import type AdmZip from 'adm-zip';
 
 import { buildApplication } from './build-application.js';
+import { serializeAppRoutes } from './helpers/serialize-app-routes.js';
 import { pack } from './pack.js';
 
 import type { ConsoleLogger } from './utils/ConsoleLogger.js';
+
+const MANIFEST_FILE = 'app-manifest.json';
+const ROUTES_FILE = 'routes.json';
 
 /**
  * Options for bundling the application into an archive.
@@ -38,16 +44,17 @@ export type BundleAppOptions = {
 /**
  * Bundles the application into an archive for distribution or deployment.
  *
- * This function builds the application, validates the manifest, and creates an archive containing
- * the app manifest and metadata. If a snapshot version is provided, it will be used in the bundle
- * metadata without modifying package.json. Handles errors and logs progress for maintainability and debugging.
+ * The archive includes a validated route metadata file when the resolved manifest has routes.
+ * Snapshot versions apply to the bundle metadata without modifying package.json.
  *
  * @param options - Options for logger, manifest path, archive name, and optional snapshot version.
- * @returns An object containing the archive path and the application manifest.
- * @throws If the manifest build config is missing or packaging fails.
+ * @returns The packaged archive and the resolved application manifest.
+ * @throws If build config is missing, route metadata is invalid, or packaging fails.
  * @public
  */
-export const bundleApp = async (options: BundleAppOptions) => {
+export const bundleApp = async (
+  options: BundleAppOptions,
+): Promise<{ archive: AdmZip; manifest: AppManifest }> => {
   const { log, manifest, snapshot } = options;
 
   // Setup a default runtime environment for the build
@@ -71,24 +78,29 @@ export const bundleApp = async (options: BundleAppOptions) => {
     throw new Error('Manifest build config not found');
   }
 
-  // Create the archive with the app manifest and metadata
+  const routes =
+    Array.isArray(appManifest.routes) && appManifest.routes.length > 0
+      ? serializeAppRoutes(appManifest.routes)
+      : undefined;
+  const { routes: _routes, routesUrl: _routesUrl, ...build } = appManifest.build;
+  // Only the packer may set the upload pointer; API route fields are not upload metadata.
+  const uploadManifest: AppBuildUploadManifest = build;
+  uploadManifest.routes = routes === undefined ? undefined : ROUTES_FILE;
+
   const result = await pack(pkg, {
     log,
     archive: options?.archive,
+    reservedFiles: [MANIFEST_FILE, ROUTES_FILE],
     content: {
-      'app-manifest.json': JSON.stringify(appManifest.build, null, 2),
+      [MANIFEST_FILE]: JSON.stringify(uploadManifest, null, 2),
+      ...(routes === undefined ? {} : { [ROUTES_FILE]: routes }),
       'metadata.json': JSON.stringify({
         appKey: appManifest.appKey,
         name: appManifest.appKey,
         version: appManifest.build.version,
       }),
     },
-  }).catch((error) => {
-    // Log and exit if packaging fails
-    log?.error('Failed to create package:', error);
-    process.exit(1);
   });
-  // Return the archive path and manifest for further use
   return {
     archive: result,
     manifest: appManifest,

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { AppRoutesFile } from './types.js';
 
 /**
  * Schema for the API application configuration.
@@ -82,6 +83,26 @@ export const FrameworkOptionsSchema = z
   })
   .catchall(z.unknown());
 
+// The service returns uploaded extensions unchanged, including extra tuple positions.
+const ApiAppRoutesFileSchema = z.looseObject({
+  schemaVersion: z.number().int(),
+  routes: z.array(
+    z.tuple(
+      [
+        z.string(),
+        z.string(),
+        z
+          .looseObject({
+            params: z.record(z.string(), z.string()).optional(),
+            search: z.record(z.string(), z.string()).optional(),
+          })
+          .optional(),
+      ],
+      z.json(),
+    ),
+  ),
+}) satisfies z.ZodType<AppRoutesFile>;
+
 /**
  * Schema for validating the structure of an API application build.
  *
@@ -92,6 +113,8 @@ export const FrameworkOptionsSchema = z
  * - `tag`: An optional tag indicating the build type (can be any string, commonly 'latest' or 'preview').
  * - `assetPath`: An optional path to the build assets.
  * - `configUrl`: An optional URL to the build configuration.
+ * - `routesUrl`: An optional Apps API path to the build's route metadata.
+ * - `routes`: Route metadata inlined on single-build responses when requested.
  * - `timestamp`: An optional timestamp of the build.
  * - `commitSha`: An optional commit SHA of the build.
  * - `githubRepo`: An optional GitHub repository associated with the build.
@@ -109,6 +132,8 @@ export const ApiApplicationBuildSchema = z.object({
   tag: z.string().nullish(),
   assetPath: z.string().nullish(),
   configUrl: z.string().nullish(),
+  routesUrl: z.string().nullish(),
+  routes: ApiAppRoutesFileSchema.nullish(),
   timestamp: z.string().nullish(),
   commitSha: z.string().nullish(),
   githubRepo: z.string().nullish(),

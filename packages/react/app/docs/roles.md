@@ -1,6 +1,6 @@
 # Roles V2 hooks in `@equinor/fusion-framework-react-app`
 
-The app `/roles` entry point exposes `useAccessRole` and `useHasAccessRole`. These are app-scoped
+The app `/roles` entry point exposes `useAccessRole`, `useHasAccessRole`, and `requireRoles`. The app-scoped
 hooks backed by the configured `@equinor/fusion-framework-module-roles`; they do not configure the
 module. Use the separate React components package when you need the full Roles V2 overview or
 required-access recovery UI.
@@ -72,6 +72,13 @@ distinguish checking, check errors, claimability, activation, and activation err
 > **For newcomers:** Treat `isChecking` as a loading state and `checkError` as distinct from the
 > user's lack of access. Never show a claim action until `hasClaimableRoleAssignmentForAccessRole`
 > is true and an assignment ID is available.
+
+## Protect route navigation
+
+With the Roles module enabled, export `middleware = [requireRoles(['Reports.Read'])]` from a
+Fusion route module. The gate runs before the route loader or action. This is separate from the
+render-time hooks and does not replace backend authorization. See
+[Role-gated routes](../../router/docs/require-roles.md) for layout inheritance and failure handling.
 
 ## FAQ
 
