@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-framework-cli-plugin-ai-base",
-  "version": "4.0.19-next.1",
+  "version": "4.1.0",
   "description": "Base AI plugin package for Fusion Framework CLI",
   "type": "module",
   "main": "dist/esm/index.js",
@@ -53,9 +53,9 @@
     "directory": "packages/cli-plugins/ai-base"
   },
   "dependencies": {
-    "@equinor/fusion-framework-module": "workspace:*",
-    "@equinor/fusion-framework-module-ai": "workspace:*",
-    "@equinor/fusion-imports": "workspace:*",
+    "@equinor/fusion-framework-module": "workspace:^",
+    "@equinor/fusion-framework-module-ai": "workspace:^",
+    "@equinor/fusion-imports": "workspace:^",
     "commander": "^15.0.0",
     "zod": "^4.4.3"
   },

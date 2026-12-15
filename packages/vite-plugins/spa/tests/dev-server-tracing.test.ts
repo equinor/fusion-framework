@@ -1,19 +1,18 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { context, propagation, ROOT_CONTEXT, trace } from '@opentelemetry/api';
-import { otperformance } from '@opentelemetry/core';
 import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { FetchInstrumentation } from '@opentelemetry/instrumentation-fetch';
 import { XMLHttpRequestInstrumentation } from '@opentelemetry/instrumentation-xml-http-request';
 import { DocumentLoadInstrumentation } from '@opentelemetry/instrumentation-document-load';
-import { WebTracerProvider } from '@opentelemetry/sdk-trace-web';
+import { TracerProvider } from '@opentelemetry/sdk-trace';
 import { ModulesConfigurator } from '@equinor/fusion-framework-module';
 import { enableTelemetry, type TelemetryModule } from '@equinor/fusion-framework-module-telemetry';
 import { enableDevServerTracing } from '../src/html/enable-dev-server-tracing.js';
 import { OtlpAdapter } from '@equinor/fusion-framework-module-telemetry/otlp-adapter';
 
-const providers: WebTracerProvider[] = [];
+const providers: TracerProvider[] = [];
 
 beforeEach(() => {
   // Unit tests isolate context handling from actual browser networking and navigation timing.
@@ -50,7 +49,7 @@ describe('dev-server distributed tracing', () => {
       loadEventEnd: 10,
       toJSON: () => ({}),
     };
-    vi.spyOn(otperformance, 'getEntriesByType').mockImplementation((type) =>
+    vi.spyOn(performance, 'getEntriesByType').mockImplementation((type) =>
       type === 'navigation' ? [navigation] : [],
     );
     const provider = enableDevServerTracing('http://localhost/@fusion-telemetry/v1/traces');
@@ -80,9 +79,9 @@ describe('dev-server distributed tracing', () => {
   });
 
   it('keeps an application-owned tracer provider instead of registering twice', () => {
-    const existing = new WebTracerProvider();
+    const existing = new TracerProvider();
     providers.push(existing);
-    existing.register();
+    trace.setGlobalTracerProvider(existing);
     expect(enableDevServerTracing('http://localhost/@fusion-telemetry/v1/traces')).toBeUndefined();
     expect(FetchInstrumentation.prototype.enable).not.toHaveBeenCalled();
   });

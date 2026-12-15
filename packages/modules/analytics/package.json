@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-framework-module-analytics",
-  "version": "3.1.16-next.1",
+  "version": "4.0.0",
   "description": "Fusion module for collecting and exporting application analytics using OpenTelemetry standards",
   "main": "dist/esm/index.js",
   "type": "module",
@@ -52,17 +52,17 @@
     "directory": "packages/modules/analytics"
   },
   "dependencies": {
-    "@equinor/fusion-framework-module": "workspace:*",
-    "@equinor/fusion-framework-module-app": "workspace:*",
-    "@equinor/fusion-framework-module-context": "workspace:*",
-    "@equinor/fusion-framework-module-event": "workspace:*",
-    "@equinor/fusion-framework-module-http": "workspace:*",
-    "@opentelemetry/api-logs": "^0.223.0",
-    "@opentelemetry/exporter-logs-otlp-http": "^0.223.0",
-    "@opentelemetry/otlp-exporter-base": "^0.223.0",
-    "@opentelemetry/otlp-transformer": "^0.223.0",
-    "@opentelemetry/resources": "^2.2.0",
-    "@opentelemetry/sdk-logs": "^0.223.0",
+    "@equinor/fusion-framework-module": "workspace:^",
+    "@equinor/fusion-framework-module-app": "workspace:^",
+    "@equinor/fusion-framework-module-context": "workspace:^",
+    "@equinor/fusion-framework-module-event": "workspace:^",
+    "@equinor/fusion-framework-module-http": "workspace:^",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.302.0",
+    "@opentelemetry/otlp-exporter-base": "^0.302.0",
+    "@opentelemetry/otlp-transformer": "^0.302.0",
+    "@opentelemetry/resources": "^3.1.2",
+    "@opentelemetry/sdk-logs": "^3.1.2",
     "rxjs": "^7.8.1",
     "uuid": "^14.0.0",
     "zod": "^4.4.3"
@@ -73,6 +73,6 @@
     "vitest": "catalog:vitest"
   },
   "peerDependencies": {
-    "@equinor/fusion-observable": "workspace:*"
+    "@equinor/fusion-observable": "workspace:^"
   }
 }

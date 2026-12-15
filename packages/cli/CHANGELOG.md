@@ -36,6 +36,25 @@
   - @equinor/fusion-framework-vite-plugin-react-router@0.2.0-next.0
   - @equinor/fusion-framework-dev-portal@11.1.14-next.0
 
+## 15.8.5
+
+### Patch Changes
+
+- Updated dependencies [d3e7275]
+  - @equinor/fusion-framework-dev-portal@11.2.2
+
+## 15.8.4
+
+### Patch Changes
+
+- 11527ee: Internal: bump `inquirer` from `14.3.1` to `15.0.0` for interactive CLI prompts; no public API changes.
+- 11527ee: Internal: raise `simple-git` minimum version to `^4.3.0` to include remote-helper transport and option-injection hardening.
+- 5f6fc9f: Internal: upgrade OpenTelemetry dependencies to SDK v3 (`3.1.2` / `0.302.0` / `0.71.1`) and `@opentelemetry/api@^1.10.0`, replace deprecated `@opentelemetry/sdk-trace-web` with `@opentelemetry/sdk-trace` in `@equinor/fusion-framework-vite-plugin-spa`, and bump `@azure/monitor-opentelemetry-exporter` from `1.0.0-beta.47` to `1.0.0-beta.48` in `@equinor/fusion-framework-cli`.
+- Updated dependencies [5f6fc9f]
+  - @equinor/fusion-framework-dev-portal@11.2.1
+  - @equinor/fusion-framework-dev-server@2.3.7
+  - @equinor/fusion-framework-module-azure-identity@0.4.2
+
 ## 15.8.3
 
 ### Patch Changes

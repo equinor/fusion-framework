@@ -51,7 +51,11 @@ function extractText(content: string | Array<Record<string, unknown>>): string {
  * delegates chat completions to the Fusion AI provider's language model.
  * The model is bound with tools so it can call functions like `get_stock_price`.
  *
- * @param model - Azure OpenAI deployment name (defaults to the module default).
+ * The model is created with `reasoningEffort: 'none'` because GPT-6 deployments such as the
+ * default `gpt-6-luna` reject function tools on Chat Completions with reasoning enabled.
+ *
+ * @param model - Azure OpenAI deployment name (defaults to the module default). It must accept
+ *   `reasoning_effort: 'none'`, so reasoning-only deployments such as `gpt-6.1-sol` do not work here.
  * @returns An assistant-ui runtime that sends messages through the Fusion AI provider.
  */
 export const useFusionAiRuntime = (model?: string) => {
@@ -63,7 +67,7 @@ export const useFusionAiRuntime = (model?: string) => {
     return {
       async *run({ messages, abortSignal }) {
         const provider = aiRef.current;
-        const chatModel = provider.useModel.bind(provider)(model);
+        const chatModel = provider.useModel.bind(provider)(model, { reasoningEffort: 'none' });
 
         // Build tool list with provider-dependent tools created at call time
         const frameworkSearchTool = createFusionSearchTool(provider, {

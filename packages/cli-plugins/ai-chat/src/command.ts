@@ -106,6 +106,8 @@ const _command = createCommand('chat')
       console.log('💬 Starting interactive chat...');
       console.log(`📝 Message history limit: ${options.historyLimit || 20} messages`);
       console.log('🔍 Using model:', options.chatModel);
+      // Only report the effort when set; otherwise the deployment default applies.
+      if (options.reasoningEffort) console.log('🧠 Reasoning effort:', options.reasoningEffort);
       console.log('Type "exit" or "quit" to end the conversation');
       console.log('Type "clear" to clear the conversation history');
       console.log('Press Ctrl+C to exit immediately');
@@ -115,7 +117,9 @@ const _command = createCommand('chat')
     // Guard: a chat model must be resolved before the chat service can be used.
     if (!options.chatModel) throw new Error('Chat model name is required');
 
-    const chatService = framework.ai.useModel(options.chatModel);
+    const chatService = framework.ai.useModel(options.chatModel, {
+      reasoningEffort: options.reasoningEffort,
+    });
 
     // Formats the message array from history and current user message
     const formatPromptAsMessages = new RunnablePassthrough().pipe(

@@ -12,6 +12,34 @@
   - @equinor/fusion-framework-react-app@14.5.0-next.1
   - @equinor/fusion-framework-react-router@3.0.0-next.1
 
+## 0.4.84
+
+### Patch Changes
+
+- @equinor/fusion-framework-cli@15.8.5
+  - @equinor/fusion-framework-react-app@14.4.3
+
+## 0.4.83
+
+### Patch Changes
+
+- Updated dependencies [11527ee]
+- Updated dependencies [11527ee]
+- Updated dependencies [0e01ec4]
+- Updated dependencies [5f6fc9f]
+- Updated dependencies [5f6fc9f]
+  - @equinor/fusion-framework-cli@15.8.4
+  - @equinor/fusion-observable@9.3.0
+  - @equinor/fusion-framework-module-analytics@4.0.0
+  - @equinor/fusion-framework-react-app@14.4.3
+  - @equinor/fusion-framework-app@13.3.3
+  - @equinor/fusion-framework@9.1.3
+  - @equinor/fusion-framework-module-app@8.3.2
+  - @equinor/fusion-framework-module-bookmark@4.2.2
+  - @equinor/fusion-framework-module-context@9.1.2
+  - @equinor/fusion-framework-module-navigation@8.0.1
+  - @equinor/fusion-framework-module-service-discovery@10.3.3
+
 ## 0.4.82-next.0
 
 ### Patch Changes

@@ -30,6 +30,15 @@
   - @equinor/fusion-framework-app@13.3.3-next.0
   - @equinor/fusion-framework-react@9.0.6
 
+## 14.4.3
+
+### Patch Changes
+
+- @equinor/fusion-framework-app@13.3.3
+  - @equinor/fusion-framework@9.1.3
+  - @equinor/fusion-framework-module-app@8.3.2
+  - @equinor/fusion-framework-module-navigation@8.0.1
+
 ## 14.4.2
 
 ### Patch Changes

@@ -46,7 +46,8 @@ automatically start the CLI's interactive MSAL login flow.
 | `--tenant-id <id>` | `FUSION_TENANT_ID` | Fusion tenant | Shared AI option |
 | `--client-id <id>` | `FUSION_CLIENT_ID` | Fusion CLI client | Shared AI option |
 | `-d, --debug` | `RUNNER_DEBUG` | `false` | Shared AI-plugin debug option |
-| `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-5.1-chat` | Added by `ai chat` |
+| `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-6-luna` | Added by `ai chat` |
+| `--reasoning-effort <effort>` | `FUSION_AI_REASONING_EFFORT` | deployment default | Added by `ai chat`; `none`, `minimal`, `low`, `medium`, `high` or `xhigh` |
 | `--embed-model <name>` | `FUSION_AI_EMBED_MODEL` | `text-embedding-3-large` | Added by embedding commands |
 | `--index-name <name>` | `FUSION_AI_INDEX_NAME` | Not set | Added by index search/add/remove |
 
@@ -63,7 +64,7 @@ does not query an AI Search index or perform Retrieval-Augmented Generation.
 
 ```sh
 pnpm exec ffc ai chat
-pnpm exec ffc ai chat --chat-model gpt-5.1-chat --history-limit 30
+pnpm exec ffc ai chat --chat-model gpt-6-luna --history-limit 30
 pnpm exec ffc ai chat --verbose
 ```
 

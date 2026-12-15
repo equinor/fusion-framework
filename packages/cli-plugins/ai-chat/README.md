@@ -40,10 +40,10 @@ export default defineFusionCli(() => ({
 
 ```sh
 pnpm exec ffc ai chat
-pnpm exec ffc ai chat --chat-model gpt-5.1-chat --history-limit 30
+pnpm exec ffc ai chat --chat-model gpt-6-luna --history-limit 30
 ```
 
-`--chat-model` defaults to `gpt-5.1-chat` and can be set with
+`--chat-model` defaults to `gpt-6-luna` and can be set with
 `FUSION_AI_CHAT_MODEL`. The command uses Fusion service discovery and the
 Fusion AI module; it does not accept direct Azure OpenAI or Azure AI Search
 endpoint flags.
@@ -60,7 +60,8 @@ endpoint flags.
 | `--token <token>` | `FUSION_TOKEN` | Not set | Explicit bearer token |
 | `--tenant-id <id>` | `FUSION_TENANT_ID` | Fusion tenant | Azure Identity tenant |
 | `--client-id <id>` | `FUSION_CLIENT_ID` | Fusion CLI client | Azure Identity client |
-| `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-5.1-chat` | Chat deployment name |
+| `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-6-luna` | Chat deployment name |
+| `--reasoning-effort <effort>` | `FUSION_AI_REASONING_EFFORT` | deployment default | `none`, `minimal`, `low`, `medium`, `high` or `xhigh` |
 | `--history-limit <number>` | — | `20` | Maximum retained history size |
 | `--verbose` | — | `false` | Print initialization and chat diagnostics |
 | `-d, --debug` | `RUNNER_DEBUG` | `false` | Shared AI-plugin debug option |
@@ -104,7 +105,16 @@ history. Use the separate AI index plugin for indexing and search.
 ### How do I change the model?
 
 Pass `--chat-model <name>` or set `FUSION_AI_CHAT_MODEL`. The default is
-`gpt-5.1-chat`.
+`gpt-6-luna`.
+
+To control how much the model reasons, add `--reasoning-effort <effort>` or set
+`FUSION_AI_REASONING_EFFORT`. For example, use a deeper reasoning model:
+
+```sh
+pnpm exec ffc ai chat --chat-model gpt-6.1-sol --reasoning-effort high
+```
+
+Supported values depend on the deployment: `gpt-6.1-sol` rejects `none`.
 
 ### Why is the command missing?
 

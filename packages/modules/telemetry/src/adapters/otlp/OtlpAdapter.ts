@@ -6,9 +6,16 @@ import {
   BatchLogRecordProcessor,
   type LogRecordExporter,
 } from '@opentelemetry/sdk-logs';
-import { SeverityNumber, type LogAttributes, type Logger } from '@opentelemetry/api-logs';
 import { resourceFromAttributes } from '@opentelemetry/resources';
-import { context, ROOT_CONTEXT, trace, TraceFlags } from '@opentelemetry/api';
+import {
+  context,
+  ROOT_CONTEXT,
+  SeverityNumber,
+  trace,
+  TraceFlags,
+  type Attributes,
+  type Logger,
+} from '@opentelemetry/api';
 
 /** Configuration for exporting Fusion telemetry with the standard OTLP/HTTP logs exporter. */
 export interface OtlpAdapterOptions {
@@ -118,7 +125,7 @@ export class OtlpAdapter extends BaseTelemetryAdapter {
     // Built-in records carry only the host's own classification, never an inferred one;
     // custom records keep their pre-existing metadata-based inference.
     const source = item.diagnostic ? item.diagnostic.source : appKey ? 'app' : 'framework';
-    const attributes: LogAttributes = {
+    const attributes: Attributes = {
       'fusion.telemetry.type': item.type,
       'fusion.telemetry.scope': item.scope,
     };

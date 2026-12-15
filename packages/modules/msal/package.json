@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-framework-module-msal",
-  "version": "12.1.1",
+  "version": "12.1.2",
   "description": "Microsoft Authentication Library (MSAL) integration module for Fusion Framework",
   "type": "module",
   "main": "dist/esm/index.js",
@@ -53,7 +53,7 @@
     "directory": "packages/modules/msal"
   },
   "dependencies": {
-    "@azure/msal-browser": "^5.0.2"
+    "@azure/msal-browser": "^5.31.0"
   },
   "devDependencies": {
     "@equinor/fusion-framework-module": "workspace:^",

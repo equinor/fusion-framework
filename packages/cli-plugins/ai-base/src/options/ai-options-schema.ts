@@ -1,4 +1,5 @@
 import z from 'zod';
+import { REASONING_EFFORTS } from './options.js';
 
 /**
  * Base Zod schema for Fusion AI command options.
@@ -19,6 +20,7 @@ export const AiOptionsSchema = z
     tenantId: z.string().optional(),
     clientId: z.string().optional(),
     chatModel: z.string().min(1).optional(),
+    reasoningEffort: z.enum(REASONING_EFFORTS).optional(),
     embedModel: z.string().min(1).optional(),
     indexName: z.string().min(1).optional(),
     debug: z.coerce.boolean().default(false),

@@ -7,6 +7,21 @@
 - Updated dependencies [0f31d32]
   - @equinor/fusion-framework-cli@15.9.0-next.1
 
+## 0.1.114
+
+### Patch Changes
+
+- @equinor/fusion-framework-cli@15.8.5
+
+## 0.1.113
+
+### Patch Changes
+
+- Updated dependencies [11527ee]
+- Updated dependencies [11527ee]
+- Updated dependencies [5f6fc9f]
+  - @equinor/fusion-framework-cli@15.8.4
+
 ## 0.1.112-next.0
 
 ### Patch Changes

@@ -10,6 +10,28 @@
   - @equinor/fusion-framework-cli@15.9.0-next.1
   - @equinor/fusion-framework-module-app@8.4.0-next.1
 
+## 2.0.11
+
+### Patch Changes
+
+- @equinor/fusion-framework-cli@15.8.5
+
+## 2.0.10
+
+### Patch Changes
+
+- Updated dependencies [11527ee]
+- Updated dependencies [11527ee]
+- Updated dependencies [5f6fc9f]
+- Updated dependencies [5f6fc9f]
+  - @equinor/fusion-framework-cli@15.8.4
+  - @equinor/fusion-framework-module-telemetry@9.0.0
+  - @equinor/fusion-framework-app@13.3.3
+  - @equinor/fusion-framework@9.1.3
+  - @equinor/fusion-framework-module-app@8.3.2
+  - @equinor/fusion-framework-module-feature-flag@2.2.2
+  - @equinor/fusion-framework-module-navigation@8.0.1
+
 ## 2.0.9-next.0
 
 ### Patch Changes

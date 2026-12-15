@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-lint",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "CLI for running Fusion lint rules on TypeScript source files",
   "keywords": [
     "equinor",
@@ -45,9 +45,9 @@
     "@equinor/fusion-framework-lint-core": "workspace:^",
     "chalk": "^6.0.0",
     "commander": "^15.0.0",
-    "globby": "^16.2.1",
+    "globby": "^17.0.0",
     "ora": "^10.0.0",
-    "simple-git": "^4.0.1"
+    "simple-git": "^4.3.0"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

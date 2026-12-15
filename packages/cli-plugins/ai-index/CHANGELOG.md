@@ -16,6 +16,25 @@
   - @equinor/fusion-framework-cli@15.9.0-next.0
   - @equinor/fusion-framework-cli-plugin-ai-base@4.0.19-next.0
 
+## 3.0.22
+
+### Patch Changes
+
+- Updated dependencies [cebfbfa]
+- Updated dependencies [cebfbfa]
+- Updated dependencies [cebfbfa]
+  - @equinor/fusion-framework-cli-plugin-ai-base@4.1.0
+  - @equinor/fusion-framework-module-ai@8.0.0
+
+## 3.0.21
+
+### Patch Changes
+
+- 11527ee: Internal: bump `globby` from `^16` to `^17.0.0` for improved `.gitignore` handling and search performance; no public API changes.
+- 11527ee: Internal: raise `simple-git` minimum version to `^4.3.0` to include remote-helper transport and option-injection hardening.
+- @equinor/fusion-framework-module-ai@7.2.3
+  - @equinor/fusion-framework-cli-plugin-ai-base@4.0.19
+
 ## 3.0.20
 
 ### Patch Changes

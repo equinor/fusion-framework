@@ -15,6 +15,27 @@
 - Updated dependencies [a86a017]
   - @equinor/fusion-framework-module-app@8.4.0-next.0
 
+## 4.0.0
+
+### Major Changes
+
+- 5f6fc9f: Migrate OpenTelemetry integration to SDK v3 (`@opentelemetry/sdk-logs@^3.1.2`, `@opentelemetry/resources@^3.1.2`, `@opentelemetry/exporter-logs-otlp-http@^0.302.0`) and `@opentelemetry/api@^1.10.0`, removing the deprecated `@opentelemetry/api-logs` dependency.
+  
+  **Breaking changes:**
+  - `@equinor/fusion-framework-module-telemetry`: optional OTLP adapter `peerDependencies` now require `@opentelemetry/sdk-logs@^3.1.2`, `@opentelemetry/resources@^3.1.2`, and `@opentelemetry/exporter-logs-otlp-http@^0.302.0` (and `@opentelemetry/api-logs` is no longer required).
+  - `@equinor/fusion-framework-module-analytics`: exported `FusionAnalyticsAdapter`, `FusionOTLPLogExporter`, and re-exported `OTLPLogExporter` now target OpenTelemetry SDK v3 and `@opentelemetry/api@^1.10.0`.
+  
+  **Migration:**
+  - Upgrade any consumer-supplied OpenTelemetry log packages to SDK v3 (`@opentelemetry/sdk-logs@^3.1.2`, `@opentelemetry/resources@^3.1.2`, `@opentelemetry/exporter-logs-otlp-http@^0.302.0`) and `@opentelemetry/api@^1.10.0`.
+  - Remove `@opentelemetry/api-logs` if it was installed only for the OTLP telemetry adapter.
+
+### Patch Changes
+
+- Updated dependencies [0e01ec4]
+  - @equinor/fusion-observable@9.3.0
+  - @equinor/fusion-framework-module-app@8.3.2
+  - @equinor/fusion-framework-module-context@9.1.2
+
 ## 3.1.15
 
 ### Patch Changes
