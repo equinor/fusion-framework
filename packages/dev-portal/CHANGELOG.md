@@ -1,5 +1,11 @@
 # @equinor/fusion-framework-dev-portal
 
+## 11.2.2
+
+### Patch Changes
+
+- d3e7275: Use `var(--eds-color-bg-neutral-canvas)` for the Dev Portal header bottom border in light mode while keeping `var(--eds-color-border-neutral-subtle)` in dark mode.
+
 ## 11.2.1
 
 ### Patch Changes

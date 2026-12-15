@@ -1,5 +1,12 @@
 # portal-analytics
 
+## 0.4.84
+
+### Patch Changes
+
+- @equinor/fusion-framework-cli@15.8.5
+  - @equinor/fusion-framework-react-app@14.4.3
+
 ## 0.4.83
 
 ### Patch Changes
