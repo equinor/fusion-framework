@@ -1,5 +1,11 @@
 # portal
 
+## 0.1.114
+
+### Patch Changes
+
+- @equinor/fusion-framework-cli@15.8.5
+
 ## 0.1.113
 
 ### Patch Changes
