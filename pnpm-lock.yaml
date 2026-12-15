@@ -1136,7 +1136,7 @@ importers:
         version: link:../../packages/utils/openapi-mock
       '@equinor/fusion-react-side-sheet':
         specifier: ^3.0.0
-        version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@faker-js/faker':
         specifier: ^10.1.0
         version: 10.6.0
@@ -1295,7 +1295,7 @@ importers:
         version: link:../../packages/react/app
       '@equinor/fusion-react-styles':
         specifier: ^3.0.0
-        version: 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@types/react':
         specifier: catalog:react
         version: 19.3.3
@@ -1453,13 +1453,13 @@ importers:
         version: link:../../packages/utils/query
       '@equinor/fusion-react-context-selector':
         specifier: ^3.0.0
-        version: 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-date':
         specifier: ^1.0.0
-        version: 1.0.8(react@19.3.1)
+        version: 1.0.9(react@19.3.1)
       '@equinor/fusion-react-side-sheet':
         specifier: ^3.0.0
-        version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       react:
         specifier: catalog:react
         version: 19.3.1
@@ -1944,19 +1944,19 @@ importers:
         version: link:../utils/query
       '@equinor/fusion-react-context-selector':
         specifier: ^3.0.0
-        version: 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-errorboundary':
         specifier: ^3.0.0
-        version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-progress-indicator':
         specifier: ^0.3.0
         version: 0.3.0(react@19.3.1)
       '@equinor/fusion-react-side-sheet':
         specifier: ^3.0.0
-        version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-react-styles':
         specifier: ^3.0.0
-        version: 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/fusion-wc-chip':
         specifier: ^2.0.0
         version: 2.0.0
@@ -3275,7 +3275,7 @@ importers:
         version: 1.6.0
       '@equinor/fusion-react-errorboundary':
         specifier: ^3.0.0
-        version: 3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 3.0.2(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@types/react':
         specifier: catalog:react
         version: 19.3.3
@@ -4790,18 +4790,18 @@ packages:
   '@equinor/fusion-components-web@0.1.0-preview.3':
     resolution: {integrity: sha512-9jnI28FxbCzVS47oiHYFtbX/r4k+Sy32YhD1NjgkRZHFaf/tk5H1x3wFnI5Rz9gewdVWrB2N+Emz0yKHvsl4Uw==}
 
-  '@equinor/fusion-react-context-selector@3.0.0':
-    resolution: {integrity: sha512-+rbfRnB0trFFV+I8N29xesNq7Dr5ZAVjUttcoEK7FYJB+ELoAGw6wJmhu2I+bhe2gJ7aKIbnHtD+cra7yBMuHA==}
+  '@equinor/fusion-react-context-selector@3.0.2':
+    resolution: {integrity: sha512-k2S0vCvNgc/hEM8eiYPFSEENfbIs5AsSIJ//PYXr8bhna8ZcvMfDOc4mSg6LTzhhiE+K1VpbKA32E6bxczMWVg==}
     peerDependencies:
       react: ^18 || ^19
 
-  '@equinor/fusion-react-date@1.0.8':
-    resolution: {integrity: sha512-+CtM0YSm7tp2+Jpm0SVbY3LYkthnsjAzWmVcnRSjRmEPuX0Bet0hkTh52cMgKt/273x6K7k2HxLbGRqY7tAQ4w==}
+  '@equinor/fusion-react-date@1.0.9':
+    resolution: {integrity: sha512-F5UEQCGglfFl3Ult2G/2xxpbi5N5FdiNW3WGuhu/U2HqJ2dZQwC395FDG45/Llgdl/8PiyafcJS0y1HHGa4hJA==}
     peerDependencies:
       react: ^18 || ^19
 
-  '@equinor/fusion-react-errorboundary@3.0.0':
-    resolution: {integrity: sha512-0lPMH8MxWAqt4PzT75yF3wHemciRSSURr8GK3Fo8E26Ot0M4Hz+e7x/WCxhYt2uVblCH9DKsGK1mcg7c84oGvA==}
+  '@equinor/fusion-react-errorboundary@3.0.2':
+    resolution: {integrity: sha512-69icsmBXuHycr58lQH7F2zKjxwEownK7n81dnlXl6XIBUl+4kMHSgTVkES/ZZx2lpgg3D+Gu6NZ2jhl4x3b1QA==}
     peerDependencies:
       '@equinor/eds-core-react': ^2
       '@equinor/eds-icons': ^1
@@ -4819,13 +4819,13 @@ packages:
     resolution: {integrity: sha512-NNVkTq0gRJYqobHEBPpWG7bFw3JhLlRhsd8AmCFfvQwdRCRnrf5cStql2bb+apetmRalJvH0U1+1swtT3vhFVg==}
     deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
-  '@equinor/fusion-react-searchable-dropdown@3.0.0':
-    resolution: {integrity: sha512-J1HSPk+RC1mJYBx8jDh7Hu0MDgjiVAphKVuGlRtJKaEbQkKPEvN0GGBijRMLiepMVWtxws4NX5gJXwltzUWtFA==}
+  '@equinor/fusion-react-searchable-dropdown@3.0.1':
+    resolution: {integrity: sha512-5/cH56HnMEaFMAMvGs9U1vHYfrqTRJox5roT22uDwRfeGMhvd6bFkUuOeeGiQJC2CsNxz7bI9FY+zOejTNunMw==}
     peerDependencies:
       react: ^18 || ^19
 
-  '@equinor/fusion-react-side-sheet@3.0.0':
-    resolution: {integrity: sha512-jPpznLxsfxq/MSn3+IAG7VaVVzsFUxXazTjzW9kxVet5qMB/7WDD2qst2sNAfVBlPrjnkSATajJBjxU1EjaKgw==}
+  '@equinor/fusion-react-side-sheet@3.0.2':
+    resolution: {integrity: sha512-fk3hiprmQ/uqj+XwMq1kf/5gyx8Bc6nFdhCailqNRrZccibM8RnfM6GS619ciGR2VmBmawKfn9XlQlOeIwqXFw==}
     peerDependencies:
       '@equinor/eds-core-react': ^2
       '@equinor/eds-icons': ^1
@@ -4840,6 +4840,12 @@ packages:
       react: ^18 || ^19
       styled-components: ^6
 
+  '@equinor/fusion-react-styles@3.0.2':
+    resolution: {integrity: sha512-xSbEKsSq0os/kOlz3x5WlsFi2VGfOyDOz0re5ZHLwXnyppYS+yf0zB0fn92hgh6fv2rLHUrRKTiE86sPbUfx2A==}
+    peerDependencies:
+      react: ^18 || ^19
+      styled-components: ^6
+
   '@equinor/fusion-react-utils@2.2.3':
     resolution: {integrity: sha512-dZ6EhF0f03v3bz1fBz7eR0zb1FeclpxrRH3LAZqf2GeNMBpIohvYhQtKMd2+S4C6x19pwgn7Z19A9jHwrvq84w==}
     peerDependencies:
@@ -4847,6 +4853,11 @@ packages:
 
   '@equinor/fusion-react-utils@3.0.7':
     resolution: {integrity: sha512-EqFK+u7to5qpWw4qrLtUawaq0HczTrKfARHPTh+QZWhO8FZzWm16bMyDxs3h7ZxNsTRCpyAnJ8KzKWMeHRtZdQ==}
+    peerDependencies:
+      react: ^18 || ^19
+
+  '@equinor/fusion-react-utils@3.0.8':
+    resolution: {integrity: sha512-u732xE2gio9ti9N0hM6tvaa6JgONf0Ank8ATFfRZBrY1hr3FfpEemPuOKrackFIUfVwn0T8GHI81cXhbey0nrw==}
     peerDependencies:
       react: ^18 || ^19
 
@@ -13552,30 +13563,30 @@ snapshots:
       date-fns: 4.4.0
       lit: 3.3.3
 
-  '@equinor/fusion-react-context-selector@3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@equinor/fusion-react-context-selector@3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
-      '@equinor/fusion-react-searchable-dropdown': 3.0.0(react@19.3.1)
-      '@equinor/fusion-react-styles': 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
-      '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
+      '@equinor/fusion-react-searchable-dropdown': 3.0.1(react@19.3.1)
+      '@equinor/fusion-react-styles': 3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@equinor/fusion-react-utils': 3.0.8(react@19.3.1)
       '@equinor/fusion-wc-icon': 2.4.4
       '@equinor/fusion-wc-searchable-dropdown': 5.0.0
       react: 19.3.1
     transitivePeerDependencies:
       - styled-components
 
-  '@equinor/fusion-react-date@1.0.8(react@19.3.1)':
+  '@equinor/fusion-react-date@1.0.9(react@19.3.1)':
     dependencies:
-      '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
+      '@equinor/fusion-react-utils': 3.0.8(react@19.3.1)
       '@equinor/fusion-wc-date': 1.2.5
       react: 19.3.1
 
-  '@equinor/fusion-react-errorboundary@3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@equinor/fusion-react-errorboundary@3.0.2(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@equinor/eds-core-react': 2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/eds-icons': 1.6.0
       '@equinor/eds-tokens': 2.3.2
-      '@equinor/fusion-react-styles': 3.0.0(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
-      '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
+      '@equinor/fusion-react-styles': 3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@equinor/fusion-react-utils': 3.0.8(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-error-boundary: 6.1.6(@types/react@19.3.3)(react@19.3.1)
@@ -13597,15 +13608,15 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@equinor/fusion-react-searchable-dropdown@3.0.0(react@19.3.1)':
+  '@equinor/fusion-react-searchable-dropdown@3.0.1(react@19.3.1)':
     dependencies:
-      '@equinor/fusion-react-utils': 3.0.7(react@19.3.1)
+      '@equinor/fusion-react-utils': 3.0.8(react@19.3.1)
       '@equinor/fusion-wc-icon': 2.4.4
       '@equinor/fusion-wc-searchable-dropdown': 5.0.0
       '@equinor/fusion-web-theme': 0.2.0
       react: 19.3.1
 
-  '@equinor/fusion-react-side-sheet@3.0.0(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@equinor/fusion-react-side-sheet@3.0.2(@equinor/eds-core-react@2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@equinor/eds-icons@1.6.0)(@equinor/eds-tokens@2.3.2)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@equinor/eds-core-react': 2.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@equinor/eds-icons': 1.6.0
@@ -13636,12 +13647,35 @@ snapshots:
       react: 19.3.1
       styled-components: 6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
+  '@equinor/fusion-react-styles@3.0.2(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+    dependencies:
+      '@equinor/eds-tokens': 2.3.2
+      '@equinor/fusion-wc-theme': 2.0.0
+      '@equinor/fusion-web-theme': 0.2.0
+      clsx: 2.1.1
+      hoist-non-react-statics: 3.3.2
+      jss: 10.10.0
+      jss-plugin-camel-case: 10.10.0
+      jss-plugin-default-unit: 10.10.0
+      jss-plugin-global: 10.10.0
+      jss-plugin-nested: 10.10.0
+      jss-plugin-props-sort: 10.10.0
+      jss-plugin-rule-value-function: 10.10.0
+      jss-plugin-vendor-prefixer: 10.10.0
+      react: 19.3.1
+      styled-components: 6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+
   '@equinor/fusion-react-utils@2.2.3(react@19.3.1)':
     dependencies:
       date-fns: 4.4.0
       react: 19.3.1
 
   '@equinor/fusion-react-utils@3.0.7(react@19.3.1)':
+    dependencies:
+      date-fns: 4.4.0
+      react: 19.3.1
+
+  '@equinor/fusion-react-utils@3.0.8(react@19.3.1)':
     dependencies:
       date-fns: 4.4.0
       react: 19.3.1
