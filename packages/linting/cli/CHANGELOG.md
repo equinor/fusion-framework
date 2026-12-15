@@ -1,5 +1,12 @@
 # @equinor/fusion-lint
 
+## 1.0.3
+
+### Patch Changes
+
+- 11527ee: Internal: bump `globby` from `^16` to `^17.0.0` for improved `.gitignore` handling and search performance; no public API changes.
+- 11527ee: Internal: raise `simple-git` minimum version to `^4.3.0` to include remote-helper transport and option-injection hardening.
+
 ## 1.0.2
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @equinor/fusion-framework-dev-server
 
+## 2.3.7
+
+### Patch Changes
+
+- Updated dependencies [5f6fc9f]
+  - @equinor/fusion-framework-vite-plugin-spa@5.2.8
+
 ## 2.3.6
 
 ### Patch Changes

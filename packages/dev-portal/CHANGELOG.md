@@ -1,5 +1,26 @@
 # @equinor/fusion-framework-dev-portal
 
+## 11.2.1
+
+### Patch Changes
+
+- 5f6fc9f: Internal: upgrade OpenTelemetry dependencies to SDK v3 (`3.1.2` / `0.302.0` / `0.71.1`) and `@opentelemetry/api@^1.10.0`, replace deprecated `@opentelemetry/sdk-trace-web` with `@opentelemetry/sdk-trace` in `@equinor/fusion-framework-vite-plugin-spa`, and bump `@azure/monitor-opentelemetry-exporter` from `1.0.0-beta.47` to `1.0.0-beta.48` in `@equinor/fusion-framework-cli`.
+- Updated dependencies [0e01ec4]
+- Updated dependencies [5f6fc9f]
+  - @equinor/fusion-observable@9.3.0
+  - @equinor/fusion-framework-module-telemetry@9.0.0
+  - @equinor/fusion-framework-module-analytics@4.0.0
+  - @equinor/fusion-framework-app@13.3.3
+  - @equinor/fusion-framework@9.1.3
+  - @equinor/fusion-framework-dev-server@2.3.7
+  - @equinor/fusion-framework-module-ag-grid@38.0.1
+  - @equinor/fusion-framework-module-app@8.3.2
+  - @equinor/fusion-framework-module-bookmark@4.2.2
+  - @equinor/fusion-framework-module-context@9.1.2
+  - @equinor/fusion-framework-module-feature-flag@2.2.2
+  - @equinor/fusion-framework-module-navigation@8.0.1
+  - @equinor/fusion-framework-module-services@8.2.2
+
 ## 11.2.0
 
 ### Minor Changes
