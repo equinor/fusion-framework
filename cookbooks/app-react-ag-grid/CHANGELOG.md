@@ -12,6 +12,13 @@
   - @equinor/fusion-framework-cli@15.9.0-next.0
   - @equinor/fusion-framework-react-app@14.5.0-next.0
 
+## 2.0.25
+
+### Patch Changes
+
+- Updated dependencies [5a41e0c]
+  - @equinor/fusion-framework-react-ag-grid@38.0.2
+
 ## 2.0.24
 
 ### Patch Changes

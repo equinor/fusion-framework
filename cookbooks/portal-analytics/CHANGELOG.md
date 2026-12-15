@@ -12,6 +12,17 @@
   - @equinor/fusion-framework-react-app@14.5.0-next.1
   - @equinor/fusion-framework-react-router@3.0.0-next.1
 
+## 0.4.85
+
+### Patch Changes
+
+- Updated dependencies [5a41e0c]
+  - @equinor/fusion-framework@9.1.4
+  - @equinor/fusion-framework-app@13.3.4
+  - @equinor/fusion-framework-cli@15.8.6
+  - @equinor/fusion-framework-module-analytics@4.0.1
+  - @equinor/fusion-framework-react-app@14.4.4
+
 ## 0.4.84
 
 ### Patch Changes
