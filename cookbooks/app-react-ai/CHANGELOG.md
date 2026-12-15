@@ -1,5 +1,11 @@
 # @equinor/fusion-framework-cookbook-app-react-ai
 
+## 0.0.10
+
+### Patch Changes
+
+- cebfbfa: Create the chat model with `reasoningEffort: 'none'`, so tool calling keeps working with the new `gpt-6-luna` default.
+
 ## 0.0.9
 
 ### Patch Changes

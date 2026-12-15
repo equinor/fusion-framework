@@ -1,5 +1,17 @@
 # @equinor/fusion-framework-cli-plugin-ai-base
 
+## 4.1.0
+
+### Minor Changes
+
+- cebfbfa: Add a `--reasoning-effort <effort>` option (`FUSION_AI_REASONING_EFFORT`) to commands that use `includeChat`. It accepts `none`, `minimal`, `low`, `medium`, `high` or `xhigh` and has no default, so the deployment's own default applies when it's omitted. `AiOptions` and `AiOptionsSchema` gain an optional `reasoningEffort` field.
+
+### Patch Changes
+
+- cebfbfa: Change the default `--chat-model` (`FUSION_AI_CHAT_MODEL`) from `gpt-5.1-chat` to `gpt-6-luna`, because `gpt-5.1-chat` is being retired from the Fusion AI service. Pass `--chat-model` to use another deployment.
+- Updated dependencies [cebfbfa]
+  - @equinor/fusion-framework-module-ai@8.0.0
+
 ## 4.0.19
 
 ### Patch Changes
