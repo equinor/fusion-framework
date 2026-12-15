@@ -61,6 +61,7 @@ endpoint flags.
 | `--tenant-id <id>` | `FUSION_TENANT_ID` | Fusion tenant | Azure Identity tenant |
 | `--client-id <id>` | `FUSION_CLIENT_ID` | Fusion CLI client | Azure Identity client |
 | `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-6-luna` | Chat deployment name |
+| `--reasoning-effort <effort>` | `FUSION_AI_REASONING_EFFORT` | deployment default | `none`, `minimal`, `low`, `medium`, `high` or `xhigh` |
 | `--history-limit <number>` | — | `20` | Maximum retained history size |
 | `--verbose` | — | `false` | Print initialization and chat diagnostics |
 | `-d, --debug` | `RUNNER_DEBUG` | `false` | Shared AI-plugin debug option |
@@ -105,6 +106,15 @@ history. Use the separate AI index plugin for indexing and search.
 
 Pass `--chat-model <name>` or set `FUSION_AI_CHAT_MODEL`. The default is
 `gpt-6-luna`.
+
+To control how much the model reasons, add `--reasoning-effort <effort>` or set
+`FUSION_AI_REASONING_EFFORT`. For example, use a deeper reasoning model:
+
+```sh
+pnpm exec ffc ai chat --chat-model gpt-6.1-sol --reasoning-effort high
+```
+
+Supported values depend on the deployment: `gpt-6.1-sol` rejects `none`.
 
 ### Why is the command missing?
 

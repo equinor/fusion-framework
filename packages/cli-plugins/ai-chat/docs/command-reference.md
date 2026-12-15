@@ -42,6 +42,7 @@ does not accept direct Azure OpenAI or Azure AI Search endpoint options.
 | `--tenant-id <id>` | `FUSION_TENANT_ID` | Fusion tenant | Azure Identity tenant |
 | `--client-id <id>` | `FUSION_CLIENT_ID` | Fusion CLI client | Azure Identity client |
 | `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-6-luna` | Fusion AI chat deployment |
+| `--reasoning-effort <effort>` | `FUSION_AI_REASONING_EFFORT` | deployment default | `none`, `minimal`, `low`, `medium`, `high` or `xhigh`; supported values depend on the deployment |
 | `--history-limit <number>` | — | `20` | Maximum retained messages after compression |
 | `--verbose` | — | `false` | Print initialization and chain diagnostics |
 | `-d, --debug` | `RUNNER_DEBUG` | `false` | Shared AI-plugin debug option |

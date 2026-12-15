@@ -15,6 +15,8 @@ export interface AiOptions {
   clientId?: string;
   /** Azure OpenAI chat model deployment name. Required for chat operations. */
   chatModel?: string;
+  /** Reasoning effort sent with every chat request; omitted uses the deployment default. */
+  reasoningEffort?: 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh';
   /** Azure OpenAI embedding model deployment name. Required for embedding and index operations. */
   embedModel?: string;
   /** Azure AI Search index name. Required for vector search / indexing operations. */

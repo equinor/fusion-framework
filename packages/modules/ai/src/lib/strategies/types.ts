@@ -23,7 +23,7 @@ export type ModelOptions = {
    * so set `'none'` when binding tools to a model such as `gpt-6-luna`. Deployments that
    * do not support `'none'` (for example `gpt-6.1-sol`) reject it.
    */
-  reasoningEffort?: 'none' | 'minimal' | 'low' | 'medium' | 'high';
+  reasoningEffort?: 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh';
 };
 
 /** Strategy that creates language model clients. */

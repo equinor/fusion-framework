@@ -40,6 +40,21 @@ export const chatModelOption = createOption(
   .env('FUSION_AI_CHAT_MODEL')
   .default(DEFAULT_MODEL_CHAT);
 
+/** Reasoning effort values accepted by `--reasoning-effort`. */
+export const REASONING_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'] as const;
+
+/**
+ * `--reasoning-effort` | `FUSION_AI_REASONING_EFFORT` — sent as `reasoning_effort` on every
+ * chat request. No default, so the deployment's own default applies when omitted.
+ * Supported values depend on the deployment (for example `gpt-6.1-sol` rejects `none`).
+ */
+export const reasoningEffortOption = createOption(
+  '--reasoning-effort <effort>',
+  'Reasoning effort for the chat model (supported values depend on the deployment)',
+)
+  .env('FUSION_AI_REASONING_EFFORT')
+  .choices(REASONING_EFFORTS);
+
 /** `--embed-model` | `FUSION_AI_EMBED_MODEL` */
 export const embedModelOption = createOption(
   '--embed-model <name>',
@@ -72,6 +87,7 @@ export default {
   tenantIdOption,
   clientIdOption,
   chatModelOption,
+  reasoningEffortOption,
   embedModelOption,
   indexNameOption,
   debugOption,

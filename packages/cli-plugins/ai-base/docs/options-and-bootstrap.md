@@ -49,6 +49,7 @@ before the command action runs.
 | `--client-id <id>` | `FUSION_CLIENT_ID` | Fusion CLI client | Always |
 | `-d, --debug` | `RUNNER_DEBUG` | `false` | Always |
 | `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-6-luna` | `includeChat` |
+| `--reasoning-effort <effort>` | `FUSION_AI_REASONING_EFFORT` | deployment default | `includeChat` (optional) |
 | `--embed-model <name>` | `FUSION_AI_EMBED_MODEL` | `text-embedding-3-large` | `includeEmbedding` |
 | `--index-name <name>` | `FUSION_AI_INDEX_NAME` | Not set | `includeSearch` |
 

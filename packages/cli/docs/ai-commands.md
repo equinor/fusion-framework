@@ -47,6 +47,7 @@ automatically start the CLI's interactive MSAL login flow.
 | `--client-id <id>` | `FUSION_CLIENT_ID` | Fusion CLI client | Shared AI option |
 | `-d, --debug` | `RUNNER_DEBUG` | `false` | Shared AI-plugin debug option |
 | `--chat-model <name>` | `FUSION_AI_CHAT_MODEL` | `gpt-6-luna` | Added by `ai chat` |
+| `--reasoning-effort <effort>` | `FUSION_AI_REASONING_EFFORT` | deployment default | Added by `ai chat`; `none`, `minimal`, `low`, `medium`, `high` or `xhigh` |
 | `--embed-model <name>` | `FUSION_AI_EMBED_MODEL` | `text-embedding-3-large` | Added by embedding commands |
 | `--index-name <name>` | `FUSION_AI_INDEX_NAME` | Not set | Added by index search/add/remove |
 
