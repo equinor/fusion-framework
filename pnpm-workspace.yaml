@@ -77,6 +77,9 @@ overrides:
   axios@>=1.0.0 <1.20.0: 1.20.0
   js-yaml@>=5.0.0 <5.4.1: 5.4.1
   seroval@>=1.0.0 <1.6.11: 1.6.11
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (Dependabot #518, #519):
+  # svgo@4.1.0 / css-select@6.0.0 (via astro) still declare css-what@^7.0.0; patched in 8.1.0.
+  css-what@>=2.0.0 <8.1.0: 8.1.0
 
 allowBuilds:
   # only used by AuthProviderInteractiveBrowser's OS-level token cache, a
