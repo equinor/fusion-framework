@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-services",
-  "version": "0.3.6",
+  "version": "0.3.7-next.0",
   "description": "Tree-shakeable, function-based clients for Fusion platform services",
   "keywords": [
     "equinor",

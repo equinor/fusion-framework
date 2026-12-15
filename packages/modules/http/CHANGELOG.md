@@ -1,5 +1,11 @@
 # Change Log
 
+## 9.0.1-next.0
+
+### Patch Changes
+
+- @equinor/fusion-framework-module-msal@12.1.3-next.0
+
 ## 9.0.0
 
 ### Major Changes

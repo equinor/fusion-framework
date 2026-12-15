@@ -1,5 +1,11 @@
 # @equinor/fusion-services
 
+## 0.3.7-next.0
+
+### Patch Changes
+
+- @equinor/fusion-framework-module-http@9.0.1-next.0
+
 ## 0.3.6
 
 ### Patch Changes

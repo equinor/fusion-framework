@@ -1,5 +1,17 @@
 # Change Log
 
+## 9.0.7-next.0
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-observable@9.3.1-next.0
+  - @equinor/fusion-framework@9.1.5-next.0
+  - @equinor/fusion-framework-module-feature-flag@2.2.3-next.0
+  - @equinor/fusion-framework-react-module-signalr@4.0.10-next.0
+  - @equinor/fusion-framework-react-module-http@12.0.7-next.0
+
 ## 9.0.6
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # Change Log
 
+## 12.0.7-next.0
+
+### Patch Changes
+
+- @equinor/fusion-framework-module-http@9.0.1-next.0
+
 ## 12.0.6
 
 ### Patch Changes

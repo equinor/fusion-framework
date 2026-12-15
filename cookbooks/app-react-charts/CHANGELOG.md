@@ -1,5 +1,12 @@
 # Change Log
 
+## 2.0.10-next.1
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-framework-react-ag-grid@38.0.3-next.0
+
 ## 2.0.10-next.0
 
 ### Patch Changes

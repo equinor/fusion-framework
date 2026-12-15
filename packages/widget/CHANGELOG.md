@@ -1,5 +1,16 @@
 # Change Log
 
+## 2.1.4-next.0
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-framework@9.1.5-next.0
+  - @equinor/fusion-framework-module-telemetry@9.0.2-next.0
+  - @equinor/fusion-framework-module-widget@16.1.5-next.0
+  - @equinor/fusion-framework-module-msal@12.1.3-next.0
+  - @equinor/fusion-framework-module-http@9.0.1-next.0
+
 ## 2.1.3
 
 ### Patch Changes

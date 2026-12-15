@@ -1,5 +1,11 @@
 # Change Log
 
+## 5.0.12-next.1
+
+### Patch Changes
+
+- @equinor/fusion-framework-module-navigation@8.0.2-next.0
+
 ## 5.0.12-next.0
 
 ### Patch Changes

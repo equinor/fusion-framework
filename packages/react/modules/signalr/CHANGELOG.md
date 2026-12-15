@@ -1,5 +1,11 @@
 # Change Log
 
+## 4.0.10-next.0
+
+### Patch Changes
+
+- @equinor/fusion-framework-module-signalr@14.1.4-next.0
+
 ## 4.0.9
 
 ### Patch Changes

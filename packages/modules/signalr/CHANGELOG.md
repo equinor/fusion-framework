@@ -1,5 +1,16 @@
 # Change Log
 
+## 14.1.4-next.0
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-observable@9.3.1-next.0
+  - @equinor/fusion-framework-module-telemetry@9.0.2-next.0
+  - @equinor/fusion-framework-module-service-discovery@10.3.4-next.0
+  - @equinor/fusion-framework-module-msal@12.1.3-next.0
+
 ## 14.1.3
 
 ### Patch Changes

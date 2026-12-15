@@ -1,5 +1,13 @@
 # Change Log
 
+## 9.1.3-next.0
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-framework-module-telemetry@9.0.2-next.0
+  - @equinor/fusion-query@7.0.10-next.0
+
 ## 9.1.2
 
 ### Patch Changes

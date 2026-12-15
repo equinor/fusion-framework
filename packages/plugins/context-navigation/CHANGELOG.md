@@ -1,5 +1,12 @@
 # @equinor/fusion-framework-plugin-context-navigation
 
+## 1.1.3-next.2
+
+### Patch Changes
+
+- @equinor/fusion-framework-module-navigation@8.0.2-next.0
+  - @equinor/fusion-framework-module-context@9.1.3-next.0
+
 ## 1.1.3-next.1
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # Change Log
 
+## 10.3.4-next.0
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-observable@9.3.1-next.0
+  - @equinor/fusion-framework-module-telemetry@9.0.2-next.0
+  - @equinor/fusion-query@7.0.10-next.0
+  - @equinor/fusion-framework-module-http@9.0.1-next.0
+
 ## 10.3.3
 
 ### Patch Changes

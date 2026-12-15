@@ -1,5 +1,11 @@
 # @equinor/fusion-framework-react-router
 
+## 3.0.0-next.2
+
+### Patch Changes
+
+- @equinor/fusion-framework-module-navigation@8.0.2-next.0
+
 ## 3.0.0-next.1
 
 ### Patch Changes

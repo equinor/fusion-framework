@@ -1,5 +1,15 @@
 # @equinor/fusion-framework-cookbook-app-react-feature-flag
 
+## 2.0.12-next.1
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-observable@9.3.1-next.0
+  - @equinor/fusion-framework-module-feature-flag@2.2.3-next.0
+  - @equinor/fusion-framework-module-navigation@8.0.2-next.0
+  - @equinor/fusion-framework-module-http@9.0.1-next.0
+
 ## 2.0.12-next.0
 
 ### Patch Changes

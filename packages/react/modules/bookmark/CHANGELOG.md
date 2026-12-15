@@ -1,5 +1,14 @@
 # Change Log
 
+## 7.0.6-next.0
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-observable@9.3.1-next.0
+  - @equinor/fusion-framework-module-bookmark@4.2.3-next.0
+  - @equinor/fusion-framework-react@9.0.7-next.0
+
 ## 7.0.5
 
 ### Patch Changes

@@ -1,5 +1,18 @@
 # Change Log
 
+## 15.9.0-next.2
+
+### Patch Changes
+
+- 0f4a50a: Replace exact `workspace:*` runtime dependency pins with `workspace:^` caret ranges so published manifests allow package managers to deduplicate compatible versions when consumers upgrade (caret ranges let compatible versions such as `^9.1.0-next.1` -> `9.1.0-next.2` dedupe, rather than guaranteeing a single instance across different prerelease tuples like `9.2.0-next.0` or across stable-only ranges that do not admit prereleases by default).
+  
+  Fixes https://github.com/equinor/fusion-framework/issues/5910
+- Updated dependencies [0f4a50a]
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-framework-dev-portal@11.2.4-next.0
+  - @equinor/fusion-framework-dev-server@2.3.9-next.0
+  - @equinor/fusion-framework-module-azure-identity@0.4.3-next.0
+
 ## 15.9.0-next.1
 
 ### Patch Changes

@@ -1,5 +1,25 @@
 # Change Log
 
+## 14.5.0-next.2
+
+### Patch Changes
+
+- 0f4a50a: Replace exact `workspace:*` runtime dependency pins with `workspace:^` caret ranges so published manifests allow package managers to deduplicate compatible versions when consumers upgrade (caret ranges let compatible versions such as `^9.1.0-next.1` -> `9.1.0-next.2` dedupe, rather than guaranteeing a single instance across different prerelease tuples like `9.2.0-next.0` or across stable-only ranges that do not admit prereleases by default).
+  
+  Fixes https://github.com/equinor/fusion-framework/issues/5910
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-framework@9.1.5-next.0
+  - @equinor/fusion-framework-app@13.3.5-next.0
+  - @equinor/fusion-framework-react-ag-grid@38.0.3-next.0
+  - @equinor/fusion-framework-module-navigation@8.0.2-next.0
+  - @equinor/fusion-framework-module-roles@0.4.4-next.0
+  - @equinor/fusion-framework-module-state@2.1.4-next.0
+  - @equinor/fusion-framework-react@9.0.7-next.0
+  - @equinor/fusion-framework-module-ag-grid@38.0.2-next.0
+  - @equinor/fusion-framework-module-msal@12.1.3-next.0
+  - @equinor/fusion-framework-module-http@9.0.1-next.0
+  - @equinor/fusion-framework-react-module-http@12.0.7-next.0
+
 ## 14.5.0-next.1
 
 ### Patch Changes

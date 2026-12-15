@@ -1,5 +1,13 @@
 # @equinor/fusion-framework-cli-plugin-mock-server
 
+## 0.3.6-next.0
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-framework-dev-server@2.3.9-next.0
+  - @equinor/fusion-openapi-mock-server@1.1.1-next.0
+
 ## 0.3.5
 
 ### Patch Changes

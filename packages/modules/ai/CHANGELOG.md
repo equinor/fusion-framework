@@ -1,5 +1,14 @@
 # @equinor/fusion-framework-module-ai
 
+## 8.0.1-next.0
+
+### Patch Changes
+
+- Updated dependencies [0f4a50a]
+  - @equinor/fusion-framework-module-telemetry@9.0.2-next.0
+  - @equinor/fusion-framework-module-service-discovery@10.3.4-next.0
+  - @equinor/fusion-framework-module-msal@12.1.3-next.0
+
 ## 8.0.0
 
 ### Major Changes
