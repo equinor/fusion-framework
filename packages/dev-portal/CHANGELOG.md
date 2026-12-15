@@ -25,6 +25,14 @@
   - @equinor/fusion-framework-react-components-people-provider@2.0.11
   - @equinor/fusion-framework-react@9.0.6
 
+## 11.2.3
+
+### Patch Changes
+
+- 5a41e0c: Remove redundant optional `peerDependencies` and `peerDependenciesMeta` for workspace packages already bundled into `dist/main.js`.
+  
+  Fixes https://github.com/equinor/fusion-framework/issues/5910
+
 ## 11.2.2
 
 ### Patch Changes
