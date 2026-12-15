@@ -1,0 +1,389 @@
+---
+import { withBase } from '../lib/site-base';
+
+interface Props {
+  variant?: 'stack' | 'packages' | 'releases' | 'map';
+}
+
+const { variant = 'stack' } = Astro.props;
+const interactive = variant === 'map';
+const compact = variant === 'packages' || variant === 'releases';
+const Layer = interactive ? 'a' : 'g';
+const layers = {
+  app: {
+    name: 'Your app',
+    detail: 'Render an app',
+    href: '/guide/app/#bootstrap-an-application',
+    line: 'M212 40V6',
+  },
+  portal: {
+    name: 'Portal',
+    detail: 'Run a local host',
+    href: '/guide/portal/#quickstart-run-an-app-in-the-local-portal',
+    line: 'M428 40V6',
+  },
+  modules: {
+    name: 'Modules',
+    detail: 'Browse APIs',
+    href: '/build/#modules',
+    line: 'M190 203h-36',
+  },
+  core: {
+    name: 'Core',
+    detail: 'See lifecycle',
+    href: '/modules/#module-lifecycle',
+    line: 'M414 397h76',
+  },
+};
+
+// The HTML labels provide the tab order; the matching artwork extends each pointer target.
+const layerProps = (key: keyof typeof layers) =>
+  interactive ? { class: `layer ${key}`, href: withBase(layers[key].href), tabindex: -1 } : {};
+const corners = [
+  [0, 0],
+  [164, 0],
+  [0, 164],
+  [164, 164],
+];
+const Wrapper = interactive ? 'nav' : 'div';
+---
+
+<Wrapper class={interactive ? 'layer-map' : 'illustration'} aria-label={interactive ? 'Explore Fusion layers' : undefined}>
+<svg
+  class="plate"
+  viewBox={interactive ? '0 0 640 460' : compact ? '105 48 430 340' : '0 0 640 410'}
+  fill="none"
+  stroke="currentColor"
+  stroke-linejoin="round"
+  stroke-linecap="round"
+  aria-hidden="true"
+>
+  <defs>
+    <marker id="layer-pin" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10">
+      <circle cx="5" cy="5" r="4" fill="var(--plate-red)" stroke="none" />
+    </marker>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="var(--plate-light)" />
+      <stop offset="1" stop-color="var(--plate-mid)" />
+    </linearGradient>
+    <linearGradient id="graphite">
+      <stop stop-color="#454545" />
+      <stop offset="1" stop-color="#1a1a1a" />
+    </linearGradient>
+    <pattern id="lattice" width="48" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 12 24 0 48 12 24 24Z" stroke-width=".65" />
+    </pattern>
+    <radialGradient id="fade">
+      <stop stop-color="white" />
+      <stop offset="1" stop-color="white" stop-opacity="0" />
+    </radialGradient>
+    <mask id="plate-fade"><rect width="640" height="410" fill="url(#fade)" stroke="none" /></mask>
+    <g id="slab">
+      <path d="M-180 90 0 180 180 90v14L0 194l-180-90Z" fill="url(#graphite)" />
+      <path d="M0 180v14l180-90V90" fill="#111" />
+      <path d="M0 0 180 90 0 180-180 90Z" fill="url(#glass)" />
+      <path d="M-171 90 0 4.5 171 90 0 175.5Z" opacity=".45" />
+      <path d="M-174 100 0 187l174-87" stroke="#ccc" opacity=".65" />
+    </g>
+    <g id="unit">
+      <path d="M0 31 62 0 124 31v16L62 78 0 47Z" fill="#444" />
+      <path d="M62 62v16l62-31V31" fill="#222" />
+      <path d="M0 31 62 0 124 31 62 62Z" fill="url(#glass)" />
+      <path d="M9 31 62 4.5 115 31 62 57.5Z" opacity=".45" />
+      <path d="m7 40 18 9m5 2.5 8 4" stroke="#eee" />
+    </g>
+    <g id="app-window">
+      <path d="m-100 53 100 50 100-50v6L0 109l-100-50Z" fill="#333" />
+      <g transform="matrix(1 .5 -1 .5 0 3)">
+        <rect width="100" height="100" rx="3" fill="var(--plate-light)" />
+        <path d="M0 16h100M24 16v84" />
+        <circle cx="8" cy="8" r="2" fill="var(--plate-red)" stroke="none" />
+        <path d="M15 8h4m5 0h4M6 26h12m-12 7h9m-9 7h12m-12 7h7M34 29h30m-30 6h50" />
+      </g>
+    </g>
+  </defs>
+
+  <g mask="url(#plate-fade)" transform={interactive ? 'translate(0 42)' : undefined} pointer-events="none">
+    <rect width="640" height="410" fill="url(#lattice)" opacity=".4" />
+    <path d="M-20 46 640 376M-20 376 660 36M-20 134 580 434M30 426 660 111" stroke-dasharray="5 5" opacity=".7" />
+  </g>
+  {compact && <g transform="translate(320 182)">
+    <path d="M-196 108 0 206 196 108 0 10Z" fill="#000" stroke="none" opacity=".15" />
+    <use href="#slab" />
+    <path d="M-148 90 0 16 148 90 0 164Z" fill="url(#graphite)" />
+    <g stroke="#bbb">
+      {Array.from({length: 9}, (_, i) => (
+        <path d={`M${-128 + 16*i} ${90+8*i}l128-64M${-128 + 16*i} ${90-8*i}l128 64`} opacity=".6" />
+      ))}
+    </g>
+    <g transform="matrix(1 .5 -1 .5 0 8)" fill="var(--plate-light)">
+      {corners.map(([x, y]) => <circle cx={x} cy={y} r="3" />)}
+    </g>
+  </g>}
+  <g stroke-dasharray="3 5" opacity=".7" pointer-events="none">
+    <path d={compact ? 'M156 105v167m328-167v167M320 22v168M320 186v168'
+      : interactive ? 'M212 140v95m216-95v95M186 215v106m268-106v106'
+      : 'M212 129v84m216-84v84M156 163v137m328-137v137M320 145v80'} />
+  </g>
+  {!compact && <Layer {...layerProps('core')} transform={interactive ? 'translate(320 254)' : 'translate(320 204)'}>
+    <path d="M-196 108 0 206 196 108 0 10Z" fill="#000" stroke="none" opacity=".15" />
+    <use href="#slab" />
+    <g transform="matrix(1 .5 -1 .5 0 12)">
+      {Array.from({length: 6}, (_, i) => (
+        <path d={`M${12+i*10} 150v-24l${34-i*4} -22V60l30-30h45`} opacity=".6" />
+      ))}
+      <path d="M82 155v-18l40-40V61l21-21h20" stroke="var(--plate-red)" stroke-width="2" />
+      {corners.map(([x, y]) => <circle cx={x} cy={y} r="3" fill="currentColor" />)}
+    </g>
+  </Layer>}
+  {variant !== 'releases' && <Layer {...layerProps('modules')} transform={interactive ? 'translate(320 136)' : compact ? 'translate(320 116)' : 'translate(320 142)'}>
+    {[[0,0], [-72,36], [72,36], [0,72]].map(([x,y], i) => (
+      <g transform={`translate(${x-62} ${y - (compact && i === 2 ? 50 : 0)})`}>
+        <use href="#unit" />
+        <g transform="matrix(1 .5 -1 .5 62 12)" stroke-width="2">
+          {i === 0 && <path d="M4 4h30v30H4ZM4 14h30M15 14v20" />}
+          {i === 1 && <path d="M10 10 2 19l8 9m18-18 8 9-8 9m-6-24-6 30" />}
+          {i === 2 && <path d="M6 8a13 5 0 1 0 26 0 13 5 0 1 0-26 0v20a13 5 0 0 0 26 0V8M6 18a13 5 0 0 0 26 0" />}
+          {i === 3 && <path d="M4 4h12v12H4zm18 0h12v12H22zM4 22h12v12H4zm18 0h12v12H22z" fill="var(--plate-red)" stroke="none" />}
+        </g>
+      </g>
+    ))}
+  </Layer>}
+  {variant === 'releases' && (
+    <g>
+      <g transform="matrix(1 -.5 0 1 226 144)" stroke-width="2">
+        <path d="M-8-6h198l8 6v108H72l-36 28-8-5v-23H0l-8-6Z" fill="url(#graphite)" />
+        <path d="M0 0h198v108H72l-36 28v-28H0Z" fill="url(#glass)" />
+        <path d="M22 25h90m-90 24h150M22 71h130" stroke-width="5" />
+        <circle cx="173" cy="24" r="7" stroke="none" fill="var(--plate-red)" />
+      </g>
+      <g transform="matrix(1 .5 0 1 314 154)">
+        <path d="M0 0h136v72h-21v24L86 72H0Z" fill="url(#graphite)" stroke="#ccc" stroke-width="2" />
+        {[36,68,100].map((x) => <circle cx={x} cy="35" r="6" stroke="none" fill="white" />)}
+      </g>
+    </g>
+  )}
+  {!compact && (
+    <g transform={interactive ? 'translate(320 31)' : 'translate(320 20)'}>
+      <Layer {...layerProps('app')} transform="translate(-108 0)">
+        <use href="#app-window" />
+        <g transform="matrix(1 .5 -1 .5 0 3)">
+          <path d="M34 47h54v40H34Z" fill="url(#glass)" />
+          <path d="m40 77 12-13 11 5 18-16" stroke="var(--plate-red)" stroke-width="2.5" />
+        </g>
+      </Layer>
+      <Layer {...layerProps('portal')} transform="translate(108 0)">
+        <use href="#app-window" />
+        <g transform="matrix(1 .5 -1 .5 0 3)" fill="url(#glass)">
+          <rect x="34" y="46" width="24" height="18" rx="2" />
+          <rect x="66" y="46" width="24" height="18" rx="2" />
+          <rect x="34" y="71" width="24" height="18" rx="2" />
+          <rect x="66" y="71" width="24" height="18" rx="2" />
+        </g>
+      </Layer>
+    </g>
+  )}
+  {interactive && Object.entries(layers).map(([key, layer]) => (
+    <g class={`leader ${key}`} pointer-events="none">
+      <path d={layer.line} marker-start="url(#layer-pin)" />
+    </g>
+  ))}
+  {variant === 'stack' && (
+    <g class="labels">
+      {[
+        { x: 133, y: 63, end: 104, name: layers.app.name },
+        { x: 507, y: 63, end: 536, name: layers.portal.name },
+        { x: 194, y: 210, end: 106, name: layers.modules.name },
+        { x: 478, y: 305, end: 536, name: layers.core.name },
+      ].map(({ x, y, end, name }) => {
+        const side = Math.sign(end - x);
+        return (
+          <g>
+            <path d={`M${x} ${y}l${24*side} -12H${end}`} />
+            <circle cx={x} cy={y} r="3.5" fill="var(--plate-red)" stroke="none" />
+            <text x={end + side*8} y={y-8} text-anchor={side === 1 ? 'start' : 'end'}>{name}</text>
+          </g>
+        );
+      })}
+    </g>
+  )}
+</svg>
+{interactive && (
+  <div class="map-links">
+    {Object.entries(layers).map(([key, layer]) => (
+      <a class={key} href={withBase(layer.href)}>
+        <span>{layer.name} <span aria-hidden="true">→</span></span>
+        <small>{layer.detail}</small>
+      </a>
+    ))}
+  </div>
+)}
+</Wrapper>
+
+<style>
+  .illustration {
+    display: contents;
+  }
+
+  .layer-map {
+    --label-space: clamp(48px, 5vw, 68px);
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    padding-top: var(--label-space);
+    align-self: center;
+    justify-self: center;
+    container-type: inline-size;
+  }
+
+  .layer-map .plate {
+    display: block;
+    max-height: none;
+  }
+
+  .map-links {
+    position: absolute;
+    inset: var(--label-space) 0 0;
+    pointer-events: none;
+  }
+
+  .map-links a {
+    position: absolute;
+    pointer-events: auto;
+    display: grid;
+    align-content: center;
+    padding: 6px;
+    min-height: 44px;
+    color: var(--text);
+    line-height: 1.35;
+    font-size: clamp(1rem, 3cqi, 1.24rem);
+    font-weight: 600;
+    border-radius: 6px;
+  }
+
+  /* The two app roles share a baseline at the top of the same drawing. */
+  .map-links .app,
+  .map-links .portal {
+    bottom: 100%;
+    width: 33%;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+
+  .map-links .app {
+    left: calc(212 / 640 * 100%);
+  }
+
+  .map-links .portal {
+    left: calc(428 / 640 * 100%);
+  }
+
+  .map-links .modules,
+  .map-links .core {
+    transform: translateY(-50%);
+    width: 22%;
+  }
+
+  .map-links .modules {
+    top: calc(203 / 460 * 100%);
+    left: 0;
+    text-align: right;
+  }
+
+  .map-links .core {
+    top: calc(397 / 460 * 100%);
+    right: 0;
+  }
+
+  .map-links a span span {
+    display: inline-block;
+    color: var(--signal);
+    margin-left: 4px;
+    transition: transform 160ms ease;
+  }
+
+  .map-links small {
+    font-size: 0.94rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  .leader {
+    stroke: var(--text-muted);
+  }
+
+  .layer-map:has(.app:is(:hover, :focus-visible)) .app,
+  .layer-map:has(.modules:is(:hover, :focus-visible)) .modules,
+  .layer-map:has(.core:is(:hover, :focus-visible)) .core,
+  .layer-map:has(.portal:is(:hover, :focus-visible)) .portal {
+    color: var(--signal);
+    stroke: var(--signal);
+    stroke-width: 2;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .map-links a:is(:hover, :focus-visible) span span {
+      transform: translateX(4px);
+    }
+  }
+
+  @container (max-width: 555px) {
+    .map-links a {
+      font-size: 0.96rem;
+      padding: 4px 0;
+      line-height: 1.2;
+    }
+
+    .map-links small {
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+  }
+
+  @container (max-width: 400px) {
+    .map-links .modules {
+      left: -12px;
+      width: calc(22% + 12px);
+    }
+
+    .map-links .core {
+      right: -12px;
+      width: calc(22% + 12px);
+    }
+
+    @container (max-width: 320px) {
+      .map-links a {
+        font-size: 0.88rem;
+      }
+    }
+
+    .map-links a span span {
+      margin-left: 0;
+    }
+  }
+
+  .plate {
+    --plate-light: #fff;
+    --plate-mid: #d5d5d5;
+    --plate-red: #ed1746;
+    color: #333;
+    width: 100%;
+    max-height: 440px;
+    overflow: visible;
+  }
+  :global([data-theme="dark"]) .plate {
+    --plate-light: #191919;
+    --plate-mid: #383838;
+    --plate-red: #ff6881;
+    color: #ccc;
+  }
+  text {
+    font: 600 14px var(--font-mono);
+    fill: var(--text);
+    stroke: none;
+  }
+  @media (max-width: 600px) {
+    text { font-size: 21px; }
+  }
+</style>

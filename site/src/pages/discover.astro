@@ -1,4 +1,5 @@
 ---
+import FrameworkPlate from '../components/FrameworkPlate.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { ecosystemLinks } from '../lib/sidebar';
 import { withBase } from '../lib/site-base';
@@ -11,27 +12,25 @@ const APM_INSTALL_CMD = 'apm install equinor/fusion-skills/apm/fusion-developer'
 const startSteps = [
   {
     step: '01',
-    title: 'Understand the model',
-    description:
-      'Fusion apps are standard React + TypeScript projects that opt into framework modules (HTTP, MSAL, Context, Navigation, Roles) configured once in config.ts.',
-    linkText: 'Read the App Guide',
-    href: withBase('/guide/app/'),
+    title: 'Run the starter',
+    description: 'Create a React project with the CLI and open it in the local development portal.',
+    linkText: 'Create an app',
+    href: withBase('/guide/app/getting-started/'),
   },
   {
     step: '02',
-    title: 'Connect AI tooling',
-    description:
-      'Add Fusion MCP for live Framework, EDS, and platform docs retrieval, and install Fusion Skills with APM so your coding agent follows Fusion conventions.',
-    linkText: 'Set up MCP & Skills',
-    href: '#ai-tooling',
+    title: 'Connect a module',
+    description: 'Register a named HTTP client in config.ts and use it to request data from React.',
+    linkText: 'Make HTTP requests',
+    href: withBase('/guide/app/docs/http/'),
   },
   {
     step: '03',
-    title: 'Learn from cookbooks',
+    title: 'Test the app',
     description:
-      'Skip guesswork by inspecting 26 runnable example apps built directly in this monorepo — from minimal starters to Roles V2 and Playwright mocks.',
-    linkText: 'Browse cookbooks',
-    href: '#cookbooks',
+      'Mount your app in a browser test and check what the user sees without calling live services.',
+    linkText: 'Write a first test',
+    href: withBase('/guide/testing/getting-started/'),
   },
 ];
 
@@ -41,7 +40,7 @@ const coreConcepts = [
     title: 'Portal Host & App Lifecycle',
     description:
       'Apps mount inside a Fusion portal (or the local Vite dev-portal) and receive a configured framework instance at startup.',
-    href: '/guide/app/',
+    href: '/guide/portal/',
   },
   {
     tag: 'MODULARITY · PROVIDERS',
@@ -125,24 +124,27 @@ const featuredCookbooks = [
   description="Your starting point for Fusion Framework: core concepts, Fusion MCP, APM skills, runnable cookbooks, and the Fusion Suite."
   currentRoute="/discover/"
 >
-  <main class="landing">
+  <main class="landing" id="main-content">
     <section class="hub-hero">
-      <div class="band-inner">
-        <div class="section-kicker">§ DISCOVER</div>
-        <h1 class="hub-title">Start building with Fusion Framework.</h1>
-        <p class="hub-lede">
-          Composable TypeScript modules, React primitives, runnable cookbooks, and AI-ready tooling.
-          Everything you need to go from zero to a running Equinor Fusion app.
-        </p>
-        <div class="hero-actions engage-hero-actions">
-          <fwc-link-button variant="contained" color="primary" href={withBase('/guide/app/')}>
-            Start App Guide
-          </fwc-link-button>
-          <a class="hero-text-link" href={withBase('/cookbooks/')}>
-            <span>Browse 26 Cookbooks</span>
-            <span class="arrow" aria-hidden="true">→</span>
-          </a>
+      <div class="band-inner illustrated">
+        <div>
+          <div class="section-kicker">Discover</div>
+          <h1 class="hub-title">Build your first Fusion app</h1>
+          <p class="hub-lede">
+            A portal is an app that initializes Fusion Framework and hosts other apps.
+            Your React app can use the portal’s configured instance and add its own modules.
+          </p>
+          <div class="hero-actions engage-hero-actions">
+            <fwc-link-button variant="contained" color="primary" href={withBase('/guide/app/getting-started/')}>
+              Create your first app
+            </fwc-link-button>
+            <a class="hero-text-link" href={withBase('/cookbooks/')}>
+              <span>Browse cookbooks</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
+        <FrameworkPlate />
       </div>
     </section>
 
@@ -150,8 +152,8 @@ const featuredCookbooks = [
       <div class="band-inner">
         <div class="hub-section-header hub-section-header--split">
           <div>
-            <div class="section-kicker">STARTING POINT</div>
-            <h2 id="discover-start-title" class="section-heading">Three steps to get moving.</h2>
+            <div class="section-kicker">Getting started</div>
+            <h2 id="discover-start-title" class="section-heading">From a starter to a tested app</h2>
           </div>
           <a class="releases-all-link" href={withBase('/build/')}>
             Explore Build reference <span aria-hidden="true">→</span>
@@ -271,14 +273,9 @@ const featuredCookbooks = [
               <code class="discover-cmd" data-copy-text={APM_INSTALL_CMD}>
                 <span class="discover-cmd-prompt" aria-hidden="true">$</span> {APM_INSTALL_CMD}
               </code>
-              <button
-                type="button"
-                class="copy-code-btn"
-                data-copy-btn
-                data-copy-value={APM_INSTALL_CMD}
-              >
+              <fwc-button variant="ghost" size="sm" data-copy-value={APM_INSTALL_CMD}>
                 Copy
-              </button>
+              </fwc-button>
             </div>
           </div>
         </div>
@@ -291,11 +288,10 @@ const featuredCookbooks = [
           <div class="section-kicker">COOKBOOKS</div>
           <h2 id="discover-cookbooks-title" class="section-heading">Learn from working apps.</h2>
           <p class="engage-aside-copy">
-            26 runnable apps live in <code>cookbooks/</code> and build continuously against the
-            monorepo. Pick a pattern close to your feature and copy what works.
+            Pick a feature and follow its implementation in a runnable example from <code>cookbooks/</code>.
           </p>
           <a class="discover-aside-cta" href={withBase('/cookbooks/')}>
-            Browse all 26 cookbooks <span aria-hidden="true">→</span>
+            Browse all cookbooks <span aria-hidden="true">→</span>
           </a>
         </div>
 
@@ -332,25 +328,4 @@ const featuredCookbooks = [
     </section>
   </main>
 
-  <script>
-    for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy-btn]')) {
-      btn.addEventListener('click', async () => {
-        const value = btn.dataset.copyValue ?? '';
-        if (!value) {
-          return;
-        }
-        try {
-          await navigator.clipboard.writeText(value);
-          btn.textContent = 'Copied';
-          btn.classList.add('is-copied');
-          window.setTimeout(() => {
-            btn.textContent = 'Copy';
-            btn.classList.remove('is-copied');
-          }, 1600);
-        } catch {
-          btn.textContent = 'Failed';
-        }
-      });
-    }
-  </script>
 </BaseLayout>

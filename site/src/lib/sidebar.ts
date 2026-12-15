@@ -80,6 +80,9 @@ export const sidebarConfig: Readonly<Record<string, readonly SidebarItem[]>> = {
       link: '/guide/app/',
       children: [
         { text: 'Overview', link: '/guide/app/' },
+        { text: 'Getting started', link: '/guide/app/getting-started/' },
+        { text: 'Project context', link: '/guide/app/docs/context/' },
+        { text: 'HTTP requests', link: '/guide/app/docs/http/' },
         { text: 'Authentication', link: '/guide/app/docs/msal/' },
         { text: 'Roles V2 Adoption', link: '/guide/app/docs/roles-v2-adoption-guide/' },
         { text: 'Routing', link: '/guide/app/docs/routing/' },

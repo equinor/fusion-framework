@@ -57,6 +57,7 @@ const breadcrumbs = getBreadcrumbs(currentRoute, fallbackSidebar);
 const { prev, next } = getPrevNextLinks(currentRoute, fallbackSidebar);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const hasMarkdownH1 = headings.some((h) => h.depth === 1);
+const sectionName = breadcrumbs[0]?.text ?? 'Documentation';
 const editUrl = `https://github.com/equinor/fusion-framework/edit/main/${sourceRepoPath}`;
 ---
 
@@ -70,18 +71,27 @@ const editUrl = `https://github.com/equinor/fusion-framework/edit/main/${sourceR
     <aside id="docs-sidebar" class="docs-sidebar" aria-label="Section navigation">
       <div class="sidebar-sticky">
         {sidebarItems.length > 0 && (
-          <SidebarTree items={sidebarItems} currentRoute={currentRoute} />
+          <nav aria-label={sectionName}>
+            <div class="sidebar-heading">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5m-20 5 10 5 10-5" />
+              </svg>
+              {sectionName}
+            </div>
+            <SidebarTree items={sidebarItems} currentRoute={currentRoute} />
+          </nav>
         )}
       </div>
     </aside>
 
-    <main class="docs-main">
+    <main class="docs-main" id="main-content">
       <div class="docs-content">
-        {breadcrumbs.length > 0 && (
+        <div class="chapter-heading">
           <nav class="breadcrumbs" aria-label="Breadcrumb">
-            {breadcrumbs.map((crumb, idx) => (
+            <a class="breadcrumb-link" href={withBase('/')}>Docs</a>
+            {breadcrumbs.map((crumb) => (
               <>
-                {idx > 0 && <span class="breadcrumb-sep" aria-hidden="true">/</span>}
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
                 <a
                   class="breadcrumb-link"
                   href={withBase(crumb.link)}
@@ -92,6 +102,23 @@ const editUrl = `https://github.com/equinor/fusion-framework/edit/main/${sourceR
               </>
             ))}
           </nav>
+          <fwc-button variant="ghost" size="sm" data-copy-link>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m10 14 4-4m-6 2-2 2a4 4 0 0 0 6 6l3-3m1-5 2-2a4 4 0 0 0-6-6L9 7"/>
+            </svg>
+            <span>Copy link</span>
+          </fwc-button>
+        </div>
+
+        {tocHeadings.length > 0 && (
+          <details class="mobile-toc">
+            <summary>On this page</summary>
+            <nav aria-label="On this page">
+              {tocHeadings.map((heading) => (
+                <a class={`toc-depth-${heading.depth}`} href={`#${heading.slug}`}>{heading.text}</a>
+              ))}
+            </nav>
+          </details>
         )}
 
         {!hasMarkdownH1 && (
@@ -102,14 +129,18 @@ const editUrl = `https://github.com/equinor/fusion-framework/edit/main/${sourceR
         )}
 
         {matchedPackage && (
-          <div class="pkg-meta-bar" aria-label="Package links">
+          <nav class="pkg-meta-bar" aria-label="Package links">
             <div class="pkg-meta-id">
-              <code>{matchedPackage.name}</code>
+              <span class="package-label">Package</span>
+              {!headings.some((h) => h.depth === 1 && h.text.includes(matchedPackage.name)) && (
+                <code>{matchedPackage.name}</code>
+              )}
               {matchedPackage.version && (
-                <span class="pkg-meta-version">v{matchedPackage.version}</span>
+                <fwc-badge tone="neutral" size="sm">v{matchedPackage.version}</fwc-badge>
               )}
             </div>
             <div class="pkg-meta-links">
+              <a href={withBase('/build/#packages')}>All packages</a>
               <a
                 href={matchedPackage.githubUrl}
                 target="_blank"
@@ -127,7 +158,7 @@ const editUrl = `https://github.com/equinor/fusion-framework/edit/main/${sourceR
                 </a>
               )}
             </div>
-          </div>
+          </nav>
         )}
 
         <article class="prose">

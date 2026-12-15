@@ -1,4 +1,5 @@
 ---
+import FrameworkPlate from '../components/FrameworkPlate.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadPackagesIndex, packageCategories } from '../lib/packages-index';
 import { resolveRepoRoot } from '../lib/repo-root';
@@ -7,6 +8,12 @@ import { withBase } from '../lib/site-base';
 const repoRoot = resolveRepoRoot();
 
 const allPackages = loadPackagesIndex(repoRoot);
+const adapters = [
+  { target: 'App', runtime: 'React', name: '@equinor/fusion-framework-react-app' },
+  { target: 'App', runtime: 'Vanilla', name: '@equinor/fusion-framework-app' },
+  { target: 'Portal', runtime: 'React', name: '@equinor/fusion-framework-react' },
+  { target: 'Portal', runtime: 'Vanilla', name: '@equinor/fusion-framework' },
+];
 const groupedPackages = packageCategories
   .map((cat) => ({
     ...cat,
@@ -16,28 +23,24 @@ const groupedPackages = packageCategories
 
 const essentialStack = [
   {
-    step: '01',
-    title: 'React App',
+    title: 'Create an app',
     pkg: '@equinor/fusion-framework-react-app',
-    summary: 'App shell, React hooks, and module bindings. Start here for every Fusion app.',
-    href: '/guide/app/',
+    summary: 'Scaffold a React project and run it in the development portal.',
+    href: '/guide/app/getting-started/',
   },
   {
-    step: '02',
     title: 'CLI & Dev Server',
     pkg: '@equinor/fusion-framework-cli',
     summary: 'Local Vite dev server, service proxy, MSAL auth, build, and portal deploy.',
     href: '/cli/',
   },
   {
-    step: '03',
-    title: 'Domain Modules',
-    pkg: '@equinor/fusion-framework-module-*',
-    summary: 'HTTP, MSAL Auth, Context, Roles, State, Bookmarks, Navigation, Telemetry.',
-    href: '/modules/',
+    title: 'Run an example',
+    pkg: 'cookbooks/',
+    summary: 'See context selection, routing, access roles and other modules in working apps.',
+    href: '/cookbooks/',
   },
   {
-    step: '04',
     title: 'Testing & Linting',
     pkg: 'vitest · openapi-mock · fusion-lint',
     summary: 'Browser-mode Vitest fixtures, hermetic OpenAPI mocks, and framework lint rules.',
@@ -63,41 +66,57 @@ const splitPackageName = (name: string): { prefix: string; slug: string } => {
   description="Developer reference and live index of all Fusion Framework packages, guides, modules, CLI, and plugins."
   currentRoute="/build/"
 >
-  <main class="landing">
-    <section class="hub-hero">
-      <div class="band-inner">
-        <div class="section-kicker">§ BUILD</div>
-        <h1 class="hub-title">Packages &amp; developer reference.</h1>
-        <p class="hub-lede">
-          Start with the essential app stack or browse all {allPackages.length} workspace packages
-          in <code>equinor/fusion-framework</code> — every README and <code>docs/</code> guide
-          indexed in one place.
-        </p>
-      </div>
-    </section>
-
-    <section class="build-stack-band" aria-label="Essential stack">
-      <div class="band-inner build-stack-head">
-        <span class="section-kicker">ESSENTIAL STACK · NEW TO FUSION? START HERE</span>
-      </div>
-      <div class="build-stack-grid">
-        {essentialStack.map((item) => (
-          <a class="build-stack-item" href={withBase(item.href)}>
-            <div class="build-stack-top">
-              <span class="build-stack-step">{item.step}</span>
+  <main class="landing" id="main-content">
+    <section class="hub-hero" id="packages">
+      <div class="band-inner illustrated illustrated-compact">
+        <div>
+          <div class="section-kicker">Build</div>
+          <h1 class="hub-title">Packages &amp; API reference</h1>
+          <div class="package-filter" hidden>
+            <label for="package-query" class="sr-only">Filter packages</label>
+            <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6"/>
+            </svg>
+            <input id="package-query" type="search" placeholder="Package, topic or guide" />
+            <span role="status" id="package-count">{allPackages.length} packages</span>
+          </div>
+          <nav class="package-jumps" aria-label="Package categories">
+            {groupedPackages.map((group) => <a href={`#${group.id}`}>{group.label}</a>)}
+          </nav>
+          <details id="existing-project">
+            <summary>Add Fusion to an existing project</summary>
+            <p>Choose App for a feature loaded by a portal, or Portal for the host that loads it.</p>
+            <div class="adapter-options" hidden>
+              <fwc-segmented-control label="Project type" size="sm" value="App">
+                <fwc-segmented-control-item value="App">App</fwc-segmented-control-item>
+                <fwc-segmented-control-item value="Portal">Portal</fwc-segmented-control-item>
+              </fwc-segmented-control>
+              <fwc-segmented-control label="Runtime" size="sm" value="React">
+                <fwc-segmented-control-item value="React">React</fwc-segmented-control-item>
+                <fwc-segmented-control-item value="Vanilla">Vanilla</fwc-segmented-control-item>
+              </fwc-segmented-control>
             </div>
-            <h2 class="build-stack-title">{item.title}</h2>
-            <code class="build-stack-pkg">{item.pkg}</code>
-            <p class="build-stack-desc">{item.summary}</p>
-          </a>
-        ))}
+            <div aria-live="polite">
+              {adapters.map(({target, runtime, name}) => (
+                <div class="adapter-command" data-target={target} data-runtime={runtime}>
+                  <noscript>{runtime} {target}:</noscript>
+                  <code>pnpm add {name}</code>
+                  <fwc-button size="sm" variant="ghost" data-copy-value={`pnpm add ${name}`}>
+                    <span>Copy</span><span class="sr-only"> install command for {runtime} {target}</span>
+                  </fwc-button>
+                </div>
+              ))}
+            </div>
+          </details>
+        </div>
+        <FrameworkPlate variant="packages" />
       </div>
     </section>
 
     <section class="pkg-directory-band" aria-label="Package index">
       <div class="band-inner">
         {groupedPackages.map((group) => (
-          <div class="pkg-group">
+          <div class="pkg-group" id={group.id}>
             <div class="pkg-group-aside">
               <h2 class="pkg-group-title">
                 <span class="pkg-group-icon" aria-hidden="true">
@@ -164,39 +183,29 @@ const splitPackageName = (name: string): { prefix: string; slug: string } => {
                           target={isExternal ? '_blank' : undefined}
                           rel={isExternal ? 'noopener noreferrer' : undefined}
                         >
-                          <span class="pkg-prefix">{prefix}</span>
-                          <span class="pkg-slug">{slug}</span>
+                          <span class="pkg-prefix">{prefix}</span><span class="pkg-slug">{slug}</span>
                         </a>
                         {pkg.version && <span class="pkg-version">v{pkg.version}</span>}
-                        {pkg.subDocs.length > 0 && (
-                          <span class="pkg-guide-count">
-                            · {pkg.subDocs.length} {pkg.subDocs.length === 1 ? 'guide' : 'guides'}
-                          </span>
-                        )}
                         {pkg.npmUrl && (
-                          <button
-                            type="button"
-                            class="pkg-copy-btn"
-                            data-copy-install={`pnpm add ${pkg.name}`}
-                            aria-label={`Copy pnpm add ${pkg.name}`}
+                          <fwc-button
+                            variant="ghost"
+                            size="sm"
+                            data-copy-value={`pnpm add ${pkg.name}`}
                             title={`Copy: pnpm add ${pkg.name}`}
                           >
-                            pnpm add
-                          </button>
+                            <span>Copy install</span><span class="sr-only"> command for {pkg.name}</span>
+                          </fwc-button>
                         )}
                       </div>
                       {pkg.description && <p class="pkg-desc">{pkg.description}</p>}
+                      {pkg.subDocs.length > 0 && (
+                        <details class="pkg-guides">
+                          <summary>{pkg.subDocs.length} {pkg.subDocs.length === 1 ? 'guide' : 'guides'}</summary>
+                          {pkg.subDocs.map((doc) => <a href={withBase(doc.route)}>{doc.title}</a>)}
+                        </details>
+                      )}
                     </div>
 
-                    <a
-                      class="pkg-row-arrow"
-                      href={targetHref}
-                      target={isExternal ? '_blank' : undefined}
-                      rel={isExternal ? 'noopener noreferrer' : undefined}
-                      aria-label={`Open ${pkg.name} documentation`}
-                    >
-                      →
-                    </a>
                   </article>
                 );
               })}
@@ -205,28 +214,103 @@ const splitPackageName = (name: string): { prefix: string; slug: string } => {
         ))}
       </div>
     </section>
+    <section class="engage-band engage-band--tinted" aria-label="Developer guides">
+      <div class="band-inner">
+        <h2 class="section-heading">Developer guides</h2>
+        <div class="build-stack-grid">
+          {essentialStack.map((item) => (
+            <a class="build-stack-item" href={withBase(item.href)}>
+              <h3 class="build-stack-title">{item.title} →</h3>
+              <code class="build-stack-pkg">{item.pkg}</code>
+              <p class="build-stack-desc">{item.summary}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
-    for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy-install]')) {
-      btn.addEventListener('click', async () => {
-        const cmd = btn.dataset.copyInstall;
-        if (!cmd) {
-          return;
+    const existing = document.querySelector<HTMLDetailsElement>('#existing-project');
+    const options = existing?.querySelector<HTMLElement>('.adapter-options');
+    if (existing && options) {
+      if (location.hash === '#existing-project') existing.open = true;
+      const [target, runtime] = options.querySelectorAll('fwc-segmented-control');
+      const showCommand = () => {
+        for (const row of existing.querySelectorAll<HTMLElement>('.adapter-command')) {
+          row.hidden = row.dataset.target !== target.value || row.dataset.runtime !== runtime.value;
         }
-        try {
-          await navigator.clipboard.writeText(cmd);
-          const original = btn.textContent;
-          btn.textContent = 'copied';
-          btn.classList.add('is-copied');
-          window.setTimeout(() => {
-            btn.textContent = original;
-            btn.classList.remove('is-copied');
-          }, 1400);
-        } catch {
-          // Ignore clipboard errors in restricted contexts.
+      };
+      customElements.whenDefined('fwc-segmented-control').then(() => {
+        options.hidden = false;
+        options.addEventListener('change', showCommand);
+        showCommand();
+      });
+    }
+
+    const query = document.querySelector<HTMLInputElement>('#package-query');
+    const count = document.querySelector('#package-count');
+    if (query && count) {
+      query.closest('.package-filter')?.removeAttribute('hidden');
+      const groups = [...document.querySelectorAll<HTMLElement>('.pkg-group')].map((group) => ({
+        group,
+        jump: document.querySelector<HTMLAnchorElement>(`.package-jumps a[href="#${group.id}"]`),
+        rows: [...group.querySelectorAll<HTMLElement>('.pkg-row')].map((row) => ({
+          row,
+          text: [...row.querySelectorAll('.pkg-name, .pkg-desc, .pkg-guides a')]
+            .map((item) => item.textContent).join(' ').toLowerCase(),
+        })),
+      }));
+      query.addEventListener('input', () => {
+        const terms = query.value.toLowerCase().trim().split(/\s+/);
+        let total = 0;
+        for (const { group, jump, rows } of groups) {
+          let visible = 0;
+          for (const { row, text } of rows) {
+            row.hidden = !terms.every((term) => text.includes(term));
+            if (!row.hidden) visible++;
+          }
+          group.hidden = visible === 0;
+          if (jump) jump.hidden = group.hidden;
+          const groupCount = group.querySelector('.pkg-group-count');
+          if (groupCount) groupCount.textContent = String(visible);
+          total += visible;
         }
+        count.textContent = total ? `${total} package${total === 1 ? '' : 's'}` : 'No matches. Try a shorter name.';
       });
     }
   </script>
 </BaseLayout>
+
+<style>
+  #existing-project {
+    margin-top: 18px;
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+  }
+
+  #existing-project summary {
+    cursor: pointer;
+    width: fit-content;
+    font-weight: 500;
+  }
+
+  .adapter-options:not([hidden]),
+  .adapter-command:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .adapter-command {
+    margin-top: 12px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    font-size: 0.86rem;
+  }
+
+  .adapter-command fwc-button:not(:defined) {
+    display: none;
+  }
+</style>

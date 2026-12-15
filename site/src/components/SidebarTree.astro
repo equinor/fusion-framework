@@ -44,6 +44,7 @@ const containsActive = (item: SidebarItem): boolean => {
         <a
           href={withBase(item.link)}
           class:list={['sidebar-link', { 'is-active': isActive(item.link) }]}
+          aria-current={isActive(item.link) ? 'page' : undefined}
         >
           {item.text}
         </a>
