@@ -5,9 +5,12 @@ import { withOptions } from './with-options.js';
 
 // Parses argv through a fresh chat command and returns the resolved options.
 const parse = (argv: string[]) => {
-  const command = withOptions(new Command('chat').exitOverride().action(() => {}), {
-    includeChat: true,
-  });
+  const command = withOptions(
+    new Command('chat').exitOverride().action(() => {}),
+    {
+      includeChat: true,
+    },
+  );
   command.configureOutput({ writeErr: () => {} });
   command.parse(argv, { from: 'user' });
   return command.opts();
