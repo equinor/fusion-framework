@@ -1,5 +1,12 @@
 # Change Log
 
+## 38.0.1
+
+### Patch Changes
+
+- Updated dependencies [5f6fc9f]
+  - @equinor/fusion-framework-module-telemetry@9.0.0
+
 ## 38.0.0
 
 ### Major Changes

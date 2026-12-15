@@ -1,5 +1,11 @@
 # Change Log
 
+## 2.0.24
+
+### Patch Changes
+
+- @equinor/fusion-framework-react-ag-grid@38.0.1
+
 ## 2.0.23
 
 ### Patch Changes

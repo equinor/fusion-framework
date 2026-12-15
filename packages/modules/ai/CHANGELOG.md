@@ -1,5 +1,12 @@
 # @equinor/fusion-framework-module-ai
 
+## 7.2.3
+
+### Patch Changes
+
+- Updated dependencies [5f6fc9f]
+  - @equinor/fusion-framework-module-telemetry@9.0.0
+
 ## 7.2.2
 
 ### Patch Changes
