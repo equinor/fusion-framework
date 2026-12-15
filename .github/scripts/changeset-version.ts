@@ -86,6 +86,8 @@ export interface ChangesetVersionResult {
   cascades: BundlerCascade[];
   /** Files modified on disk by `applyReleasePlan` (empty when `dryRun` is true). */
   touchedFiles: string[];
+  /** True when no changeset files exist on disk and pre-release exit is not active. */
+  noChangesets: boolean;
 }
 
 const VALID_DEPENDENCY_FIELDS: ReadonlySet<string> = new Set<DependencyType>([
@@ -308,6 +310,61 @@ function loadCascadeConfig(
   }
 
   return validateCascadeConfig(parsed, resolvedPath);
+}
+
+/**
+ * Validates that every package referenced by cascade rules (`name`, `exclude`,
+ * and `cascadeOn`) exists in the workspace so package renames fail fast instead
+ * of silently drifting.
+ *
+ * @param cascadeConfig - Validated bundler cascade configuration
+ * @param workspacePackages - All workspace packages returned by `@manypkg/get-packages`
+ * @throws {Error} When any rule references a package name absent from the workspace
+ */
+function validateCascadePackageNames(
+  cascadeConfig: BundlerCascadeConfig,
+  workspacePackages: readonly Package[],
+): void {
+  const workspaceNames = new Set<string>();
+  // Index all workspace package names once for O(1) rule membership checks.
+  for (const pkg of workspacePackages) {
+    workspaceNames.add(pkg.packageJson.name);
+  }
+
+  const unknownRefs: string[] = [];
+  // Check every rule target, exclusion, and cascadeOn peer against actual workspace packages.
+  for (let index = 0; index < cascadeConfig.rules.length; index += 1) {
+    const rule = cascadeConfig.rules[index];
+    // Fail when a bundler rule names a package absent from the workspace.
+    if (!workspaceNames.has(rule.name)) {
+      unknownRefs.push(`rules[${index}].name: unknown workspace package "${rule.name}"`);
+    }
+    // Fail when an exclusion names a package absent from the workspace.
+    for (const dep of rule.exclude ?? []) {
+      // Collect missing excluded package names with rule context.
+      if (!workspaceNames.has(dep)) {
+        unknownRefs.push(
+          `rules[${index}].exclude (${rule.name}): unknown workspace package "${dep}"`,
+        );
+      }
+    }
+    // Fail when a cascadeOn trigger names a package absent from the workspace.
+    for (const dep of rule.cascadeOn ?? []) {
+      // Collect missing cascadeOn package names with rule context.
+      if (!workspaceNames.has(dep)) {
+        unknownRefs.push(
+          `rules[${index}].cascadeOn (${rule.name}): unknown workspace package "${dep}"`,
+        );
+      }
+    }
+  }
+
+  // Abort before early returns or release assembly when any configured package name is unknown.
+  if (unknownRefs.length > 0) {
+    throw new Error(
+      `Invalid bundler cascade config: unknown workspace package(s):\n- ${unknownRefs.join('\n- ')}`,
+    );
+  }
 }
 
 /**
@@ -608,6 +665,7 @@ export async function changesetVersion({
 }: ChangesetVersionOptions = {}): Promise<ChangesetVersionResult> {
   const packages = await getPackages(cwd);
   const cascadeConfig = loadCascadeConfig(packages.rootDir, cascadeConfigOverride, configPath);
+  validateCascadePackageNames(cascadeConfig, packages.packages);
 
   const parsedConfig = await readConfig(packages.rootDir, packages);
   // Fail loudly on any invalid `.changeset/config.json` instead of proceeding with partial config.
@@ -632,6 +690,7 @@ export async function changesetVersion({
       },
       cascades: [],
       touchedFiles: [],
+      noChangesets: true,
     };
   }
 
@@ -652,7 +711,7 @@ export async function changesetVersion({
 
   // Skip writing to disk when previewing (`dryRun`) or when all changesets were already consumed in `pre/`.
   if (dryRun || !hasWork) {
-    return { releasePlan, cascades, touchedFiles: [] };
+    return { releasePlan, cascades, touchedFiles: [], noChangesets: false };
   }
 
   // Resolve changelog modules (e.g. `@changesets/changelog-git`) from this script's root node_modules
@@ -660,7 +719,7 @@ export async function changesetVersion({
   const contextDir = dirname(fileURLToPath(import.meta.url));
   const touchedFiles = await applyReleasePlan(releasePlan, packages, config, undefined, contextDir);
 
-  return { releasePlan, cascades, touchedFiles };
+  return { releasePlan, cascades, touchedFiles, noChangesets: false };
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -669,16 +728,16 @@ if (isMain) {
   const dryRun = process.argv.includes('--dry-run') || process.argv.includes('--status');
   const result = await changesetVersion({ cwd: process.cwd(), dryRun });
 
+  // Match pinned `@changesets/cli` v3: exit 1 only when applying with genuinely empty input
+  // (no changeset files and not exiting pre mode). Already-consumed `.changeset/pre/*.md` in
+  // `pre` mode and `--dry-run` / `--status` runs succeed with exit code 0.
+  if (!dryRun && result.noChangesets) {
+    console.error('No unreleased changesets found.');
+    process.exit(1);
+  }
+
   // Print each formatted status line for terminal or release workflow logs.
   for (const line of formatReleaseSummary(result, dryRun)) {
     console.log(line);
-  }
-
-  // Determine whether any package in the assembled plan has an active version bump.
-  const hasReleases = result.releasePlan.releases.some((release) => release.type !== 'none');
-  // Match `changeset version` non-zero exit when applying with no unreleased changesets, while
-  // keeping `--dry-run` / `--status` exit code 0 for clean inspection.
-  if (!dryRun && !hasReleases && result.touchedFiles.length === 0) {
-    process.exit(1);
   }
 }

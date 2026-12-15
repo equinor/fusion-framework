@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   existsSync,
-  globSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -19,6 +18,7 @@ import type { BundlerCascadeConfig } from '../changeset-version.ts';
 import { changesetVersion } from '../changeset-version.ts';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const cliScriptPath = resolve(dirname(fileURLToPath(import.meta.url)), '../changeset-version.ts');
 const repoCascadeConfig = JSON.parse(
   readFileSync(join(repoRoot, '.changeset', 'bundler-cascade.json'), 'utf8'),
 ) as BundlerCascadeConfig;
@@ -523,31 +523,87 @@ test('fails loudly on missing, malformed, or invalid bundler-cascade.json config
   }
 });
 
-test('every package referenced in .changeset/bundler-cascade.json exists in the repository workspace and dry-run succeeds', async () => {
-  const manifestPaths = globSync('packages/**/package.json', {
-    cwd: repoRoot,
-    exclude: (path: string) => path.includes('node_modules') || path.includes('/dist/'),
+test('fails fast on unknown workspace package names in rules before early returns', async () => {
+  // Empty `.changeset/` verifies validation runs before empty-input early returns (both apply and dry-run).
+  const root = createFixture(samplePackages, {
+    cascadeConfig: {
+      maxCascadeBump: 'minor',
+      rules: [
+        {
+          name: '@equinor/nonexistent-bundler',
+          reason: 'Unknown rule target',
+        },
+        {
+          name: '@equinor/fusion-framework-cli',
+          reason: 'Unknown exclude and cascadeOn targets',
+          bundledFields: ['devDependencies'],
+          exclude: ['@equinor/nonexistent-exclude'],
+          cascadeOn: ['@equinor/nonexistent-cascade-on'],
+        },
+      ],
+    },
   });
-  const packageNames = new Set<string>();
-  for (const manifestPath of manifestPaths) {
-    const parsed = JSON.parse(readFileSync(resolve(repoRoot, manifestPath), 'utf8')) as {
-      name?: unknown;
-    };
-    if (typeof parsed.name === 'string') {
-      packageNames.add(parsed.name);
-    }
-  }
 
-  for (const rule of repoCascadeConfig.rules) {
-    assert.ok(packageNames.has(rule.name), `missing bundler package ${rule.name} in workspace`);
-    for (const dep of [...(rule.exclude ?? []), ...(rule.cascadeOn ?? [])]) {
-      assert.ok(
-        packageNames.has(dep),
-        `missing referenced package ${dep} in rule for ${rule.name}`,
-      );
-    }
+  try {
+    await assert.rejects(changesetVersion({ cwd: root, dryRun: true }), (error: unknown) => {
+      assert.ok(error instanceof Error);
+      assert.match(error.message, /unknown workspace package\(s\)/);
+      assert.match(error.message, /rules\[0\]\.name.*@equinor\/nonexistent-bundler/);
+      assert.match(error.message, /rules\[1\]\.exclude.*@equinor\/nonexistent-exclude/);
+      assert.match(error.message, /rules\[1\]\.cascadeOn.*@equinor\/nonexistent-cascade-on/);
+      return true;
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
+});
 
+test('CLI exit codes match Changesets v3 across empty, consumed-pre, pre-exit, and status modes', async () => {
+  const emptyRoot = createFixture(samplePackages);
+  const preRoot = createFixture(samplePackages, {
+    changesets: {
+      'round-1': '---\n"@equinor/fusion-framework-module-http": patch\n---\n\nRound 1.\n',
+    },
+  });
+
+  const runCli = (cwd: string, args: string[] = []) =>
+    spawnSync(process.execPath, [cliScriptPath, ...args], { cwd, encoding: 'utf8' });
+
+  try {
+    // Empty input outside pre-exit: apply exits 1, while --dry-run and --status succeed with exit 0.
+    const emptyApply = runCli(emptyRoot);
+    assert.equal(emptyApply.status, 1);
+    assert.match(emptyApply.stderr, /No unreleased changesets found/);
+    assert.equal(runCli(emptyRoot, ['--dry-run']).status, 0);
+    assert.equal(runCli(emptyRoot, ['--status']).status, 0);
+
+    // Pre mode with genuinely empty input still exits 1 on apply and 0 on --dry-run.
+    await enterPre(emptyRoot, 'next');
+    assert.equal(runCli(emptyRoot).status, 1);
+    assert.equal(runCli(emptyRoot, ['--dry-run']).status, 0);
+
+    // Pre mode: round 1 consumes round-1.md into .changeset/pre/; idle apply with only consumed pre/*.md exits 0.
+    await enterPre(preRoot, 'next');
+    assert.equal(runCli(preRoot).status, 0);
+    assert.deepEqual(listMarkdownFiles(join(preRoot, '.changeset')), []);
+    assert.deepEqual(listMarkdownFiles(join(preRoot, '.changeset/pre')), ['round-1.md']);
+
+    const consumedPreApply = runCli(preRoot);
+    assert.equal(consumedPreApply.status, 0);
+    assert.match(consumedPreApply.stdout, /no unreleased changesets found/);
+    assert.equal(runCli(preRoot, ['--status']).status, 0);
+
+    // Pre exit succeeds with exit 0 even with no new changesets in .changeset/.
+    await exitPre(preRoot);
+    assert.equal(runCli(preRoot).status, 0);
+    assert.equal(readPkgJson(preRoot, 'modules/http').version, '10.0.1');
+  } finally {
+    rmSync(emptyRoot, { recursive: true, force: true });
+    rmSync(preRoot, { recursive: true, force: true });
+  }
+});
+
+test('repository .changeset/bundler-cascade.json passes workspace validation and dry-run succeeds', async () => {
   const dryRunResult = await changesetVersion({ cwd: repoRoot, dryRun: true });
   assert.deepEqual(dryRunResult.touchedFiles, []);
 });

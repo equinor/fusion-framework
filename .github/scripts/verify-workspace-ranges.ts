@@ -1,7 +1,8 @@
 /**
- * Prevents public workspace packages from pinning internal runtime dependencies
- * with `workspace:*`, which resolves to exact versions on publish and causes
- * duplicate framework instances when consumers upgrade (especially on `next`).
+ * Prevents public workspace packages from declaring internal runtime dependencies
+ * with any `workspace:` specifier other than `workspace:^` (for example `workspace:*`,
+ * `workspace:~`, or `workspace:1.2.3`), which publish exact or overly tight version
+ * constraints and hinder deduplication when consumers upgrade.
  *
  * Usage: `node .github/scripts/verify-workspace-ranges.ts`
  *
@@ -21,15 +22,15 @@ const RUNTIME_DEPENDENCY_FIELDS = [
 /** Union of runtime manifest dependency field names inspected by this check. */
 export type RuntimeDependencyField = (typeof RUNTIME_DEPENDENCY_FIELDS)[number];
 
-/** Violation reported when a public package pins a runtime workspace dependency with `workspace:*`. */
+/** Violation reported when a public package uses a runtime `workspace:` specifier other than `workspace:^`. */
 export interface WorkspaceRangeProblem {
   /** Workspace-relative path to the offending `package.json`. */
   file: string;
   /** Package name from the manifest, falling back to its file path. */
   packageName: string;
-  /** Runtime dependency field containing the forbidden `workspace:*` pin. */
+  /** Runtime dependency field containing the disallowed `workspace:` specifier. */
   field: RuntimeDependencyField;
-  /** Dependency name pinned with `workspace:*`. */
+  /** Dependency name using a disallowed `workspace:` specifier. */
   dependency: string;
   /** Offending version specifier value. */
   specifier: string;
@@ -46,11 +47,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Finds all `workspace:*` runtime dependency violations across public packages
- * under `packages/**`.
+ * Finds all runtime `workspace:` dependency specifiers other than `workspace:^`
+ * across public packages under `packages/**`.
  *
  * @param repoRoot - Absolute path to the repository root
- * @returns List of detected `workspace:*` runtime dependency violations
+ * @returns List of detected runtime `workspace:` range violations
  */
 export function verifyWorkspaceRanges(repoRoot: string): WorkspaceRangeProblem[] {
   const problems: WorkspaceRangeProblem[] = [];
@@ -63,9 +64,9 @@ export function verifyWorkspaceRanges(repoRoot: string): WorkspaceRangeProblem[]
   for (const manifestPath of manifestPaths) {
     const manifest: unknown = JSON.parse(readFileSync(resolve(repoRoot, manifestPath), 'utf8'));
 
-    // Private packages are never published to npm, so exact workspace pins do not leak to consumers.
+    // Private packages are never published to npm, so workspace pins do not leak to consumers.
     if (!isRecord(manifest) || manifest.private === true) {
-      // Skip non-object or private manifests that cannot publish exact pins.
+      // Skip non-object or private manifests that cannot publish restricted workspace ranges.
       continue;
     }
 
@@ -79,10 +80,14 @@ export function verifyWorkspaceRanges(repoRoot: string): WorkspaceRangeProblem[]
         // Move to the next runtime dependency section.
         continue;
       }
-      // Flag any exact `workspace:*` specifier that would publish an exact version pin.
+      // Flag any runtime `workspace:` specifier other than `workspace:^`.
       for (const [dependency, specifier] of Object.entries(deps)) {
-        // Only exact `workspace:*` pins violate the caret-range policy.
-        if (specifier === 'workspace:*') {
+        // Reject `workspace:*`, `workspace:~`, `workspace:1.2.3`, etc. while leaving non-workspace ranges alone.
+        if (
+          typeof specifier === 'string' &&
+          specifier.startsWith('workspace:') &&
+          specifier !== 'workspace:^'
+        ) {
           problems.push({
             file: manifestPath,
             packageName,
@@ -106,11 +111,11 @@ if (isMain) {
 
   // Exit cleanly when all public packages comply with the workspace range policy.
   if (problems.length === 0) {
-    console.log('✓ public packages use workspace ranges (no runtime workspace:* pins)');
+    console.log('✓ public packages use workspace:^ for all runtime workspace dependencies');
     process.exit(0);
   }
 
-  console.error(`✗ ${problems.length} workspace:* runtime dependency problem(s) found:\n`);
+  console.error(`✗ ${problems.length} runtime workspace range problem(s) found:\n`);
 
   // Report each offending manifest path, dependency field, and package name.
   for (const problem of problems) {
@@ -120,7 +125,7 @@ if (isMain) {
   }
 
   console.error(
-    '\nReplace runtime workspace:* specifiers with workspace:^ so published packages emit caret ranges.',
+    '\nReplace runtime workspace: specifiers other than workspace:^ with workspace:^ so published packages emit caret ranges.',
   );
   process.exit(1);
 }

@@ -24,14 +24,23 @@ function createFixture(packages: Record<string, Record<string, unknown>>): strin
   return root;
 }
 
-test('passes when public packages use workspace:^ in runtime fields and allows workspace:* in devDependencies', () => {
+test('allows workspace:^ and non-workspace runtime ranges, plus any workspace: range in devDependencies', () => {
   const root = createFixture({
     foo: {
       name: '@equinor/foo',
-      dependencies: { '@equinor/bar': 'workspace:^' },
-      peerDependencies: { '@equinor/baz': 'workspace:^' },
+      dependencies: {
+        '@equinor/bar': 'workspace:^',
+        semver: '^7.7.4',
+        pinned: '1.2.3',
+        react: 'catalog:react',
+      },
+      peerDependencies: { '@equinor/baz': 'workspace:^', react: '^19.0.0' },
       optionalDependencies: { '@equinor/qux': 'workspace:^' },
-      devDependencies: { '@equinor/dev': 'workspace:*' },
+      devDependencies: {
+        '@equinor/dev-star': 'workspace:*',
+        '@equinor/dev-tilde': 'workspace:~',
+        '@equinor/dev-exact': 'workspace:1.2.3',
+      },
     },
   });
   try {
@@ -41,20 +50,29 @@ test('passes when public packages use workspace:^ in runtime fields and allows w
   }
 });
 
-test('flags workspace:* in dependencies, peerDependencies, and optionalDependencies of public packages', () => {
+test('flags non-workspace:^ runtime workspace: specifiers in public packages', () => {
   const root = createFixture({
     foo: {
       name: '@equinor/foo',
-      dependencies: { '@equinor/a': 'workspace:*', '@equinor/ok': 'workspace:^' },
-      peerDependencies: { '@equinor/b': 'workspace:*' },
-      optionalDependencies: { '@equinor/c': 'workspace:*' },
+      dependencies: {
+        '@equinor/star': 'workspace:*',
+        '@equinor/exact': 'workspace:1.2.3',
+        '@equinor/ok': 'workspace:^',
+      },
+      peerDependencies: { '@equinor/tilde': 'workspace:~' },
+      optionalDependencies: { '@equinor/caret-exact': 'workspace:^1.2.3' },
     },
   });
   try {
     const problems = verifyWorkspaceRanges(root);
     assert.deepEqual(
-      problems.map((p) => `${p.field}.${p.dependency}`),
-      ['dependencies.@equinor/a', 'peerDependencies.@equinor/b', 'optionalDependencies.@equinor/c'],
+      problems.map((p) => `${p.field}.${p.dependency}=${p.specifier}`),
+      [
+        'dependencies.@equinor/star=workspace:*',
+        'dependencies.@equinor/exact=workspace:1.2.3',
+        'peerDependencies.@equinor/tilde=workspace:~',
+        'optionalDependencies.@equinor/caret-exact=workspace:^1.2.3',
+      ],
     );
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -66,7 +84,11 @@ test('ignores private packages', () => {
     internal: {
       name: 'internal-tool',
       private: true,
-      dependencies: { '@equinor/a': 'workspace:*' },
+      dependencies: {
+        '@equinor/a': 'workspace:*',
+        '@equinor/b': 'workspace:~',
+        '@equinor/c': 'workspace:1.2.3',
+      },
     },
   });
   try {
@@ -76,6 +98,6 @@ test('ignores private packages', () => {
   }
 });
 
-test('current repository has zero runtime workspace:* pins in public packages', () => {
+test('current repository uses workspace:^ for all runtime workspace: dependencies in public packages', () => {
   assert.deepEqual(verifyWorkspaceRanges(repoRoot), []);
 });
