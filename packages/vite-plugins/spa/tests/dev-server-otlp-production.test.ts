@@ -44,7 +44,7 @@ describe('production bootstrap', () => {
       expect(code.includes('enableDevServerTracing'), 'browser tracing setup is absent').toBe(
         false,
       );
-      expect(code.includes('WebTracerProvider'), 'browser tracer SDK is absent').toBe(false);
+      expect(code.includes('BatchSpanProcessor'), 'browser tracer SDK is absent').toBe(false);
       expect(code.includes('/@fusion-telemetry/v1/logs'), 'dev-server route is absent').toBe(false);
     },
   );
