@@ -1,5 +1,5 @@
 ---
-"@equinor/fusion-framework-module-ai": minor
+"@equinor/fusion-framework-module-ai": major
 ---
 
 Change the default chat model of `useModel()` from `gpt-5.1-chat` to `gpt-6-luna`, and add a `reasoningEffort` option to `useModel()`.
