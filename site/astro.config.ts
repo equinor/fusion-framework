@@ -10,9 +10,17 @@ export default defineConfig({
   markdown: {
     shikiConfig: {
       themes: {
-        light: 'github-light',
-        dark: 'github-dark',
+        light: 'github-light-high-contrast',
+        dark: 'github-dark-high-contrast',
       },
+      transformers: [
+        {
+          // Match JSX tags to the example's violet identifiers in both high-contrast themes.
+          preprocess(_code, options) {
+            options.colorReplacements = { '#024c1a': '#622cbc', '#72f088': '#dbb7ff' };
+          },
+        },
+      ],
     },
   },
   vite: {

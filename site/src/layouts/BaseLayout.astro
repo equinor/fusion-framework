@@ -43,6 +43,7 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
       <div class="header-inner">
         <div class="header-left">
@@ -62,9 +63,9 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
               </svg>
             </fwc-icon-button>
           )}
-          <a class="site-brand" href={siteBase}>
-            <img src={withBase('/fusion.svg')} alt="Fusion Framework" />
-            <span class="site-brand-name">Fusion Framework</span>
+          <a class="site-brand" href={siteBase} aria-label="Fusion Framework">
+            <img src={withBase('/fusion.svg')} alt="" />
+            <span class="site-brand-name">Fusion<span> Framework</span></span>
           </a>
         </div>
 
@@ -76,6 +77,7 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
               <a
                 href={withBase(item.link)}
                 class:list={['nav-link', { 'is-active': active }]}
+                aria-current={active ? 'location' : undefined}
               >
                 {item.text}
               </a>
@@ -84,12 +86,14 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
         </nav>
 
         <div class="header-actions">
-          <fwc-icon-button id="search-trigger" color="neutral" size="small" label="Search docs (⌘K)" title="Search docs (⌘K)">
+          <fwc-button id="search-trigger" variant="ghost" size="sm" title="Search documentation (Ctrl K or ⌘ K)">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8" />
               <path d="m21 21-4.3-4.3" />
             </svg>
-          </fwc-icon-button>
+            <span class="search-label">Search docs</span>
+            <kbd class="search-hint" aria-hidden="true">/</kbd>
+          </fwc-button>
 
           <fwc-icon-button
             href="https://docs.fusion.equinor.com/"
@@ -137,14 +141,19 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <span>Built by Equinor · Fusion Framework</span>
+        <div>
+          <a class="site-brand" href={siteBase}>
+            <img src={withBase('/fusion.svg')} alt="" />
+            Fusion Framework
+          </a>
+          <p>Developer documentation by Equinor</p>
+        </div>
         <div class="footer-links">
           {ecosystemLinks.map((item) => (
             <a href={item.href} target="_blank" rel="noopener noreferrer">
               {item.text} ↗
             </a>
           ))}
-          <span class="footer-sep" aria-hidden="true">·</span>
           <a href="https://github.com/equinor/fusion-framework" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           <a href={withBase('/contributing/')}>Contributing</a>
           <a href={`${siteBase}${THIRD_PARTY_NOTICES_FILE}`}>Third-party licenses</a>
@@ -167,15 +176,35 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
         const menuBtn = document.getElementById('mobile-menu-btn');
         const sidebar = document.getElementById('docs-sidebar');
         const scrim = document.getElementById('sidebar-scrim');
+        const mobile = window.matchMedia('(max-width: 899px)');
         const setDrawer = (open) => {
-          sidebar?.classList.toggle('is-open', open);
+          if (!sidebar) return;
+          sidebar.classList.toggle('is-open', open);
           if (scrim) scrim.hidden = !open;
           menuBtn?.setAttribute('aria-expanded', String(open));
+          document.querySelector('main').inert = open;
+          document.querySelector('footer').inert = open;
+          if (open) {
+            (sidebar.querySelector('a.is-active') ?? sidebar.querySelector('summary, a'))?.focus();
+          } else {
+            menuBtn?.shadowRoot?.querySelector('button')?.focus();
+          }
         };
         menuBtn?.addEventListener('click', () => {
           setDrawer(!sidebar?.classList.contains('is-open'));
         });
         scrim?.addEventListener('click', () => setDrawer(false));
+        mobile.addEventListener('change', () => {
+          if (sidebar?.classList.contains('is-open')) setDrawer(false);
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && sidebar?.classList.contains('is-open') && !document.querySelector('dialog[open]')) {
+            setDrawer(false);
+          }
+        });
+        document.querySelector('.mobile-toc')?.addEventListener('click', (event) => {
+          if (event.target.closest('a')) event.currentTarget.open = false;
+        });
 
         // Synchronized code-tabs switching.
         const activateTab = (container, index) => {
@@ -210,6 +239,28 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
           }
         });
 
+        // Announce clipboard failures without replacing the control that holds keyboard focus.
+        const bindCopy = (button, label, getText) => {
+          const original = label.textContent;
+          let timer;
+          label.setAttribute('aria-live', 'polite');
+          button.addEventListener('click', async () => {
+            window.clearTimeout(timer);
+            try {
+              await navigator.clipboard.writeText(getText());
+              label.textContent = 'Copied';
+            } catch {
+              label.textContent = 'Copy failed';
+            }
+            timer = window.setTimeout(() => { label.textContent = original; }, 2000);
+          });
+        };
+        document.querySelectorAll('[data-copy-value]').forEach((button) => {
+          bindCopy(button, button.querySelector('span') ?? button, () => button.dataset.copyValue);
+        });
+        const copyLink = document.querySelector('[data-copy-link]');
+        if (copyLink) bindCopy(copyLink, copyLink.querySelector('span'), () => location.href);
+
         // Inject unified code block header (language badge + copy button).
         document.querySelectorAll('.prose pre').forEach((pre) => {
           if (pre.classList.contains('mermaid') || pre.parentElement?.classList.contains('code-block-wrap')) {
@@ -225,26 +276,13 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
 
           const langBadge = document.createElement('span');
           langBadge.className = 'code-lang';
-          langBadge.textContent = lang;
+          langBadge.textContent = ({ sh: 'Shell', bash: 'Bash', ts: 'TypeScript', tsx: 'TSX', js: 'JavaScript' })[lang] ?? lang;
 
-          const copyBtn = document.createElement('button');
-          copyBtn.type = 'button';
-          copyBtn.className = 'copy-code-btn';
-          copyBtn.textContent = 'Copy';
-          copyBtn.addEventListener('click', async () => {
-            const code = pre.querySelector('code')?.innerText ?? pre.innerText;
-            try {
-              await navigator.clipboard.writeText(code);
-              copyBtn.textContent = 'Copied';
-              copyBtn.classList.add('is-copied');
-              window.setTimeout(() => {
-                copyBtn.textContent = 'Copy';
-                copyBtn.classList.remove('is-copied');
-              }, 1600);
-            } catch {
-              copyBtn.textContent = 'Failed';
-            }
-          });
+          const copyBtn = document.createElement('fwc-button');
+          copyBtn.setAttribute('variant', 'ghost');
+          copyBtn.setAttribute('size', 'sm');
+          copyBtn.textContent = 'Copy code';
+          bindCopy(copyBtn, copyBtn, () => pre.querySelector('code')?.textContent ?? pre.textContent);
 
           bar.appendChild(langBadge);
           bar.appendChild(copyBtn);
@@ -261,20 +299,30 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
           anchor.href = `#${id}`;
           anchor.setAttribute('aria-label', `Link to ${heading.textContent ?? 'section'}`);
           anchor.textContent = '#';
-          anchor.addEventListener('click', (event) => {
-            event.preventDefault();
-            const url = `${window.location.origin}${window.location.pathname}#${id}`;
-            window.history.replaceState(null, '', `#${id}`);
-            navigator.clipboard?.writeText(url).catch(() => {});
-            anchor.classList.add('is-copied');
-            window.setTimeout(() => anchor.classList.remove('is-copied'), 1200);
+          anchor.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(anchor.href);
+              anchor.classList.add('is-copied');
+              window.setTimeout(() => anchor.classList.remove('is-copied'), 1200);
+            } catch {
+              // Native anchor navigation still puts the shareable URL in the address bar.
+              anchor.title = 'Copy the link from the address bar';
+            }
           });
           heading.appendChild(anchor);
         });
 
         // Auto-scroll active sidebar link into view.
         const activeSidebarLink = document.querySelector('#docs-sidebar a.is-active');
-        activeSidebarLink?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        if (!mobile.matches) activeSidebarLink?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+
+        // Let wide reference tables scroll independently without shrinking their columns.
+        document.querySelectorAll('.prose table').forEach((table) => {
+          const viewport = document.createElement('div');
+          viewport.className = 'table-scroll';
+          table.before(viewport);
+          viewport.append(table);
+        });
 
         // Scroll-spy for TOC with deterministic last-passed-heading tracking + progress counter.
         const tocLinks = [...document.querySelectorAll('.toc-link')];
@@ -298,7 +346,13 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
               }
             }
             if (!active) return;
-            tocLinks.forEach((link) => link.classList.toggle('is-active', link === active.link));
+            if (!active.link.classList.contains('is-active')) {
+              tocLinks.forEach((link) => {
+                link.classList.toggle('is-active', link === active.link);
+                if (link === active.link) link.setAttribute('aria-current', 'location');
+                else link.removeAttribute('aria-current');
+              });
+            }
             if (tocProgress) {
               tocProgress.textContent = `${String(active.index + 1).padStart(2, '0')}/${String(targets.length).padStart(2, '0')}`;
             }
@@ -311,7 +365,7 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
         // Keyboard-first docs navigation ([ = prev, ] = next).
         document.addEventListener('keydown', (event) => {
           const tag = event.target instanceof Element ? event.target.tagName : '';
-          if (tag === 'INPUT' || tag === 'TEXTAREA' || event.metaKey || event.ctrlKey || event.altKey) {
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || event.metaKey || event.ctrlKey || event.altKey || document.querySelector('dialog[open], .docs-sidebar.is-open')) {
             return;
           }
           if (event.key === '[') {
@@ -337,56 +391,47 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
       const mermaidNodes = [...document.querySelectorAll<HTMLElement>('pre.mermaid')];
       if (mermaidNodes.length > 0) {
         const sources = mermaidNodes.map((node) => node.textContent ?? '');
+        const updateDiagrams: Array<() => void> = [];
 
         const renderMermaid = async () => {
           const { default: mermaid } = await import('mermaid');
-          const isDark = document.documentElement.dataset.theme === 'dark';
+          const palette = getComputedStyle(document.documentElement);
+          const ink = palette.getPropertyValue('--text').trim();
+          const line = palette.getPropertyValue('--text-muted').trim();
+          const paper = palette.getPropertyValue('--bg-subtle').trim();
+          const surface = palette.getPropertyValue('--bg-code').trim();
           mermaid.initialize({
             startOnLoad: false,
             theme: 'base',
             fontFamily: "'Equinor', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            flowchart: { curve: 'basis', padding: 14, htmlLabels: true },
-            themeVariables: isDark
-              ? {
-                  background: '#0a1015',
-                  primaryColor: '#0e1b22',
-                  primaryTextColor: '#eef3f5',
-                  primaryBorderColor: '#7ad3dc',
-                  lineColor: '#6f8b99',
-                  secondaryColor: '#0c151b',
-                  tertiaryColor: '#0a1116',
-                  clusterBkg: '#0b1218',
-                  clusterBorder: 'rgba(168, 194, 214, 0.24)',
-                  edgeLabelBackground: '#070b0d',
-                  actorBkg: '#0e1b22',
-                  actorBorder: '#7ad3dc',
-                  actorTextColor: '#eef3f5',
-                  signalColor: '#7ad3dc',
-                  signalTextColor: '#eef3f5',
-                  noteBkgColor: '#12222b',
-                  noteBorderColor: '#7ad3dc',
-                  noteTextColor: '#eef3f5',
-                }
-              : {
-                  background: '#ffffff',
-                  primaryColor: '#f2f8f8',
-                  primaryTextColor: '#111820',
-                  primaryBorderColor: '#007079',
-                  lineColor: '#5c727d',
-                  secondaryColor: '#f4f6f6',
-                  tertiaryColor: '#ffffff',
-                  clusterBkg: '#f8fafa',
-                  clusterBorder: '#c5d2d8',
-                  edgeLabelBackground: '#ffffff',
-                  actorBkg: '#f2f8f8',
-                  actorBorder: '#007079',
-                  actorTextColor: '#111820',
-                  signalColor: '#007079',
-                  signalTextColor: '#111820',
-                  noteBkgColor: '#eef6f6',
-                  noteBorderColor: '#007079',
-                  noteTextColor: '#111820',
-                },
+            flowchart: {
+              curve: 'basis',
+              htmlLabels: true,
+              useMaxWidth: false,
+              wrappingWidth: 210,
+              diagramPadding: 14,
+              rankSpacing: 52,
+            },
+            themeVariables: {
+              background: paper,
+              primaryColor: surface,
+              primaryTextColor: ink,
+              primaryBorderColor: line,
+              lineColor: line,
+              secondaryColor: paper,
+              tertiaryColor: surface,
+              clusterBkg: paper,
+              clusterBorder: line,
+              edgeLabelBackground: paper,
+              actorBkg: surface,
+              actorBorder: line,
+              actorTextColor: ink,
+              signalColor: line,
+              signalTextColor: ink,
+              noteBkgColor: surface,
+              noteBorderColor: line,
+              noteTextColor: ink,
+            },
           });
 
           for (let i = 0; i < mermaidNodes.length; i++) {
@@ -395,9 +440,59 @@ const pageTitle = title ? `${title} · Fusion Framework` : 'Fusion Framework';
             node.textContent = sources[i];
           }
           await mermaid.run({ nodes: mermaidNodes });
+          // Reveal any scroll controls before positioning a deep-linked heading.
+          for (const update of updateDiagrams) update();
         };
 
-        renderMermaid();
+        // Keep wide diagrams at their readable size and expose overflow even with hidden scrollbars.
+        for (const node of mermaidNodes) {
+          const figure = document.createElement('figure');
+          figure.className = 'diagram';
+          const tools = document.createElement('figcaption');
+          tools.textContent = 'Scroll to explore';
+          const actions = document.createElement('div');
+          for (const direction of [-1, 1]) {
+            const button = document.createElement('fwc-icon-button');
+            button.setAttribute('size', 'small');
+            button.setAttribute('label', direction < 0 ? 'Scroll diagram left' : 'Scroll diagram right');
+            button.textContent = direction < 0 ? '←' : '→';
+            button.addEventListener('click', () => node.scrollBy({ left: direction * Math.round(node.clientWidth * 0.75) }));
+            actions.append(button);
+          }
+          tools.append(actions);
+          node.before(figure);
+          figure.append(tools, node);
+          const update = () => {
+            tools.hidden = node.scrollWidth <= node.clientWidth;
+            node.tabIndex = tools.hidden ? -1 : 0;
+            const atEnd = node.scrollLeft + node.clientWidth >= node.scrollWidth - 1;
+            actions.firstElementChild?.toggleAttribute('disabled', node.scrollLeft <= 0);
+            actions.lastElementChild?.toggleAttribute('disabled', atEnd);
+            node.classList.toggle('more-left', node.scrollLeft > 0);
+            node.classList.toggle('more-right', !atEnd);
+          };
+          node.addEventListener('scroll', update, { passive: true });
+          new ResizeObserver(update).observe(node);
+          updateDiagrams.push(update);
+        }
+        // Diagrams above a deep link change height after the browser's initial fragment jump.
+        // Keep scroll restoration and any user-initiated navigation in control.
+        const fragment = location.hash;
+        const navigation = performance.getEntriesByType('navigation')[0];
+        const diagramsReady = renderMermaid();
+        if (fragment && navigation instanceof PerformanceNavigationTiming && navigation.type === 'navigate') {
+          const pending = new AbortController();
+          for (const action of ['pointerdown', 'wheel', 'touchstart', 'keydown']) {
+            window.addEventListener(action, () => pending.abort(), { once: true, signal: pending.signal });
+          }
+          Promise.all([diagramsReady, document.fonts.ready])
+            .then(() => {
+              if (!pending.signal.aborted && location.hash === fragment) {
+                document.querySelector('.prose :target')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+              }
+            })
+            .finally(() => pending.abort());
+        }
         document.getElementById('theme-toggle')?.addEventListener('click', () => {
           window.setTimeout(renderMermaid, 0);
         });

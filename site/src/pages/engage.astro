@@ -1,10 +1,14 @@
 ---
+import FrameworkPlate from '../components/FrameworkPlate.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadReleaseHighlights } from '../lib/load-release-highlights';
 import { siteBase, withBase } from '../lib/site-base';
 import { THIRD_PARTY_NOTICES_FILE } from '../lib/third-party-notices-plugin';
 
-const RELEASES_DISCUSSIONS_URL =
+const releaseArchive =
   'https://github.com/equinor/fusion-framework/discussions/categories/releases';
+const releases = await loadReleaseHighlights(releaseArchive);
+const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 
 const communityChannels = [
   {
@@ -24,7 +28,7 @@ const communityChannels = [
     href: 'https://github.com/equinor/fusion/issues',
   },
   {
-    tag: 'CODEBASE · 58 PACKAGES',
+    tag: 'SOURCE CODE',
     title: 'Framework Repository',
     description:
       'Explore the TypeScript monorepo, inspect package internals, and read release notes in equinor/fusion-framework.',
@@ -86,29 +90,55 @@ const governanceLinks = [
   description="Contribute to Fusion Framework, join community discussions, report issues, and follow release notes."
   currentRoute="/engage/"
 >
-  <main class="landing">
+  <main class="landing" id="main-content">
     <section class="hub-hero engage-hero">
+      <div class="band-inner illustrated illustrated-compact">
+        <div>
+          <div class="section-kicker">Engage</div>
+          <h1 class="hub-title">Releases &amp; community</h1>
+          <p class="hub-lede">
+            Check what changed before you upgrade, ask a question or contribute a fix.
+          </p>
+          <div class="hero-actions engage-hero-actions">
+            <fwc-link-button
+              variant="contained"
+              color="primary"
+              href="https://github.com/equinor/fusion/discussions"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Join Discussions
+            </fwc-link-button>
+            <a class="hero-text-link" href={withBase('/contributing/')}>
+              <span>Read Contributing Guide</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+        <FrameworkPlate variant="releases" />
+      </div>
+    </section>
+
+    <section class="engage-band release-feature" aria-labelledby="engage-releases-title">
       <div class="band-inner">
-        <div class="section-kicker">§ ENGAGE</div>
-        <h1 class="hub-title">Built in the open, together.</h1>
-        <p class="hub-lede">
-          Fusion Framework is maintained by Equinor and its developer community. Ask questions in
-          Discussions, report issues, follow release notes, or ship a pull request.
-        </p>
-        <div class="hero-actions engage-hero-actions">
-          <fwc-link-button
-            variant="contained"
-            color="primary"
-            href="https://github.com/equinor/fusion/discussions"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Join Discussions
-          </fwc-link-button>
-          <a class="hero-text-link" href={withBase('/contributing/')}>
-            <span>Read Contributing Guide</span>
-            <span class="arrow" aria-hidden="true">→</span>
+        <div class="hub-section-header hub-section-header--split">
+          <h2 id="engage-releases-title" class="section-heading">Latest release notes</h2>
+          <a class="discover-aside-cta" href={releaseArchive}>
+            All release discussions <span aria-hidden="true">↗</span>
           </a>
+        </div>
+        <div class="release-pair">
+          {releases.length === 0 && (
+            <p>Release highlights were unavailable when this site was built. Open the archive for the latest announcements.</p>
+          )}
+          {releases.map(({ title, published, url, channel, summary }) => (
+            <article class="release-note">
+              <time datetime={published.toISOString()}>{dateFormat.format(published)}</time>
+              {channel && <fwc-badge tone="neutral" size="sm">{channel}</fwc-badge>}
+              <h3><a href={url}>{title} <span aria-hidden="true">↗</span></a></h3>
+              <p>{summary}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -169,40 +199,6 @@ const governanceLinks = [
             </li>
           ))}
         </ol>
-      </div>
-    </section>
-
-    <section class="engage-band" aria-labelledby="engage-releases-title">
-      <div class="band-inner engage-split">
-        <div class="engage-split-aside">
-          <div class="section-kicker">RELEASE NOTES</div>
-          <h2 id="engage-releases-title" class="section-heading">Latest framework releases.</h2>
-          <p class="engage-aside-copy">
-            Curated release announcements, highlights, and migration notes are published directly
-            in GitHub Discussions.
-          </p>
-        </div>
-
-        <div class="engage-channel-list">
-          <a
-            class="engage-channel-row"
-            href={RELEASES_DISCUSSIONS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <div class="engage-channel-body">
-              <span class="engage-channel-tag">RELEASES · GITHUB DISCUSSIONS</span>
-              <h3 class="engage-channel-title">Browse Fusion Framework release notes</h3>
-              <p class="engage-channel-desc">
-                Read curated release announcements, highlights, and migration notes in the Releases
-                discussion category.
-              </p>
-            </div>
-            <span class="engage-channel-action">
-              All release discussions <span class="row-arrow" aria-hidden="true">↗</span>
-            </span>
-          </a>
-        </div>
       </div>
     </section>
 

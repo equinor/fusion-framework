@@ -11,49 +11,57 @@ tag:
 
 # Get started with a Fusion app
 
-A Fusion app is a React micro-frontend mounted by a portal or local development host.
-`@equinor/fusion-framework-react-app` provides the app render contract and app-scoped module
-hooks; the host supplies shared framework services.
+Create a React app from the [basic template](https://github.com/equinor/fusion-app-template/tree/main/apps/basic)
+and run it in the local Fusion development portal. You don't need an existing React project.
 
-```mermaid
-flowchart LR
-  Scaffold["CLI scaffolds app"] --> Configure["config.ts registers app modules"]
-  Configure --> Render["renderApp creates render entry"]
-  Render --> Host["Portal or dev portal mounts app"]
-  Host --> Hooks["React components consume app modules"]
-```
+Already have a project? [Choose the package for your app or portal](../../../build/#existing-project)
+instead of creating a new one.
 
 ## Prerequisites
 
-- Node.js supported by the selected Fusion Framework CLI release.
-- [pnpm](https://pnpm.io/) enabled through Corepack or installed for your environment.
-- A React 18 or React 19 application workspace.
+Use Node.js 24, [pnpm](https://pnpm.io/) and Git. Start in the parent directory of your new app.
 
 ## Scaffold and run
 
-Install the CLI in the workspace where you create the app, scaffold the React template, and
-start the generated dev server:
+Run the [Fusion CLI](/cli/) without installing it globally. Choose HTTPS or SSH
+to download the template. Skip the dependency install prompt for now.
 
 ```sh
-pnpm add -D @equinor/fusion-framework-cli
-pnpm fusion-framework-cli app create my-app --template react-app
+pnpm dlx --package @equinor/fusion-framework-cli \
+  ffc create app my-app --template basic
+```
+
+Start the development server in the new project:
+
+```sh
 cd my-app
 pnpm install
 pnpm dev
 ```
 
-The local development server hosts the app in the Fusion development portal. To start from
-an existing app, install the app integration with `pnpm add
-@equinor/fusion-framework-react-app` and follow the same render/configuration contract.
+Open the local URL printed in the terminal and sign in if prompted. Change the
+**Welcome to App Template** heading in `src/pages/HomePage.tsx` and save.
+The portal should show the new heading without a rebuild.
 
 > [!TIP]
-> **For newcomers:** The portal is the host. Your app exports a render function and a
-> configuration callback; start with the CLI scaffold rather than assembling the host
-> runtime yourself.
+> **For newcomers:** If the portal opens but the app doesn't load, check the
+> [dev server troubleshooting guide](/cli/docs/dev-server/troubleshooting/).
+> To compare a minimal implementation, open the [basic React cookbook](/cookbooks/react-app-basic/).
 
 ## Understand the app entry point
 
-The minimal structure has three responsibilities:
+The portal supplies shared services. `@equinor/fusion-framework-react-app` connects
+your React components to the modules configured for this app.
+
+```mermaid
+flowchart LR
+  Configure["config.ts registers modules"] --> Render["renderApp creates the entry point"]
+  Render --> Host["Portal mounts the app"]
+  Host --> Hooks["Components use module hooks"]
+```
+
+The starter uses `src/index.tsx`. In the smaller cookbook below, the entry point is
+`src/index.ts`. The responsibilities are the same:
 
 1. `src/index.ts` exports the render function created by `renderApp`.
 2. `src/config.ts` registers and configures app-level modules.

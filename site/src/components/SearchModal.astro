@@ -2,10 +2,10 @@
 import { withBase } from '../lib/site-base';
 
 const searchIndexUrl = withBase('/search-index.json');
+const packagesUrl = withBase('/build/#packages');
 ---
 
-<div id="search-backdrop" class="search-backdrop" hidden>
-  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search documentation">
+<dialog id="search-dialog" class="search-dialog" aria-label="Search documentation">
     <div class="search-input-wrap">
       <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="8" />
@@ -15,47 +15,50 @@ const searchIndexUrl = withBase('/search-index.json');
         id="search-input"
         class="search-input"
         type="search"
-        placeholder="Search modules, guides, CLI, cookbooks…"
+        aria-label="Search documentation"
+        placeholder="Search packages, APIs, guides…"
         autocomplete="off"
+        autofocus
       />
-      <kbd class="search-esc">ESC</kbd>
+      <fwc-icon-button id="close-search" size="small" color="neutral" label="Close search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+      </fwc-icon-button>
     </div>
-    <div id="search-filters" class="search-filters" role="tablist" aria-label="Filter by section">
-      <button type="button" class="search-chip is-active" data-section="all" role="tab" aria-selected="true">All</button>
-      <button type="button" class="search-chip" data-section="guide" role="tab" aria-selected="false">Guide</button>
-      <button type="button" class="search-chip" data-section="modules" role="tab" aria-selected="false">Modules</button>
-      <button type="button" class="search-chip" data-section="cookbooks" role="tab" aria-selected="false">Cookbooks</button>
-      <button type="button" class="search-chip" data-section="cli" role="tab" aria-selected="false">CLI</button>
+    <div class="search-filters">
+      <fwc-segmented-control id="search-filters" label="Filter by section" size="sm" value="all">
+        <fwc-segmented-control-item value="all">All</fwc-segmented-control-item>
+        <fwc-segmented-control-item value="packages">Packages</fwc-segmented-control-item>
+        <fwc-segmented-control-item value="guide">Guides</fwc-segmented-control-item>
+        <fwc-segmented-control-item value="modules">Modules</fwc-segmented-control-item>
+        <fwc-segmented-control-item value="cookbooks">Cookbooks</fwc-segmented-control-item>
+        <fwc-segmented-control-item value="cli">CLI</fwc-segmented-control-item>
+      </fwc-segmented-control>
     </div>
-    <ul id="search-results" class="search-results" role="listbox"></ul>
+    <span class="sr-only" id="search-status" role="status"></span>
+    <ul id="search-results" class="search-results" aria-label="Results"></ul>
     <div class="search-footer">
       <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
       <span><kbd>↵</kbd> open</span>
-      <span><kbd>/</kbd> or <kbd>⌘K</kbd> search</span>
+      <span><kbd>Esc</kbd> close</span>
     </div>
-  </div>
-</div>
+</dialog>
 
-<script is:inline define:vars={{ searchIndexUrl }}>
+<script is:inline define:vars={{ searchIndexUrl, packagesUrl }}>
   (() => {
-    const backdrop = document.getElementById('search-backdrop');
+    const dialog = document.getElementById('search-dialog');
     const input = document.getElementById('search-input');
     const results = document.getElementById('search-results');
     const trigger = document.getElementById('search-trigger');
     const filters = document.getElementById('search-filters');
-    if (!backdrop || !input || !results) return;
+    const status = document.getElementById('search-status');
+    if (!dialog || !input || !results) return;
 
     let docs = null;
     let activeIndex = 0;
     let activeSection = 'all';
     let currentMatches = [];
 
-    const loadIndex = async () => {
-      if (docs) return docs;
-      const res = await fetch(searchIndexUrl);
-      docs = await res.json();
-      return docs;
-    };
+    const suggested = ['/guide/app/getting-started/', '/cookbooks/', '/modules/', '/cli/', '/guide/testing/'];
 
     const escapeHtml = (str) =>
       str
@@ -72,13 +75,11 @@ const searchIndexUrl = withBase('/search-index.json');
     };
 
     const highlight = (text, terms) => {
-      let html = escapeHtml(text);
-      for (const term of terms) {
-        if (term.length < 2) continue;
-        const safe = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        html = html.replace(new RegExp(`(${safe})`, 'gi'), '<mark>$1</mark>');
-      }
-      return html;
+      const pattern = terms.filter((term) => term.length >= 2)
+        .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+      if (!pattern) return escapeHtml(text);
+      return text.split(new RegExp(`(${pattern})`, 'gi'))
+        .map((part, i) => i % 2 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)).join('');
     };
 
     const makeSnippet = (text, terms) => {
@@ -102,7 +103,10 @@ const searchIndexUrl = withBase('/search-index.json');
       items.forEach((el, idx) => {
         const selected = idx === activeIndex;
         el.classList.toggle('is-selected', selected);
-        if (selected) el.scrollIntoView({ block: 'nearest' });
+        if (selected) {
+          el.scrollIntoView({ block: 'nearest' });
+          status.textContent = `${idx + 1} of ${items.length}: ${currentMatches[idx].title}`;
+        }
       });
     };
 
@@ -111,75 +115,100 @@ const searchIndexUrl = withBase('/search-index.json');
       const scoped =
         activeSection === 'all'
           ? docs
-          : docs.filter((doc) => sectionKey(doc.route) === activeSection);
+          : docs.filter((doc) => activeSection === 'packages' ? doc.packageName : sectionKey(doc.route) === activeSection);
       const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
       currentMatches = (
         terms.length === 0
-          ? scoped.slice(0, 10)
+          ? activeSection === 'all'
+            ? suggested.map((route) => docs.find((doc) => doc.route === route)).filter(Boolean)
+            : scoped.slice(0, 10)
           : scoped
               .map((doc) => {
                 const hayTitle = doc.title.toLowerCase();
                 const hayRoute = doc.route.toLowerCase();
                 const hayText = doc.text.toLowerCase();
+                const pkg = doc.packageName?.toLowerCase() ?? '';
+                const symbols = doc.symbols.toLowerCase();
                 let score = 0;
                 for (const term of terms) {
-                  if (hayTitle.includes(term)) score += 10;
+                  if (pkg === term || hayTitle === term) score += 30;
+                  else if (hayRoute.endsWith(`/${term}/`)) score += 15;
+                  else if (hayTitle.includes(term)) score += 10;
+                  else if (pkg.includes(term)) score += 8;
                   else if (hayRoute.includes(term)) score += 5;
+                  else if (symbols.includes(term)) score += hayText.includes(term) ? 6 : 3;
                   else if (hayText.includes(term)) score += 1;
                   else return null;
                 }
                 return { doc, score };
               })
               .filter(Boolean)
-              .sort((a, b) => b.score - a.score)
+              .sort((a, b) => b.score - a.score || Number(!!b.doc.packageName) - Number(!!a.doc.packageName))
               .slice(0, 14)
               .map((entry) => entry.doc)
       );
 
       activeIndex = 0;
+      results.scrollTop = 0;
 
       if (currentMatches.length === 0) {
+        status.textContent = 'No matches';
         results.innerHTML =
-          '<li class="search-empty">No matching documentation found.</li>';
+          '<li class="search-empty">No matches. Try a shorter name or search all sections.</li>';
         return;
       }
 
+      status.textContent = `${currentMatches.length} results shown. First: ${currentMatches[0].title}`;
       results.innerHTML = currentMatches
         .map((doc, idx) => {
-          const snippet = makeSnippet(doc.text, terms);
-          return `<li role="option"><a class="search-result-link${idx === 0 ? ' is-selected' : ''}" href="${escapeHtml(doc.url)}" data-idx="${idx}"><div class="search-result-row"><span class="search-result-title">${highlight(doc.title, terms)}</span><span class="search-result-badge">${escapeHtml(sectionLabel(doc.route))}</span></div>${snippet ? `<span class="search-result-snippet">${highlight(snippet, terms)}</span>` : ''}<span class="search-result-meta">${escapeHtml(doc.route)}</span></a></li>`;
+          const api = doc.symbols.split(' ').find((name) => terms.includes(name.toLowerCase()));
+          const excerpt = doc.text.startsWith(doc.title) ? doc.text.slice(doc.title.length).trim() : doc.text;
+          const snippet = makeSnippet(excerpt, terms);
+          const meta = [api, doc.packageName || doc.route].filter(Boolean).join(' · ');
+          return `<li>
+            <a class="search-result-link${idx === 0 ? ' is-selected' : ''}" href="${escapeHtml(doc.url)}" data-idx="${idx}">
+              <div class="search-result-row">
+                <span class="search-result-title">${highlight(doc.title, terms)}</span>
+                <span class="search-result-badge">${escapeHtml(sectionLabel(doc.route))}</span>
+              </div>
+              <span class="search-result-snippet">${highlight(snippet, terms)}</span>
+              <span class="search-result-meta">${highlight(meta, terms)}</span>
+            </a>
+          </li>`;
         })
         .join('');
     };
 
     const openSearch = async () => {
-      backdrop.hidden = false;
+      dialog.showModal();
       input.focus();
       input.select();
-      await loadIndex();
+      if (!docs) {
+        results.innerHTML = '<li class="search-empty">Loading documentation…</li>';
+        try {
+          const res = await fetch(searchIndexUrl);
+          if (!res.ok) throw new Error(`Search index: HTTP ${res.status}`);
+          docs = await res.json();
+        } catch (error) {
+          console.error('Could not load documentation search', error);
+          results.innerHTML = '<li class="search-empty">Search is unavailable. Reopen to retry or <a href="'
+            + escapeHtml(packagesUrl) + '">browse packages</a>.</li>';
+          status.textContent = 'Search unavailable';
+          return;
+        }
+      }
       renderResults(input.value);
     };
 
-    const closeSearch = () => {
-      backdrop.hidden = true;
-    };
-
-    filters?.addEventListener('click', (event) => {
-      const chip = event.target instanceof Element ? event.target.closest('.search-chip') : null;
-      if (!chip) return;
-      activeSection = chip.getAttribute('data-section') ?? 'all';
-      filters.querySelectorAll('.search-chip').forEach((btn) => {
-        const active = btn === chip;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-selected', String(active));
-      });
+    filters?.addEventListener('change', (event) => {
+      activeSection = event.detail.value;
       renderResults(input.value);
-      input.focus();
     });
 
     trigger?.addEventListener('click', openSearch);
-    backdrop.addEventListener('click', (event) => {
-      if (event.target === backdrop) closeSearch();
+    document.getElementById('close-search')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
     });
     results.addEventListener('mousemove', (event) => {
       const link = event.target instanceof Element ? event.target.closest('.search-result-link') : null;
@@ -192,6 +221,12 @@ const searchIndexUrl = withBase('/search-index.json');
     });
     input.addEventListener('input', () => renderResults(input.value));
     input.addEventListener('keydown', (event) => {
+      // Search inputs otherwise consume the first Escape to clear their value.
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dialog.close();
+        return;
+      }
       if (currentMatches.length === 0) return;
       if (event.key === 'ArrowDown') {
         event.preventDefault();
@@ -210,17 +245,15 @@ const searchIndexUrl = withBase('/search-index.json');
     document.addEventListener('keydown', (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        if (backdrop.hidden) openSearch();
-        else closeSearch();
+        if (dialog.open) dialog.close();
+        else openSearch();
       } else if (
         event.key === '/' &&
-        backdrop.hidden &&
+        !dialog.open &&
         !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
       ) {
         event.preventDefault();
         openSearch();
-      } else if (event.key === 'Escape' && !backdrop.hidden) {
-        closeSearch();
       }
     });
   })();

@@ -35,7 +35,7 @@ needed, then run its development command:
 
 ```sh
 pnpm add -D @equinor/fusion-framework-cli
-pnpm fusion-framework-cli app create my-app --template react-app
+pnpm exec ffc create app my-app --template basic
 cd my-app
 pnpm install
 pnpm dev
