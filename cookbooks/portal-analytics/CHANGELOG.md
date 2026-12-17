@@ -1,5 +1,12 @@
 # portal-analytics
 
+## 0.4.86
+
+### Patch Changes
+
+- Updated dependencies [ea0f609]
+  - @equinor/fusion-framework-cli@15.8.7
+
 ## 0.4.85
 
 ### Patch Changes
