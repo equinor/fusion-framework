@@ -9,7 +9,7 @@ discovery, and backend proxying are separate steps.
 pnpm add -D @equinor/fusion-framework-dev-server
 ```
 
-Vite must also satisfy the Vite 7 or 8 peer dependency.
+Vite must also satisfy the `^7.3.8 || ^8.3.7` peer dependency.
 
 ## Service discovery fails
 

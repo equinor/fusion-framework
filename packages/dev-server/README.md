@@ -149,7 +149,10 @@ the analytics an app tracks, see
 
 ## Requirements and boundaries
 
-- Vite 7 or 8 is required as a peer dependency.
+- Vite `^7.3.8` or `^8.3.7` is required as a peer dependency (excludes versions affected by
+  CVE-2026-140097 / GHSA-p4f5-76q4-ffq7).
+- Keep the Vite development server bound to `localhost`; do not expose it to untrusted networks
+  with `--host` or `server.host`.
 - `api.serviceDiscoveryUrl` is required by the low-level API.
 - Every request the dev server proxies upstream (service discovery and API routes) carries
   `X-Fusion-Dev-Server-Name` and `X-Fusion-Dev-Server-Version`, so upstream telemetry can tell
