@@ -105,7 +105,9 @@ helpers. New code should import app helpers from the `/app` subpath.
 ## Common tasks
 
 - **Local app development:** use `ffc app dev`; the CLI delegates to the Dev
-  Server and local portal.
+  Server and local portal. Development and preview servers (`ffc app dev`,
+  `ffc app serve`, `ffc portal serve`) bind to `localhost` by default — avoid
+  exposing them on untrusted networks with `--host` or `server.host`.
 - **CI/CD publishing:** build and pack before upload/publish as appropriate;
   use ambient identity credentials where possible.
 - **Local API fixtures:** install `@equinor/fusion-framework-cli-plugin-mock-server`

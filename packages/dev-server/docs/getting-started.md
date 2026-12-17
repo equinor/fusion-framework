@@ -10,7 +10,7 @@ these lower-level primitives and supplies application conventions.
 pnpm add -D @equinor/fusion-framework-dev-server vite
 ```
 
-The package supports Vite 7 and 8.
+The package supports Vite 7 (`>=7.3.8`) and Vite 8 (`>=8.3.7`).
 
 ## Understand the request flow
 
