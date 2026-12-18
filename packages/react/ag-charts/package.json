@@ -57,9 +57,9 @@
     "directory": "packages/react/ag-charts"
   },
   "dependencies": {
-    "ag-charts-community": "^14.0.1",
-    "ag-charts-enterprise": "~14.3.0",
-    "ag-charts-react": "~14.3.0"
+    "ag-charts-community": "^15.0.0",
+    "ag-charts-enterprise": "~15.0.0",
+    "ag-charts-react": "~15.0.0"
   },
   "devDependencies": {
     "@equinor/fusion-framework-react-module": "workspace:^",
