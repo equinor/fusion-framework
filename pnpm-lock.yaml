@@ -329,7 +329,7 @@ importers:
         version: 3.0.1
       '@changesets/read':
         specifier: ^1.0.1
-        version: 1.0.1
+        version: 1.1.0
       '@changesets/types':
         specifier: ^7.0.0
         version: 7.1.0
@@ -4711,16 +4711,20 @@ packages:
     resolution: {integrity: sha512-6vWpIAC4LkpmlqaIu37ViT5enyd9+uBwAiGqCGhASvkSHBgx4PrtTGXWTMFYpDmZbjgyonyVgMciPrW4MqtJsA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/parse@1.0.0':
-    resolution: {integrity: sha512-P0iaMb9p9CRYZiTgAllEIF9AUMQHIy1G72tKlcIqJp61icZSsKQNiOPdxAMZG8m/DvZwt/oz5xEbTpike//dWg==}
+  '@changesets/git@4.0.2':
+    resolution: {integrity: sha512-xvmmbY4+qI3VnbBKbMEUECpiIKN6DL1HSDRQgTpm/yyZIuqDrhktSAWfdFwIitPD5psTZG44tNxNUnebkqjIOw==}
+    engines: {node: ^22.11 || ^24 || >=26}
+
+  '@changesets/parse@1.1.0':
+    resolution: {integrity: sha512-1c3Y1Xjw3z+DZrHuzV6qZjZE1GnyWswOkVWzhB0MkyY6s/WZb7HdckmMMvrFXVj0Fx7gwFsPyZDHa1Gsag+2EQ==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/pre@3.0.1':
     resolution: {integrity: sha512-4LXYgB0jPeL/NRLzuDDFW+cTrPmr+9HJM0bV9baRlDvoy5Lt+dTxArg9SMfqeKkWKNMxDNg2RcZI2vw4BJAJLw==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/read@1.0.1':
-    resolution: {integrity: sha512-nzvSC6RcTiWf/dsuwZFXpLzGGsRHYCL68U3uHV7srsulU93aVWY7u2GEJiDZ+4GIIElfaW5EqtKC0UHroY+LTQ==}
+  '@changesets/read@1.1.0':
+    resolution: {integrity: sha512-kIvkNosIN/qsv63ik9nlL0tr15faYbQFY/qPG73RpOfhvXQ3E/xdqzvtRQXEtNp0G5JW8KOV+1p7M/xT8fFf1A==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/should-skip-package@1.0.0':
@@ -13312,7 +13316,7 @@ snapshots:
       '@changesets/get-dependents-graph': 3.0.0
       '@changesets/git': 4.0.1
       '@changesets/pre': 3.0.1
-      '@changesets/read': 1.0.1
+      '@changesets/read': 1.1.0
       '@changesets/should-skip-package': 1.0.0
       '@changesets/types': 7.1.0
       '@changesets/write': 1.0.1
@@ -13358,7 +13362,15 @@ snapshots:
       picomatch: 4.0.7
       tinyexec: 1.5.1
 
-  '@changesets/parse@1.0.0':
+  '@changesets/git@4.0.2':
+    dependencies:
+      '@changesets/errors': 1.0.0
+      '@changesets/types': 7.1.0
+      '@manypkg/get-packages': 3.1.0
+      picomatch: 4.0.7
+      tinyexec: 1.5.1
+
+  '@changesets/parse@1.1.0':
     dependencies:
       '@changesets/types': 7.1.0
       yaml: 2.9.1
@@ -13369,10 +13381,10 @@ snapshots:
       '@changesets/types': 7.1.0
       '@manypkg/get-packages': 3.1.0
 
-  '@changesets/read@1.0.1':
+  '@changesets/read@1.1.0':
     dependencies:
-      '@changesets/git': 4.0.1
-      '@changesets/parse': 1.0.0
+      '@changesets/git': 4.0.2
+      '@changesets/parse': 1.1.0
       '@changesets/types': 7.1.0
 
   '@changesets/should-skip-package@1.0.0':
