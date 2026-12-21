@@ -83,7 +83,7 @@ jobs:
       - name: Select changesets mode
         id: select-mode
         if: steps.channel.outputs.channel != 'skip'
-        uses: changesets/action/select-mode@v2.1.2
+        uses: changesets/action/select-mode@v2.2.0
 
   version:
     name: Create or update release pull request
@@ -109,7 +109,7 @@ jobs:
 
       - name: Create or update release pull request
         id: version
-        uses: changesets/action/version@v2.1.2
+        uses: changesets/action/version@v2.2.0
         with:
           script: pnpm changeset:version
           pr-title: ${{ needs.select-mode.outputs.channel == 'next' && '🤖 Bip Bop - Fusion Framework Pre-Release' || '🤖 Bip Bop - Fusion Framework Release' }}
@@ -160,7 +160,7 @@ jobs:
       # short-lived npm publish token and attaches provenance automatically.
       - name: Publish to npm
         id: publish
-        uses: changesets/action/publish@v2.1.2
+        uses: changesets/action/publish@v2.2.0
         with:
           script: ${{ needs.select-mode.outputs.channel == 'stable' && 'pnpm changeset:publish' || format('pnpm publish -r --no-git-checks --report-summary --tag {0}', needs.select-mode.outputs.dist-tag) }}
           create-github-releases: ${{ needs.select-mode.outputs.channel == 'stable' }}
