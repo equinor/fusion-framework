@@ -2653,7 +2653,7 @@ importers:
     dependencies:
       '@azure/msal-browser':
         specifier: ^5.31.0
-        version: 5.31.2
+        version: 5.32.0
     devDependencies:
       '@equinor/fusion-framework-module':
         specifier: workspace:^
@@ -4353,12 +4353,16 @@ packages:
     resolution: {integrity: sha512-uOAOPjad2E3sT492EEluysH53jBH7TyGJsLooCcmS2AI9xcxTaIYAEaVK2jRkKc+D1bfrRSj/FzN5zcSu+V4qA==}
     engines: {node: '>=22.15.0'}
 
-  '@azure/msal-browser@5.31.2':
-    resolution: {integrity: sha512-nLoWuabcj67wiefYFryIXFlWUd9bm7Klv6+l7GmuhKBZ9WVqvRSYoYlqAOVMDgaPpXjhzrnAUeKE0dIZEr/nfQ==}
+  '@azure/msal-browser@5.32.0':
+    resolution: {integrity: sha512-y1d1a7pmVUU9Wm3QrZA5Ci0eO2wcdFsp3kpOb7qOTBeM2VdMJqWXdFKAvZep+CqyNecuZn854aKLIS9W8efkhw==}
     engines: {node: '>=0.8.0'}
 
   '@azure/msal-common@16.18.0':
     resolution: {integrity: sha512-s8KSGftv9kpQDD4RpOPTdsyK3SjSIKdCNDfAjeWOQAKi/EkNZ0Bk9ePZS+rUdYXXSSuQH5n992+zOZFP60W+uw==}
+    engines: {node: '>=0.8.0'}
+
+  '@azure/msal-common@16.18.1':
+    resolution: {integrity: sha512-TIVEKteNU/wwaGYhdxr399oRfE/J9XR4tJVW5SSrh5q97sSrjT/FMuJtZx1YrXaRO1zd1vEFreZWEStiL29Hcg==}
     engines: {node: '>=0.8.0'}
 
   '@azure/msal-node-extensions@5.6.4':
@@ -12899,7 +12903,7 @@ snapshots:
       '@azure/core-tracing': 1.4.0
       '@azure/core-util': 1.14.0(supports-color@11.0.0)
       '@azure/logger': 1.4.0(supports-color@11.0.0)
-      '@azure/msal-browser': 5.31.2
+      '@azure/msal-browser': 5.32.0
       '@azure/msal-node': 7.2.4
       open: 11.0.4
       tslib: 2.9.1
@@ -12932,11 +12936,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@azure/msal-browser@5.31.2':
+  '@azure/msal-browser@5.32.0':
     dependencies:
-      '@azure/msal-common': 16.18.0
+      '@azure/msal-common': 16.18.1
 
   '@azure/msal-common@16.18.0': {}
+
+  '@azure/msal-common@16.18.1': {}
 
   '@azure/msal-node-extensions@5.6.4':
     dependencies:
