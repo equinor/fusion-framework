@@ -29,8 +29,9 @@
   --header-height: 58px;
   --sidebar-width: 268px;
   --toc-width: 252px;
-  --content-measure: min(72ch, 760px);
+  --content-measure: min(82ch, 860px);
   --container-max: 1440px;
+  --docs-container-max: 1540px;
   --gutter: clamp(20px, 4vw, 56px);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1324,7 +1325,7 @@ fwc-button[variant="ghost"]::part(button):active {
 .docs-shell {
   flex: 1;
   width: 100%;
-  max-width: var(--container-max);
+  max-width: var(--docs-container-max);
   margin: 0 auto;
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--toc-width);
@@ -1373,6 +1374,7 @@ fwc-button[variant="ghost"]::part(button):active {
 
 .sidebar-link,
 .sidebar-group > summary {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1381,13 +1383,12 @@ fwc-button[variant="ghost"]::part(button):active {
   font-size: 0.94rem;
   line-height: 1.45;
   color: var(--text-secondary);
-  border-radius: 8px;
+  border-radius: 4px;
   cursor: pointer;
   list-style: none;
   transition:
     color 120ms var(--ease),
-    background 120ms var(--ease),
-    border-color 120ms var(--ease);
+    background 120ms var(--ease);
 }
 
 .sidebar-group > summary::-webkit-details-marker {
@@ -1418,19 +1419,32 @@ fwc-button[variant="ghost"]::part(button):active {
 .sidebar-link:hover,
 .sidebar-group > summary:hover {
   color: var(--text);
-  background: var(--bg);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
 }
 
 .sidebar-link.is-active,
 .sidebar-group > summary a.is-active {
-  color: var(--accent);
+  color: var(--text);
   font-weight: 600;
 }
 
-.sidebar-link.is-active {
-  background: var(--accent-soft);
-  color: var(--text);
-  box-shadow: inset 3px 0 var(--signal);
+.sidebar-link.is-active::before,
+.sidebar-group:not(:has(.sidebar-link.is-active)) > summary:has(> a.is-active)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  inset-block: 7px;
+  width: 2px;
+  background: var(--signal);
+}
+
+/* Align nested active indicator on the parent list's 1px tree guide (1px border + 6px padding). */
+.sidebar-list .sidebar-list .sidebar-link.is-active::before,
+.sidebar-list
+  .sidebar-list
+  .sidebar-group:not(:has(.sidebar-link.is-active))
+  > summary:has(> a.is-active)::before {
+  left: -7px;
 }
 
 .sidebar-scrim {
