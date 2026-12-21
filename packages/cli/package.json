@@ -146,7 +146,7 @@
     "normalize-package-data": "^9.0.0",
     "open": "^11.0.0",
     "pretty-bytes": "^7.0.0",
-    "rollup": "^4.59.0",
+    "rollup": "^5.0.4",
     "rxjs": "^7.8.1",
     "typescript": "^7.0.2",
     "vitest": "catalog:vitest"
