@@ -2678,7 +2678,7 @@ importers:
     dependencies:
       '@azure/msal-node':
         specifier: ^7.0.0
-        version: 7.2.4
+        version: 7.2.5
       '@equinor/fusion-framework-module':
         specifier: workspace:^
         version: link:../module
@@ -4372,8 +4372,8 @@ packages:
   '@azure/msal-node-runtime@0.20.6':
     resolution: {integrity: sha512-89Al7l5c8sOEA954d35WZOg1sCa2WKfgf7KyTbN9vIkKsoZrXdJ5+CPjy8+tQqWcsJTAMbQD4OWr7V09/xN8KA==}
 
-  '@azure/msal-node@7.2.4':
-    resolution: {integrity: sha512-zJxXVdSuWgog5ZVKGfS/OqZqKGkNu/N55xHlyGYvwJzjgWJWqCg0zy9meOCa7CFG1npTGdX4bvtNS/zZ7tQdzg==}
+  '@azure/msal-node@7.2.5':
+    resolution: {integrity: sha512-DmgN4jTdXbxDY4z8L4rnwOPzEllidzKAH5ep5AlLPxejMPW1w42KxlGbyKpYdiDukopt0CKDnNKU9hPz47fd+g==}
     engines: {node: '>=20'}
 
   '@azure/search-documents@13.1.0':
@@ -12994,7 +12994,7 @@ snapshots:
     dependencies:
       '@azure/core-auth': 1.11.0(supports-color@11.0.0)
       '@azure/identity': 4.14.1(supports-color@11.0.0)
-      '@azure/msal-node': 7.2.4
+      '@azure/msal-node': 7.2.5
       '@azure/msal-node-extensions': 5.6.5
       keytar: 7.9.0
       tslib: 2.9.1
@@ -13013,7 +13013,7 @@ snapshots:
       '@azure/core-util': 1.14.0(supports-color@11.0.0)
       '@azure/logger': 1.4.0(supports-color@11.0.0)
       '@azure/msal-browser': 5.31.2
-      '@azure/msal-node': 7.2.4
+      '@azure/msal-node': 7.2.5
       open: 11.0.4
       tslib: 2.9.1
     transitivePeerDependencies:
@@ -13051,8 +13051,7 @@ snapshots:
 
   '@azure/msal-common@16.18.0': {}
 
-  '@azure/msal-common@16.18.1':
-    optional: true
+  '@azure/msal-common@16.18.1': {}
 
   '@azure/msal-node-extensions@5.6.5':
     dependencies:
@@ -13064,9 +13063,9 @@ snapshots:
   '@azure/msal-node-runtime@0.20.6':
     optional: true
 
-  '@azure/msal-node@7.2.4':
+  '@azure/msal-node@7.2.5':
     dependencies:
-      '@azure/msal-common': 16.18.0
+      '@azure/msal-common': 16.18.1
       jsonwebtoken: 9.0.3
 
   '@azure/search-documents@13.1.0(supports-color@11.0.0)':
