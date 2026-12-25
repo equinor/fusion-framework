@@ -2014,7 +2014,7 @@ importers:
         version: 2.0.0
       '@equinor/fusion-wc-person':
         specifier: ^4.0.0
-        version: 4.0.0
+        version: 4.0.1
       '@opentelemetry/api':
         specifier: ^1.10.0
         version: 1.10.0
@@ -3284,7 +3284,7 @@ importers:
         version: link:../../../modules/event
       '@equinor/fusion-wc-person':
         specifier: ^4.0.0
-        version: 4.0.0
+        version: 4.0.1
       '@types/react':
         specifier: catalog:react
         version: 19.3.4
@@ -4880,6 +4880,9 @@ packages:
   '@equinor/fusion-wc-button@3.0.0':
     resolution: {integrity: sha512-8oLE4L2SR5WqvVZVJKg0EoA5rC5HkU4MPN22XuFJmqt/YxXG5WRLCpFrpy6eXsEkk0GI6foOXOguaGInlr7ERg==}
 
+  '@equinor/fusion-wc-button@3.0.1':
+    resolution: {integrity: sha512-X95d/RupKFySTMgECVHcH6Nnq0QF/oFxVuNGJTYFStZ6wVoel8zXden9KXEcClIjr/eDsargxYzoEgDlH9PByQ==}
+
   '@equinor/fusion-wc-checkbox@2.0.0':
     resolution: {integrity: sha512-wVZ7DylDzanax9Gm0Rn9sYzKwo5aRNlBAZv4PmDWd6CTBZQWv7VjD3cWN8rpeDog8apJq05UfDBkEbMMkhEtfQ==}
 
@@ -4895,6 +4898,9 @@ packages:
   '@equinor/fusion-wc-divider@2.0.0':
     resolution: {integrity: sha512-WsLtJ1echJTfbArBjgQ0o692ytLapG0FA22ec7iqybpGhjHALNPhlLQFIkdGKyXB9WJyW7oRrerUWt2qDftxog==}
 
+  '@equinor/fusion-wc-divider@2.0.1':
+    resolution: {integrity: sha512-zwgEnSXHRiSHmbrWCgADn86lZwjgrEFq0kZu1aECA6YA6HarBfV1clOqgUGjRpRgISzoob6AnGqlNijHLZzHbA==}
+
   '@equinor/fusion-wc-formfield@1.2.5':
     resolution: {integrity: sha512-lcgxxLqq0z28/ecRxQwmwOMzgOKSGcRsg16zyS4nRP6ET6e57yfGxo0Asr9BBybKVuH2iKvOu7CcybN26dvjng==}
 
@@ -4904,14 +4910,17 @@ packages:
   '@equinor/fusion-wc-list@2.0.0':
     resolution: {integrity: sha512-Xz7bTe0hmlzMULkZRysI24jHL3aSPaD3vqDO/6RKgGV37fpphiWh/AyZyxrEFGKgrNQckPeRKESoWpsnsYi7FA==}
 
+  '@equinor/fusion-wc-list@2.0.1':
+    resolution: {integrity: sha512-YNxlyb4IGLyNJpcI9lZQB+wexGECIhDILYJ3UcTdMzxGbmebGeG7atRqMqFGsYM6MEA43d1vVpB5LQifXfz+Ew==}
+
   '@equinor/fusion-wc-markdown@2.0.0':
     resolution: {integrity: sha512-3lwLM1g7OLpyFLh4nNCUp1MBoqDY/ENTCq1xrLRoIlssXF4cCMlA6FMuADs7XgpvxKemoY2jIU/iKNqz1XJiQA==}
 
   '@equinor/fusion-wc-people@3.0.0':
     resolution: {integrity: sha512-1RIpPUVPuoyiTFPHeylA8NxKlk6JUcUdfj1aDufUWMrSW6h7y567GZePm3zkNGx9cLvZkWCMLmoU6GQw1o2f7A==}
 
-  '@equinor/fusion-wc-person@4.0.0':
-    resolution: {integrity: sha512-8XK4jmcWu0iufLwcBHIdb2t7jOH7bu9TPTL49D/OLcqthsSkR/zUSYIW6LcTOac728xn5Wju3mKMrN6ZGD5awA==}
+  '@equinor/fusion-wc-person@4.0.1':
+    resolution: {integrity: sha512-XTssygPT+54oko4lwyqU52vGq+tGV5x3IFaFPL2XwxlJdjSMvzNPNvEXEiNWpPoDNc9UEA/jxuKCg95W3XoFdQ==}
 
   '@equinor/fusion-wc-progress-indicator@1.2.3':
     resolution: {integrity: sha512-ftnAy3d1TKge66fY8gAI87zaD5JT0Dw4RSFAotGa16xOwyj80MZ/edqLONS7C1CWn/No5zMjq0Og+6NUwPPoag==}
@@ -13542,7 +13551,7 @@ snapshots:
     dependencies:
       '@equinor/fusion-react-utils': 3.0.8(react@19.3.1)
       '@equinor/fusion-wc-people': 3.0.0
-      '@equinor/fusion-wc-person': 4.0.0
+      '@equinor/fusion-wc-person': 4.0.1
       react: 19.3.1
 
   '@equinor/fusion-react-progress-indicator@0.3.0(react@19.3.1)':
@@ -13611,6 +13620,16 @@ snapshots:
       '@material/mwc-icon-button-toggle': 0.27.0
       lit: 3.3.3
 
+  '@equinor/fusion-wc-button@3.0.1':
+    dependencies:
+      '@equinor/fusion-wc-core': 2.0.3
+      '@equinor/fusion-wc-icon': 2.4.4
+      '@equinor/fusion-web-theme': 0.2.0
+      '@material/mwc-button': 0.27.0
+      '@material/mwc-icon-button': 0.27.0
+      '@material/mwc-icon-button-toggle': 0.27.0
+      lit: 3.3.3
+
   '@equinor/fusion-wc-checkbox@2.0.0':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
@@ -13639,6 +13658,12 @@ snapshots:
       '@equinor/fusion-web-theme': 0.1.12
       lit: 3.3.3
 
+  '@equinor/fusion-wc-divider@2.0.1':
+    dependencies:
+      '@equinor/fusion-wc-core': 2.0.3
+      '@equinor/fusion-web-theme': 0.2.0
+      lit: 3.3.3
+
   '@equinor/fusion-wc-formfield@1.2.5':
     dependencies:
       '@equinor/fusion-wc-core': 2.0.3
@@ -13660,6 +13685,17 @@ snapshots:
       '@equinor/fusion-wc-icon': 2.4.4
       '@equinor/fusion-wc-radio': 2.0.0
       '@equinor/fusion-web-theme': 0.1.12
+      '@material/mwc-list': 0.27.0
+      lit: 3.3.3
+
+  '@equinor/fusion-wc-list@2.0.1':
+    dependencies:
+      '@equinor/fusion-wc-checkbox': 2.0.0
+      '@equinor/fusion-wc-core': 2.0.3
+      '@equinor/fusion-wc-divider': 2.0.1
+      '@equinor/fusion-wc-icon': 2.4.4
+      '@equinor/fusion-wc-radio': 2.0.0
+      '@equinor/fusion-web-theme': 0.2.0
       '@material/mwc-list': 0.27.0
       lit: 3.3.3
 
@@ -13690,7 +13726,7 @@ snapshots:
       '@equinor/fusion-wc-core': 2.0.3
       '@equinor/fusion-wc-formfield': 1.2.5
       '@equinor/fusion-wc-icon': 2.4.4
-      '@equinor/fusion-wc-person': 4.0.0
+      '@equinor/fusion-wc-person': 4.0.1
       '@equinor/fusion-wc-progress-indicator': 2.0.0
       '@equinor/fusion-wc-skeleton': 3.0.0
       '@equinor/fusion-web-theme': 0.1.12
@@ -13698,16 +13734,16 @@ snapshots:
       '@lit/task': 1.0.3
       lit: 3.3.3
 
-  '@equinor/fusion-wc-person@4.0.0':
+  '@equinor/fusion-wc-person@4.0.1':
     dependencies:
-      '@equinor/fusion-wc-button': 3.0.0
+      '@equinor/fusion-wc-button': 3.0.1
       '@equinor/fusion-wc-core': 2.0.3
       '@equinor/fusion-wc-icon': 2.4.4
-      '@equinor/fusion-wc-list': 2.0.0
+      '@equinor/fusion-wc-list': 2.0.1
       '@equinor/fusion-wc-searchable-dropdown': 5.0.0
       '@equinor/fusion-wc-skeleton': 3.0.0
       '@equinor/fusion-wc-textinput': 2.0.0
-      '@equinor/fusion-web-theme': 0.1.12
+      '@equinor/fusion-web-theme': 0.2.0
       '@floating-ui/dom': 1.8.0
       '@lit-labs/observers': 2.1.0
       '@lit/task': 1.0.3
