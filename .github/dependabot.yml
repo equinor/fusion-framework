@@ -52,6 +52,11 @@ updates:
           - "vitest"
           - "@vitest/*"
           - "vitest-browser-react"
+      playwright:
+        applies-to: version-updates
+        patterns:
+          - "playwright"
+          - "@playwright/*"
   - package-ecosystem: "github-actions"
     # Workflows in `.github/workflows` and the composite actions they call.
     # Dependabot regenerates `.github/workflows/actions.lock` with each bump.

@@ -64,12 +64,39 @@ jobs:
           cache-turbo: ${{ runner.os == 'Linux' && 'true' || 'false' }}
           wait-for-turbo-cache: "true"
 
+      # Verify playwright and @playwright/test resolve to the same version across the workspace
+      # before restoring or downloading browsers; a split resolution breaks cookbooks that use
+      # both packages and downloads the wrong Chromium revision for test:playwright.
       - name: Get Playwright version
         id: playwright-version
         shell: bash
         run: |
-          version=$(pnpm --filter @equinor/fusion-framework-vitest-plugin-react-app exec playwright --version)
-          echo "version=${version#Version }" >> "$GITHUB_OUTPUT"
+          version=$(
+            pnpm list -r --depth=0 --json playwright @playwright/test | node -e '
+              const fs = require("node:fs");
+              const pkgs = JSON.parse(fs.readFileSync(0, "utf8"));
+              const byPkg = new Map();
+              for (const pkg of pkgs) {
+                for (const field of ["dependencies", "devDependencies"]) {
+                  for (const name of ["playwright", "@playwright/test"]) {
+                    const version = pkg[field]?.[name]?.version;
+                    if (version) {
+                      if (!byPkg.has(name)) byPkg.set(name, new Set());
+                      byPkg.get(name).add(version);
+                    }
+                  }
+                }
+              }
+              const all = new Set([...byPkg.values()].flatMap((s) => [...s]));
+              if (all.size !== 1 || !byPkg.has("playwright") || !byPkg.has("@playwright/test")) {
+                const details = [...byPkg.entries()].map(([n, s]) => n + "=" + [...s].join(",")).join(", ");
+                console.error("::error::Playwright version mismatch across workspace (" + (details || "none found") + "). Keep playwright and @playwright/test aligned in pnpm-lock.yaml.");
+                process.exit(1);
+              }
+              process.stdout.write([...all][0]);
+            '
+          )
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
 
       - name: Restore Playwright browsers
         uses: actions/cache/restore@v6.1.0
