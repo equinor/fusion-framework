@@ -3,6 +3,8 @@ packages:
   - cookbooks/*
   - site
 
+# `@playwright/test` pins an exact `playwright` dependency and Chromium revision; keep both
+# aligned in `pnpm-lock.yaml` (grouped under `playwright` in `.github/dependabot.yml`).
 catalog:
   "@playwright/test": ^1.63.0
   playwright: ^1.63.0
