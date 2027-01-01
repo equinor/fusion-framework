@@ -290,7 +290,7 @@ jobs:
         run: pnpm turbo build --filter=fusion-ts-lint-vscode...
 
       - name: Azure login (Marketplace publisher identity)
-        uses: azure/login@v3.1.0
+        uses: azure/login@v3.1.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
