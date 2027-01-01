@@ -13,20 +13,20 @@ workflows:
         - 'actions/deploy-pages@v5.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'actions/upload-pages-artifact@v5.0.0'
-        - 'azure/login@v3.1.0'
+        - 'azure/login@v3.1.1'
     '.github/workflows/pr.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'mongolyy/reviewdog-action-biome@v2.14.0'
+        - 'mongolyy/reviewdog-action-biome@v2.15.0'
         - 'reviewdog/action-setup@v1.5.0'
     '.github/workflows/release.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'azure/login@v3.1.0'
+        - 'azure/login@v3.1.1'
         - 'changesets/action@v2.1.2'
     '.github/workflows/visual-checks.yml':
         - 'actions/cache@v6.1.0'
@@ -71,14 +71,14 @@ dependencies:
         repo_id: 496012378
         uses:
             - 'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f'
-    'azure/login@v3.1.0':
-        ref: 'v3.1.0'
-        commit: 'sha1-a641126d1b8aa4d1fa005f4f92df94a3a4c4c906'
+    'azure/login@v3.1.1':
+        ref: 'v3.1.1'
+        commit: 'sha1-dd104cccd42cbd608de2c6d3d0c5822097a29b4e'
         owner_id: 6844498
         repo_id: 210798615
-    'biomejs/setup-biome@4c91541eaada48f67d7dbd7833600ce162b68f51':
-        ref: 'v2.7.1'
-        commit: 'sha1-4c91541eaada48f67d7dbd7833600ce162b68f51'
+    'biomejs/setup-biome@77af1e9ce0cc32955e83b0c3e30c28ae3b81cab7':
+        ref: 'v2.8.0'
+        commit: 'sha1-77af1e9ce0cc32955e83b0c3e30c28ae3b81cab7'
         owner_id: 140182603
         repo_id: 693772387
     'changesets/action@v2.1.2':
@@ -86,13 +86,13 @@ dependencies:
         commit: 'sha1-ae32849d5ba541f9ae29e40e22a623bc13562f51'
         owner_id: 51163350
         repo_id: 202093906
-    'mongolyy/reviewdog-action-biome@v2.14.0':
-        ref: 'v2.14.0'
-        commit: 'sha1-ab2fed5c54d20c21319c5384cd8ea3b50e8d59d4'
+    'mongolyy/reviewdog-action-biome@v2.15.0':
+        ref: 'v2.15.0'
+        commit: 'sha1-301ea60401f6d7ae0a28445ad4c9a43a4dcbd809'
         owner_id: 10972787
         repo_id: 732672863
         uses:
-            - 'biomejs/setup-biome@4c91541eaada48f67d7dbd7833600ce162b68f51'
+            - 'biomejs/setup-biome@77af1e9ce0cc32955e83b0c3e30c28ae3b81cab7'
             - 'reviewdog/action-setup@d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f'
             - 'reviewdog/action-suggester@fd22a83b1ebc13fd8aee5d57b06793fce6f20fb9'
     'reviewdog/action-setup@d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f':
